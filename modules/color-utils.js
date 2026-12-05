@@ -52,3 +52,28 @@ export function buildContrastingClassOrder(colorCount) {
 export function getColorClass(point, colorModulus) {
   return ((point.k % colorModulus) + colorModulus) % colorModulus;
 }
+
+// Drawing order of the points: as given in 'number' mode; in 'colorClass' mode
+// grouped by color class, in buildContrastingClassOrder's order of classes.
+export function buildOrderedPoints(points, colorCount, plotMode) {
+  if (plotMode !== 'colorClass' || points.length === 0) {
+    return points;
+  }
+
+  const buckets = Array.from({ length: colorCount }, () => []);
+  for (const point of points) {
+    buckets[getColorClass(point, colorCount)].push(point);
+  }
+
+  const orderedPoints = new Array(points.length);
+  let orderedIndex = 0;
+
+  for (const classIndex of buildContrastingClassOrder(colorCount)) {
+    const bucket = buckets[classIndex];
+    for (const point of bucket) {
+      orderedPoints[orderedIndex++] = point;
+    }
+  }
+
+  return orderedPoints;
+}
