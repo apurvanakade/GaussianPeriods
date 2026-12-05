@@ -35,14 +35,14 @@ For larger computations, the visualizer now shows a loading placeholder instead 
 - `landing.js` / `landing-styles.css`  
   Logic and styling for the homepage experience.
 
-- `script-refactored.js` / `styles.css`  
-  Logic and styling for the visualizer.
+- `visualizer.js` / `styles.css`  
+  Entry point and styling for the visualizer. `visualizer.js` only connects the modules.
 
 - `worker.js`  
   Runs the Gaussian period computation off the main thread.
 
 - `modules/`  
-  Smaller focused modules for rendering, state, events, math helpers, the Gaussian period computation, viewport logic, and URL state.
+  The visualizer's modules, each owning one part of it: plotting from the inputs (`plotting.js`), the color strip (`color-filter.js`), the animation, k tracking, zoom controls, display options, the preset gallery, downloads (`export.js`), keyboard shortcuts, the tooltip, browser history, canvas events, rendering, state, the Gaussian period computation, math helpers, viewport logic, and URL state.
 
 - `test/` / `package.json`  
   Unit tests for the pure functions, run with `npm test` (Node's built-in `node --test`; Node 24, no dependencies to install).
