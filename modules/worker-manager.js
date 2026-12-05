@@ -12,11 +12,14 @@ function stopCurrent() {
 
 // Calls callback(result) or callback(null, error) once, unless a later call
 // to computeAsync or terminateWorker supersedes this computation first.
+// result is the worker's, plus computedAt: performance.now() when the points
+// were computed, before the worker counted the distinct ones. The timeout
+// covers computing the points; the count after it takes linear time.
 export function computeAsync(n, w, callback) {
   stopCurrent();
 
   const worker = new Worker(new URL('../worker.js', import.meta.url), { type: 'module' });
-  const job = { worker, timer: null };
+  const job = { worker, timer: null, computedAt: null };
   current = job;
 
   const finish = (result, error) => {
@@ -26,8 +29,15 @@ export function computeAsync(n, w, callback) {
   };
 
   worker.onmessage = ({ data }) => {
-    if (data.error) finish(null, new Error(data.error));
-    else finish(data);
+    if (current !== job) return;
+    if (data.computed) {
+      clearTimeout(job.timer);
+      job.computedAt = performance.now();
+    } else if (data.error) {
+      finish(null, new Error(data.error));
+    } else {
+      finish({ ...data, computedAt: job.computedAt });
+    }
   };
 
   worker.onerror = (err) => {

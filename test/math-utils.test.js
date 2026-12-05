@@ -111,6 +111,14 @@ test('fixedKey is equal for two numbers exactly when their toFixed(6) strings ar
   }
 });
 
+test('fixedKey is the integer toFixed(6) writes, as -m - 1 for negatives', () => {
+  for (const x of boundaryValues()) {
+    const s = x.toFixed(6);
+    const m = Number(s.replace('-', '').replace('.', ''));
+    assert.equal(fixedKey(x), s.startsWith('-') ? -m - 1 : m, `${x} gives ${s}`);
+  }
+});
+
 test('fixedKey: 0 and -0 agree, and small negatives differ from them, as in toFixed', () => {
   assert.equal(fixedKey(0), fixedKey(-0));          // "0.000000"
   assert.equal(fixedKey(0), fixedKey(4e-7));        // "0.000000"
@@ -145,6 +153,13 @@ test('countDistinctPoints equals the number of distinct toFixed(6) strings', () 
   points(20000, () => {
     const [re, im] = base[Math.floor(rand() * base.length)];
     return [re + nudges[Math.floor(rand() * nudges.length)], im];
+  });
+  // Repeats of a few ties as large as the plot's coordinates, an ulp or two either side.
+  const ties = Array.from({ length: 20 }, () => (Math.floor(rand() * 1e13) + 0.5) / 1e6);
+  points(20000, () => {
+    const t = ties[Math.floor(rand() * ties.length)];
+    const near = nextDouble(t, Math.floor(rand() * 5) - 2);
+    return [rand() < 0.5 ? near : -near, ties[Math.floor(rand() * 3)]];
   });
   // Coordinates at the tie and zero boundaries; enough points to grow the table.
   const boundary = boundaryValues();

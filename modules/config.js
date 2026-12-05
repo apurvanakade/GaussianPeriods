@@ -3,7 +3,8 @@
 // for there (a debounce, a button's zoom step), stays in that module.
 
 // Largest n the visualizer computes. The worker keeps about 36 bytes per point,
-// and k * r (both below n) must stay below Number.MAX_SAFE_INTEGER (n < 9.4e7).
+// then, while it counts the distinct points, 32 to 64 bytes per distinct point
+// (up to half as much again while its table grows), and k * r (both below n) must stay below Number.MAX_SAFE_INTEGER (n < 9.4e7).
 export const MAX_N = 20_000_000;
 
 // A computation still running after this long is stopped.

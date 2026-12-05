@@ -89,8 +89,8 @@ export function fixedKey(x) {
   return x < 0 ? -m - 1 : m;
 }
 
-// A 32-bit hash of two safe integers: MurmurHash3's finalizer over their low
-// and high 32 bits.
+// A 32-bit hash of two safe integers of either sign: MurmurHash3's finalizer
+// over their low and high 32 bits.
 function hashPair(a, b) {
   let h = fmix(a | 0);
   h = fmix(h ^ (Math.floor(a / TWO_32) | 0));

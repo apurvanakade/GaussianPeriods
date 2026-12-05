@@ -100,9 +100,8 @@ export function plot({ url = 'push', selectedColors = [] } = {}) {
       return;
     }
 
-    const { reals, imags, order, distinctCount, countTime } = result;
-    // The time to compute the points: the worker's count of distinct points is not part of it.
-    const computeTime = performance.now() - t0 - countTime;
+    const { reals, imags, order, distinctCount, computedAt } = result;
+    const computeTime = computedAt - t0;
     resetPlotState(state, { reals, imags }, c);
     resetKTracking(n);
     setAnimationUI(false);

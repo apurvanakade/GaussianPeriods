@@ -11,19 +11,20 @@ globalThis.self = {
 };
 await import('../worker.js');
 
+// The messages the worker posts for data.
 function send(data) {
   posted.length = 0;
   self.onmessage({ data });
-  assert.equal(posted.length, 1, 'posts exactly one message');
-  return posted[0];
+  return [...posted];
 }
 
-test('worker posts the points, residues, order and distinct count, transferring the buffers', () => {
-  const { message, transfer } = send({ n: 13, w: 3 });
-  assert.deepEqual(Object.keys(message),
-    ['reals', 'imags', 'residues', 'order', 'distinctCount', 'countTime']);
+test('worker posts { computed: true }, then the points, residues, order and distinct count, transferring the buffers', () => {
+  const messages = send({ n: 13, w: 3 });
+  assert.equal(messages.length, 2);
+  assert.deepEqual(messages[0], { message: { computed: true }, transfer: undefined });
+  const { message, transfer } = messages[1];
+  assert.deepEqual(Object.keys(message), ['reals', 'imags', 'residues', 'order', 'distinctCount']);
   assert.equal(message.distinctCount, 5);  // the period at k = 0 and the 4 coset periods
-  assert.ok(message.countTime >= 0);
   assert.ok(message.reals instanceof Float64Array);
   assert.ok(message.imags instanceof Float64Array);
   assert.ok(message.residues instanceof Int32Array);
@@ -34,15 +35,15 @@ test('worker posts the points, residues, order and distinct count, transferring 
 });
 
 test('worker posts an error message for invalid input', () => {
-  const { message, transfer } = send({ n: MAX_N + 1, w: 3 });
-  assert.deepEqual(message, {
-    error: `n must be an integer from 2 to ${MAX_N.toLocaleString()} and omega a positive integer.`,
-  });
-  assert.equal(transfer, undefined);
+  assert.deepEqual(send({ n: MAX_N + 1, w: 3 }), [{
+    message: { error: `n must be an integer from 2 to ${MAX_N.toLocaleString()} and omega a positive integer.` },
+    transfer: undefined,
+  }]);
 });
 
 test('worker posts an error instead of looping forever when n and w are not coprime', () => {
-  const { message, transfer } = send({ n: 4, w: 2 });
-  assert.deepEqual(message, { error: 'n and omega must be coprime. gcd(4, 2) = 2.' });
-  assert.equal(transfer, undefined);
+  assert.deepEqual(send({ n: 4, w: 2 }), [{
+    message: { error: 'n and omega must be coprime. gcd(4, 2) = 2.' },
+    transfer: undefined,
+  }]);
 });
