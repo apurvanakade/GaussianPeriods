@@ -9,7 +9,7 @@ import {
   setPlotMode as setPlotModeState
 } from './modules/state.js';
 import { gcd, modInverse, countDistinctPoints } from './modules/math-utils.js';
-import { zoomAt, resetViewport } from './modules/viewport.js';
+import { resetViewport } from './modules/viewport.js';
 import { draw, syncCanvasSize, getCanvasElement } from './modules/canvas-renderer.js';
 import { getHoverPoint } from './modules/canvas-renderer.js';
 import { computeAsync, terminateWorker } from './modules/worker-manager.js';
@@ -44,6 +44,7 @@ import {
   navigateColorGroups,
   clearColorSelection
 } from './modules/color-filter.js';
+import { initZoomControls } from './modules/zoom-controls.js';
 
 const canvas = getCanvasElement();
 const tooltip = document.getElementById('tooltip');
@@ -63,10 +64,6 @@ const loadingC = document.querySelector('[data-loading-c]');
 const kSlider = document.getElementById('kSlider');
 const kSliderValue = document.getElementById('kSliderValue');
 const kInput = document.getElementById('kInput');
-const resetAxisBtn = document.getElementById('resetAxisBtn');
-const zoomInBtn = document.getElementById('zoomInBtn');
-const zoomOutBtn = document.getElementById('zoomOutBtn');
-const boxZoomBtn = document.getElementById('boxZoomBtn');
 const fullscreenBtn = document.getElementById('fullscreenBtn');
 const appElement = document.querySelector('.app');
 
@@ -265,31 +262,6 @@ function plotPreset({ n, w, c }) {
   plot();
 }
 
-function resetAxis() {
-  resetViewport(viewport);
-  requestDraw(drawWrapped);
-}
-
-// Zoom by a factor, keeping the canvas center fixed (zoomAt applies the limits)
-function zoomAtCenter(factor) {
-  zoomAt(viewport, viewport.canvasW / 2, viewport.canvasH / 2, viewport.zoomFactor * factor);
-  requestDraw(drawWrapped);
-}
-
-function zoomIn() {
-  zoomAtCenter(1.5);
-}
-
-function zoomOut() {
-  zoomAtCenter(1 / 1.5);
-}
-
-function toggleBoxZoomMode() {
-  boxZoom.active = !boxZoom.active;
-  boxZoomBtn.classList.toggle('active', boxZoom.active);
-  canvas.style.cursor = boxZoom.active ? 'crosshair' : 'default';
-}
-
 function toggleFullscreen() {
   const isFullscreen = appElement.classList.toggle('fullscreen');
   document.body.classList.toggle('visualizer-fullscreen', isFullscreen);
@@ -314,10 +286,7 @@ function setupEventListeners() {
   plotModeLabelColor.addEventListener('click', () => setPlotMode('colorClass'));
 
   initExport({ canvas });
-  resetAxisBtn.addEventListener('click', resetAxis);
-  zoomInBtn.addEventListener('click', zoomIn);
-  zoomOutBtn.addEventListener('click', zoomOut);
-  boxZoomBtn.addEventListener('click', toggleBoxZoomMode);
+  initZoomControls({ canvas, redraw });
 
   document.getElementById('gridlineBtn').addEventListener('click', () => {
     viewport.showGridlines = !viewport.showGridlines;
@@ -327,55 +296,6 @@ function setupEventListeners() {
   });
 
   fullscreenBtn.addEventListener('click', toggleFullscreen);
-
-  // Box zoom event listeners
-  canvas.addEventListener('mousedown', (e) => {
-    if (!boxZoom.active) return;
-    e.preventDefault();
-    e.stopPropagation();
-    const rect = canvas.getBoundingClientRect();
-    boxZoom.start = { x: e.clientX - rect.left, y: e.clientY - rect.top };
-  }, true);
-
-  canvas.addEventListener('mousemove', (e) => {
-    if (!boxZoom.active || !boxZoom.start) return;
-    e.preventDefault();
-    e.stopPropagation();
-    const rect = canvas.getBoundingClientRect();
-    const current = { x: e.clientX - rect.left, y: e.clientY - rect.top };
-    boxZoom.rect = {
-      x: Math.min(boxZoom.start.x, current.x),
-      y: Math.min(boxZoom.start.y, current.y),
-      width: Math.abs(current.x - boxZoom.start.x),
-      height: Math.abs(current.y - boxZoom.start.y)
-    };
-    requestDraw(drawWrapped);
-  }, true);
-
-  // On window, so a release outside the canvas also ends the selection. Every
-  // release clears the start point, including a click with no drag: otherwise
-  // the box would keep following the cursor with no button held.
-  window.addEventListener('mouseup', (e) => {
-    if (!boxZoom.active || !boxZoom.start) return;
-    e.preventDefault();
-
-    const box = boxZoom.rect;
-    boxZoom.start = null;
-    boxZoom.rect = null;
-
-    if (box && box.width > 5 && box.height > 5) {
-      // Zoom to fit the box, keeping its center fixed, then move that center
-      // to the canvas center. zoomAt applies the zoom limits.
-      const fit = Math.min(viewport.canvasW / box.width, viewport.canvasH / box.height) * 0.9;
-      const boxCenterX = box.x + box.width / 2;
-      const boxCenterY = box.y + box.height / 2;
-      zoomAt(viewport, boxCenterX, boxCenterY, viewport.zoomFactor * fit);
-      viewport.panX += viewport.canvasW / 2 - boxCenterX;
-      viewport.panY += viewport.canvasH / 2 - boxCenterY;
-    }
-
-    requestDraw(drawWrapped);
-  });
 
   initColorFilter({ redraw });
 
