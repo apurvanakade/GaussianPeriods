@@ -8,7 +8,7 @@ import { buildPalette, buildContrastingClassOrder, getColorClass } from './modul
 import { zoomAt, resetViewport } from './modules/viewport.js';
 import { draw, syncCanvasSize, getCanvasElement } from './modules/canvas-renderer.js';
 import { getHoverPoint } from './modules/canvas-renderer.js';
-import { computeAsync } from './modules/worker-manager.js';
+import { computeAsync, terminateWorker } from './modules/worker-manager.js';
 import {
   getParamsFromUrl,
   writeUrl,
@@ -1001,9 +1001,13 @@ function setupEventListeners() {
   });
 
   // Back/Forward: show the entry's view without adding history. Same n and w:
-  // recolor in place (c and selection); otherwise recompute.
+  // recolor in place (c and selection); otherwise recompute. A computation
+  // still running belongs to another entry: stop it before comparing.
   window.addEventListener('popstate', () => {
     clearTimeout(state.recolorTimer);
+    terminateWorker();
+    setLoadingState(false);
+    if (state.current) statusText.textContent = buildStatusText(state.current);
     loadParamsFromUrl(nInput, wInput, cInput);
     const { n, w, selectedColors } = getParamsFromUrl();
     const cur = state.current;
