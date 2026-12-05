@@ -11,7 +11,7 @@ import { getHoverPoint } from './modules/canvas-renderer.js';
 import { computeAsync } from './modules/worker-manager.js';
 import {
   getParamsFromUrl,
-  updateUrl,
+  writeUrl,
   loadParamsFromUrl,
   buildStatusText,
   updateColorFilterOptions,
@@ -28,7 +28,6 @@ import {
   requestDraw
 } from './modules/event-handlers.js';
 import { validateInput, validateRecolorInput } from './modules/computation.js';
-import { RECOLOR_HISTORY_MERGE_MS } from './modules/config.js';
 
 const canvas = getCanvasElement();
 const tooltip = document.getElementById('tooltip');
@@ -338,7 +337,7 @@ function generateColorPreviews(colorCount, points, colorPalette, selectedColors 
   colorPreviewsWrapper.appendChild(endDivider);
 
   if (selectedColorGroups.size > 0) {
-    updateColorPreviewUI({ syncUrl: false });
+    updateColorPreviewUI();
   }
 }
 
@@ -355,7 +354,7 @@ function toggleColorGroup(colorIdx, event = null) {
     if (!isOnlySelectedColor) {
       selectedColorGroups.add(colorIdx);
     }
-    updateColorPreviewUI();
+    selectionChanged();
     return;
   }
 
@@ -364,7 +363,7 @@ function toggleColorGroup(colorIdx, event = null) {
   } else {
     selectedColorGroups.add(colorIdx);
   }
-  updateColorPreviewUI();
+  selectionChanged();
 }
 
 function navigateColorGroups(direction) {
@@ -382,7 +381,7 @@ function navigateColorGroups(direction) {
 
   selectedColorGroups.clear();
   selectedColorGroups.add(nextColor);
-  updateColorPreviewUI();
+  selectionChanged();
 
   const previewItem = colorPreviewsWrapper.querySelector(`[data-color-index="${nextColor}"]`);
   if (previewItem) {
@@ -390,9 +389,22 @@ function navigateColorGroups(direction) {
   }
 }
 
-// syncUrl: rewrite the current history entry's selected=. Off while plot() or a
-// recolor builds the strip, since they write the URL themselves afterwards.
-function updateColorPreviewUI({ syncUrl = true } = {}) {
+// Write the view on screen to the URL as a new history entry (or rewrite the
+// current one), so Back returns to the view before it.
+function saveView({ replace = false } = {}) {
+  if (!state.current) return;
+  const { n, w, c } = state.current;
+  writeUrl({ n, w, c, selectedColors: Array.from(selectedColorGroups) }, { replace });
+}
+
+// The user changed the color selection: show it and make it a Back step.
+function selectionChanged() {
+  updateColorPreviewUI();
+  saveView();
+}
+
+// Show the current selection on the strip and canvas. Does not touch the URL.
+function updateColorPreviewUI() {
   const items = colorPreviewsWrapper.querySelectorAll('.color-preview-item');
   items.forEach((item, idx) => {
     if (selectedColorGroups.has(idx)) {
@@ -407,12 +419,6 @@ function updateColorPreviewUI({ syncUrl = true } = {}) {
     const filteredSelected = filteredSet.size === 0 ? new Set() : filteredSet;
     draw(state, colorPalette, filteredSelected);
   });
-
-  // Update URL with selected colors
-  if (syncUrl && state.current) {
-    const { n, w, c } = state.current;
-    updateUrl(n, w, c, Array.from(selectedColorGroups), 'replace');
-  }
 }
 
 function drawWrapped() {
@@ -484,14 +490,12 @@ function downloadCSV() {
 }
 
 // Compute Gaussian period points asynchronously, save result, and render.
-// history: 'push' adds a browser history entry, 'replace' rewrites the current
-// one (first load), 'none' leaves history alone (Back/Forward).
+// url: 'push' makes the new plot a Back step, 'replace' rewrites the current
+// entry (first load), 'none' leaves the URL alone (Back/Forward).
 // selectedColors: color indices to select once the plot is drawn.
-function plot({ history = 'push', selectedColors = [] } = {}) {
+function plot({ url = 'push', selectedColors = [] } = {}) {
   // A recolor still waiting on its debounce would overwrite this plot's status message.
   clearTimeout(state.recolorTimer);
-  // A later recolor starts its own history entry instead of rewriting this plot's.
-  lastRecolorAt = null;
 
   const n = safeEvaluate(nInput.value, 'n');
   const w = safeEvaluate(wInput.value, 'w');
@@ -556,9 +560,7 @@ function plot({ history = 'push', selectedColors = [] } = {}) {
     };
 
     state.current = newState;
-    if (history !== 'none') {
-      updateUrl(n, w, c, newState.selectedColors, history);
-    }
+    if (url !== 'none') saveView({ replace: url === 'replace' });
     statusText.textContent = buildStatusText(newState);
     requestDraw(drawWrapped);
   });
@@ -680,15 +682,10 @@ function trackKPoint() {
   requestDraw(drawWrapped);
 }
 
-// When the last recolor that wrote a history entry ran (performance.now()), or
-// null once a plot or Back/Forward has ended the merge window.
-let lastRecolorAt = null;
-
-// Change color count without recomputing points (called on color input change).
-// A new color count is a new plot, like a new n or w, so it gets its own history
-// entry and Back returns to the previous count. Recolors within
-// RECOLOR_HISTORY_MERGE_MS of the previous one rewrite that entry instead.
-function recolorCurrentPlot() {
+// Change the color count without recomputing points (debounced on color input
+// change). save: make it a Back step (off for Back/Forward).
+// selectedColors: color indices to select on the new strip.
+function recolorCurrentPlot({ save = true, selectedColors = [] } = {}) {
   if (state.points.length === 0 || !state.current) return;
 
   const raw = cInput.value.trim();
@@ -709,16 +706,10 @@ function recolorCurrentPlot() {
   savedState.gcdColorsN = gcd(newC, savedState.n);
   savedState.gcdColorsOrder = gcd(newC, savedState.order);
 
-  generateColorPreviews(newC, state.points, colorPalette);
+  generateColorPreviews(newC, state.points, colorPalette, selectedColors);
   savedState.selectedColors = Array.from(selectedColorGroups);
   savedState.plotMode = state.plotMode;
-  const now = performance.now();
-  const merging = lastRecolorAt !== null && now - lastRecolorAt < RECOLOR_HISTORY_MERGE_MS;
-  const done = updateUrl(savedState.n, savedState.w, newC, savedState.selectedColors, merging ? 'replace' : 'push');
-  // Open (or extend) the window only once this run of recolors has its own
-  // entry: a recolor that left the URL as it was must not let the next one
-  // overwrite the entry it started from.
-  if (merging || done === 'push') lastRecolorAt = now;
+  if (save) saveView();
   statusText.textContent = buildStatusText(savedState);
   requestDraw(drawWrapped);
 }
@@ -897,7 +888,7 @@ function setupEventListeners() {
 
   viewAllButton.addEventListener('click', () => {
     selectedColorGroups.clear();
-    updateColorPreviewUI();
+    selectionChanged();
   });
 
   document.addEventListener('keydown', e => {
@@ -912,7 +903,7 @@ function setupEventListeners() {
       } else if (selectedColorGroups.size > 0) {
         e.preventDefault();
         selectedColorGroups.clear();
-        updateColorPreviewUI();
+        selectionChanged();
       }
     } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
       // Leave arrows to text fields, sliders and selects, and leave Alt+Arrow
@@ -934,7 +925,7 @@ function setupEventListeners() {
   // Debounce color input to avoid recomputing on every keystroke
   cInput.addEventListener('input', () => {
     clearTimeout(state.recolorTimer);
-    state.recolorTimer = setTimeout(recolorCurrentPlot, 300);
+    state.recolorTimer = setTimeout(() => recolorCurrentPlot(), 300);
   });
 
 
@@ -1009,11 +1000,18 @@ function setupEventListeners() {
     tooltip.style.display = 'none';
   });
 
-  // Back/Forward: re-plot the entry's parameters and colors without touching history
+  // Back/Forward: show the entry's view without adding history. Same n and w:
+  // recolor in place (c and selection); otherwise recompute.
   window.addEventListener('popstate', () => {
+    clearTimeout(state.recolorTimer);
     loadParamsFromUrl(nInput, wInput, cInput);
-    const { selectedColors } = getParamsFromUrl();
-    plot({ history: 'none', selectedColors });
+    const { n, w, selectedColors } = getParamsFromUrl();
+    const cur = state.current;
+    if (cur && String(cur.n) === n && String(cur.w) === w) {
+      recolorCurrentPlot({ save: false, selectedColors });
+    } else {
+      plot({ url: 'none', selectedColors });
+    }
   });
 
   attachMouseEvents(drawWrapped);
@@ -1031,7 +1029,7 @@ function initialize() {
   setPlotMode(state.plotMode, false);
   initPresetGallery();
   setupEventListeners();
-  plot({ history: 'replace', selectedColors: urlSelectedColors });
+  plot({ url: 'replace', selectedColors: urlSelectedColors });
 }
 
 initialize();

@@ -21,30 +21,19 @@ export function getParamsFromUrl() {
   };
 }
 
-// Write the plot's parameters to the URL. mode 'push' adds a history entry (or
-// rewrites the current one if the URL would not change); 'replace' rewrites it.
-// Returns what was done: 'push' or 'replace'.
-export function updateUrl(n, w, c, selectedColors = [], mode = 'push') {
+// The URL holds the view: n, w, c and the selected colors. Each change of view
+// adds a history entry, so Back steps through them. replace rewrites the
+// current entry instead (first load). No new entry if the URL would not change.
+export function writeUrl({ n, w, c, selectedColors }, { replace = false } = {}) {
   const url = new URL(window.location.href);
   url.searchParams.set('n', n);
   url.searchParams.set('w', w);
   url.searchParams.set('c', c);
+  // -1 means all colors
+  url.searchParams.set('selected', selectedColors.length === 0 ? '-1' : selectedColors.join(','));
 
-  // Encode selected colors: -1 for all, comma-separated numbers for specific colors
-  if (selectedColors.length === 0) {
-    url.searchParams.set('selected', '-1');
-  } else {
-    url.searchParams.set('selected', selectedColors.join(','));
-  }
-
-  const state = { n, w, c, selectedColors };
-
-  if (mode === 'replace' || url.href === window.location.href) {
-    window.history.replaceState(state, '', url);
-    return 'replace';
-  }
-  window.history.pushState(state, '', url);
-  return 'push';
+  if (replace) window.history.replaceState(null, '', url);
+  else if (url.href !== window.location.href) window.history.pushState(null, '', url);
 }
 
 export function loadParamsFromUrl(nInput, wInput, cInput) {
