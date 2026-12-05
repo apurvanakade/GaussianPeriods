@@ -2,7 +2,7 @@
 // Delegates computation to worker, rendering to canvas, and state to central store
 
 import { evaluateExpression } from './modules/expression.js';
-import { state } from './modules/state.js';
+import { state, resetAnimationState, cancelAnimationLoop } from './modules/state.js';
 import { gcd, modInverse, countDistinctPoints } from './modules/math-utils.js';
 import { buildPalette, buildContrastingClassOrder, getColorClass } from './modules/color-utils.js';
 import { zoomAt, resetViewport } from './modules/viewport.js';
@@ -511,9 +511,7 @@ function plot({ history = 'push', selectedColors = [] } = {}) {
     state.colorCount = c;
     state.points = pts;
     state.trackedK = null;
-    state.isAnimating = false;
-    state.animationK = 0;
-    state.animationStartTime = null;
+    resetAnimationState(state);
     colorPalette = buildPalette(c);
     setPlotMode(state.plotMode, false);
 
@@ -555,6 +553,7 @@ function plot({ history = 'push', selectedColors = [] } = {}) {
 
 // Animation loop for plotting points sequentially
 function animationFrame(timestamp) {
+  state.animationFrameId = null;
   if (!state.isAnimating) return;
 
   if (state.animationStartTime === null) {
@@ -566,14 +565,11 @@ function animationFrame(timestamp) {
   const newK = Math.floor(elapsed / pointDuration) + 1;
 
   if (newK >= state.points.length) {
-    state.isAnimating = false;
-    state.animationK = state.points.length;
+    resetAnimationState(state);
+    state.animationK = state.points.length; // finished: the next Play starts over
     playButton.style.display = 'block';
     pauseButton.style.display = 'none';
     animationCounter.style.display = 'none';
-    state.animationStartTime = null;
-    state.animationElapsedTime = 0;
-    state.lastAnimationFrameTime = null;
     requestDraw(drawWrapped);
     return;
   }
@@ -582,7 +578,7 @@ function animationFrame(timestamp) {
   state.lastAnimationFrameTime = timestamp;
   animationCounter.textContent = `${newK}/${state.points.length}`;
   requestDraw(drawWrapped);
-  requestAnimationFrame(animationFrame);
+  state.animationFrameId = requestAnimationFrame(animationFrame);
 }
 
 // Start/resume animation
@@ -594,12 +590,10 @@ function startAnimation() {
 
   // If animation finished, reset to beginning
   if (state.animationK >= state.points.length) {
-    state.animationK = 0;
-    state.animationStartTime = null;
-    state.animationElapsedTime = 0;
-    state.lastAnimationFrameTime = null;
+    resetAnimationState(state);
   } else {
     // Resume from pause - just reset start time, keep the elapsed time
+    cancelAnimationLoop(state);
     state.animationStartTime = null;
   }
 
@@ -607,11 +601,12 @@ function startAnimation() {
   playButton.style.display = 'none';
   pauseButton.style.display = 'block';
   animationCounter.style.display = 'block';
-  requestAnimationFrame(animationFrame);
+  state.animationFrameId = requestAnimationFrame(animationFrame);
 }
 
 // Pause animation
 function pauseAnimation() {
+  cancelAnimationLoop(state);
   state.isAnimating = false;
   playButton.style.display = 'block';
   pauseButton.style.display = 'none';
@@ -628,13 +623,10 @@ function pauseAnimation() {
 
 // Reset animation
 function resetAnimation() {
-  state.isAnimating = false;
-  state.animationK = 0;
-  state.animationStartTime = null;
-  state.animationElapsedTime = 0;
-  state.lastAnimationFrameTime = null;
+  resetAnimationState(state);
   playButton.style.display = 'block';
   pauseButton.style.display = 'none';
+  animationCounter.style.display = 'none';
   requestDraw(drawWrapped);
 }
 
