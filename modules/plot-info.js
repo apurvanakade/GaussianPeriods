@@ -2,16 +2,16 @@
 // order of omega, the gcds and the inverse of omega shown in the status panel,
 // and the status panel's text. Pure functions; plotting.js keeps it current.
 
-import { gcd, modInverse, countDistinctPoints } from './math-utils.js';
+import { gcd, modInverse } from './math-utils.js';
 
 // Metadata of a plot for the status panel, downloads and recoloring (not the
-// points). order is ord_n(w) and reals, imags the points, from the worker;
-// computeTime is in ms.
-export function buildPlotInfo({ n, w, c, order, reals, imags, computeTime }) {
+// points). order is ord_n(w) and distinctCount the number of distinct points
+// (countDistinctPoints), from the worker; computeTime is in ms.
+export function buildPlotInfo({ n, w, c, order, distinctCount, computeTime }) {
   return {
     n, w, c,
     order,
-    distinctCount: countDistinctPoints(reals, imags),
+    distinctCount,
     gcdOmegaN: gcd(n, w),
     gcdOmegaMinusOne: gcd(w - 1, n),
     gcdColorsN: gcd(c, n),

@@ -18,9 +18,12 @@ function send(data) {
   return posted[0];
 }
 
-test('worker posts reals, imags, residues and order, transferring their buffers', () => {
+test('worker posts the points, residues, order and distinct count, transferring the buffers', () => {
   const { message, transfer } = send({ n: 13, w: 3 });
-  assert.deepEqual(Object.keys(message), ['reals', 'imags', 'residues', 'order']);
+  assert.deepEqual(Object.keys(message),
+    ['reals', 'imags', 'residues', 'order', 'distinctCount', 'countTime']);
+  assert.equal(message.distinctCount, 5);  // the period at k = 0 and the 4 coset periods
+  assert.ok(message.countTime >= 0);
   assert.ok(message.reals instanceof Float64Array);
   assert.ok(message.imags instanceof Float64Array);
   assert.ok(message.residues instanceof Int32Array);

@@ -19,7 +19,7 @@ export function createState() {
       reals: new Float64Array(0),
       imags: new Float64Array(0),
       drawOrder: null,     // the k's in drawing order: null in 'number' mode (by k), a Uint32Array grouped by color class in 'colorClass' mode (buildDrawOrder)
-      current: null,       // metadata of the plot on screen: n, w, c, order, gcds, omegaInverse, computeTime (no points); null before the first plot
+      current: null,       // metadata of the plot on screen: n, w, c, order, distinctCount, gcds, omegaInverse, computeTime (no points); null before the first plot
       colorCount: 3,       // number of color classes (c)
       palette: [],         // CSS color of each color class; buildPalette(colorCount)
       mode: 'number',      // drawing order: 'number' (by k) or 'colorClass'

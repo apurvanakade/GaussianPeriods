@@ -2,16 +2,19 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { buildPlotInfo, setPlotInfoColorCount, buildStatusText } from '../modules/plot-info.js';
 import { computeGaussianPeriods } from '../modules/gaussian-periods.js';
+import { countDistinctPoints } from '../modules/math-utils.js';
 
 // The worker's result for the n = 13, omega = 3 plot (order 3).
-const plot13 = () => computeGaussianPeriods(13, 3);
+function plot13() {
+  const { reals, imags, order } = computeGaussianPeriods(13, 3);
+  return { order, distinctCount: countDistinctPoints(reals, imags) };
+}
 
 // One point at 0.
-const origin = { reals: new Float64Array(1), imags: new Float64Array(1) };
+const origin = { distinctCount: 1 };
 
 test('buildPlotInfo computes the status panel numbers', () => {
-  const { reals, imags, order } = plot13();
-  const info = buildPlotInfo({ n: 13, w: 3, c: 1, order, reals, imags, computeTime: 4.5 });
+  const info = buildPlotInfo({ n: 13, w: 3, c: 1, ...plot13(), computeTime: 4.5 });
   assert.deepEqual(info, {
     n: 13, w: 3, c: 1,
     order: 3,
@@ -41,8 +44,7 @@ test('setPlotInfoColorCount updates c and its gcds, and nothing else', () => {
 });
 
 test('buildStatusText lists the metadata, one line each', () => {
-  const { reals, imags, order } = plot13();
-  const info = buildPlotInfo({ n: 13, w: 3, c: 1, order, reals, imags, computeTime: 4.5 });
+  const info = buildPlotInfo({ n: 13, w: 3, c: 1, ...plot13(), computeTime: 4.5 });
   assert.equal(buildStatusText(info), [
     'time: 4.50 ms',
     'ord_N(omega): 3',
