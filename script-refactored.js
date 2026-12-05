@@ -4,8 +4,6 @@
 import { evaluateExpression } from './modules/expression.js';
 import {
   state,
-  resetAnimationState,
-  cancelAnimationLoop,
   resetPlotState,
   setColorCount,
   setPlotMode as setPlotModeState,
@@ -41,6 +39,7 @@ import {
   isPresetGalleryOpen,
   closePresetGallery
 } from './modules/preset-gallery.js';
+import { initAnimation, setAnimationUI } from './modules/animation.js';
 
 const canvas = getCanvasElement();
 const tooltip = document.getElementById('tooltip');
@@ -60,11 +59,6 @@ const loadingC = document.querySelector('[data-loading-c]');
 const kSlider = document.getElementById('kSlider');
 const kSliderValue = document.getElementById('kSliderValue');
 const kInput = document.getElementById('kInput');
-const playButton = document.getElementById('playButton');
-const pauseButton = document.getElementById('pauseButton');
-const animationCounter = document.getElementById('animationCounter');
-const speedSlider = document.getElementById('speedSlider');
-const speedValue = document.getElementById('speedValue');
 const viewAllButton = document.getElementById('viewAllButton');
 const colorPreviewsWrapper = document.getElementById('colorPreviewsWrapper');
 const resetAxisBtn = document.getElementById('resetAxisBtn');
@@ -74,7 +68,7 @@ const boxZoomBtn = document.getElementById('boxZoomBtn');
 const fullscreenBtn = document.getElementById('fullscreenBtn');
 const appElement = document.querySelector('.app');
 
-const { plot: plotState, selection, viewport, interaction, animation } = state;
+const { plot: plotState, selection, viewport, interaction } = state;
 const { boxZoom } = interaction;
 
 function syncPlotModeUI() {
@@ -287,6 +281,9 @@ function drawWrapped() {
   }
 }
 
+// Draw at the next animation frame (several requests in one frame draw once).
+const redraw = () => requestDraw(drawWrapped);
+
 // Compute Gaussian period points asynchronously, save result, and render.
 // url: 'push' makes the new plot a Back step, 'replace' rewrites the current
 // entry (first load), 'none' leaves the URL alone (Back/Forward).
@@ -330,9 +327,7 @@ function plot({ url = 'push', selectedColors = [] } = {}) {
     kSlider.value = 0;
     kSlider.disabled = false;
     kSliderValue.textContent = '0';
-    playButton.style.display = 'block';
-    pauseButton.style.display = 'none';
-    animationCounter.style.display = 'none';
+    setAnimationUI(false);
 
     // Build the strip first: it settles the selection that goes into the URL.
     generateColorPreviews(selectedColors);
@@ -355,85 +350,6 @@ function plot({ url = 'push', selectedColors = [] } = {}) {
     statusText.textContent = buildStatusText(newState);
     requestDraw(drawWrapped);
   });
-}
-
-// Animation loop for plotting points sequentially
-function animationFrame(timestamp) {
-  animation.frameId = null;
-  if (!animation.isPlaying) return;
-
-  if (animation.startTime === null) {
-    animation.startTime = timestamp - (animation.elapsedTime || 0);
-  }
-
-  const elapsed = timestamp - animation.startTime;
-  const pointDuration = 1000 / (animation.pointsPerSecond * animation.speed);
-  const newK = Math.floor(elapsed / pointDuration) + 1;
-
-  if (newK >= plotState.points.length) {
-    resetAnimationState(state);
-    animation.k = plotState.points.length; // finished: the next Play starts over
-    playButton.style.display = 'block';
-    pauseButton.style.display = 'none';
-    animationCounter.style.display = 'none';
-    requestDraw(drawWrapped);
-    return;
-  }
-
-  animation.k = newK;
-  animation.lastFrameTime = timestamp;
-  animationCounter.textContent = `${newK}/${plotState.points.length}`;
-  requestDraw(drawWrapped);
-  animation.frameId = requestAnimationFrame(animationFrame);
-}
-
-// Start/resume animation
-function startAnimation() {
-  if (plotState.points.length === 0) {
-    statusText.textContent = 'Plot points first.';
-    return;
-  }
-
-  // If animation finished, reset to beginning
-  if (animation.k >= plotState.points.length) {
-    resetAnimationState(state);
-  } else {
-    // Resume from pause - just reset start time, keep the elapsed time
-    cancelAnimationLoop(state);
-    animation.startTime = null;
-  }
-
-  animation.isPlaying = true;
-  playButton.style.display = 'none';
-  pauseButton.style.display = 'block';
-  animationCounter.style.display = 'block';
-  animation.frameId = requestAnimationFrame(animationFrame);
-}
-
-// Pause animation
-function pauseAnimation() {
-  cancelAnimationLoop(state);
-  animation.isPlaying = false;
-  playButton.style.display = 'block';
-  pauseButton.style.display = 'none';
-  animationCounter.style.display = 'none';
-
-  // Store the elapsed time (calculated from the last animation frame's timestamp)
-  if (animation.lastFrameTime !== null && animation.startTime !== null) {
-    animation.elapsedTime = animation.lastFrameTime - animation.startTime;
-  }
-
-  // Redraw to show only points up to current animation index
-  requestDraw(drawWrapped);
-}
-
-// Reset animation
-function resetAnimation() {
-  resetAnimationState(state);
-  playButton.style.display = 'block';
-  pauseButton.style.display = 'none';
-  animationCounter.style.display = 'none';
-  requestDraw(drawWrapped);
 }
 
 // Track a specific k point on the plot and display its coordinates
@@ -574,8 +490,6 @@ function setupEventListeners() {
 
   fullscreenBtn.addEventListener('click', toggleFullscreen);
 
-  playButton.addEventListener('dblclick', resetAnimation);
-
   // Box zoom event listeners
   canvas.addEventListener('mousedown', (e) => {
     if (!boxZoom.active) return;
@@ -697,21 +611,7 @@ function setupEventListeners() {
     }
   });
 
-  playButton.addEventListener('click', startAnimation);
-  pauseButton.addEventListener('click', pauseAnimation);
-
-  speedSlider.addEventListener('input', () => {
-    const speed = parseFloat(speedSlider.value);
-    animation.speed = speed;
-    speedValue.textContent = speed.toFixed(1) + 'x';
-
-    // Adjust animation timing to continue smoothly from current position
-    if (animation.isPlaying && animation.startTime !== null) {
-      const now = animation.lastFrameTime || performance.now();
-      const pointDuration = 1000 / (animation.pointsPerSecond * speed);
-      animation.startTime = now - (animation.k - 1) * pointDuration;
-    }
-  });
+  initAnimation({ redraw });
 
   // Show hover tooltip with point info using spatial hash grid query
   canvas.addEventListener('mousemove', e => {
