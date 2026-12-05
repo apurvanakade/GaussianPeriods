@@ -5,13 +5,11 @@ import { evaluateExpression } from './modules/expression.js';
 import {
   state,
   resetPlotState,
-  setColorCount,
-  setPlotMode as setPlotModeState
+  setColorCount
 } from './modules/state.js';
 import { gcd, modInverse, countDistinctPoints } from './modules/math-utils.js';
 import { resetViewport } from './modules/viewport.js';
 import { draw, syncCanvasSize, getCanvasElement } from './modules/canvas-renderer.js';
-import { getHoverPoint } from './modules/canvas-renderer.js';
 import { computeAsync, terminateWorker } from './modules/worker-manager.js';
 import {
   getParamsFromUrl,
@@ -45,48 +43,24 @@ import {
   clearColorSelection
 } from './modules/color-filter.js';
 import { initZoomControls } from './modules/zoom-controls.js';
+import { initDisplayControls, isFullscreen, toggleFullscreen } from './modules/display-controls.js';
+import { initKTracking, resetKTracking } from './modules/k-tracking.js';
+import { initTooltip } from './modules/tooltip.js';
 
 const canvas = getCanvasElement();
-const tooltip = document.getElementById('tooltip');
 const canvasWrap = document.querySelector('.canvas-wrap');
 const nInput = document.getElementById('nInput');
 const wInput = document.getElementById('wInput');
 const cInput = document.getElementById('cInput');
 const plotButton = document.getElementById('plotButton');
-const plotModeToggle = document.getElementById('plotModeToggle');
-const plotModeLabelNumber = document.getElementById('plotModeLabelNumber');
-const plotModeLabelColor = document.getElementById('plotModeLabelColor');
 const statusText = document.getElementById('status');
 const loadingOverlay = document.getElementById('loadingOverlay');
 const loadingN = document.querySelector('[data-loading-n]');
 const loadingW = document.querySelector('[data-loading-w]');
 const loadingC = document.querySelector('[data-loading-c]');
-const kSlider = document.getElementById('kSlider');
-const kSliderValue = document.getElementById('kSliderValue');
-const kInput = document.getElementById('kInput');
-const fullscreenBtn = document.getElementById('fullscreenBtn');
-const appElement = document.querySelector('.app');
 
 const { plot: plotState, selection, viewport, interaction } = state;
 const { boxZoom } = interaction;
-
-function syncPlotModeUI() {
-  const isColorClassMode = plotState.mode === 'colorClass';
-
-  plotModeToggle.dataset.mode = plotState.mode;
-  plotModeToggle.setAttribute('aria-checked', isColorClassMode ? 'true' : 'false');
-  plotModeLabelNumber.classList.toggle('active', !isColorClassMode);
-  plotModeLabelColor.classList.toggle('active', isColorClassMode);
-}
-
-function setPlotMode(plotMode, redraw = true) {
-  setPlotModeState(state, plotMode);
-  syncPlotModeUI();
-
-  if (redraw && plotState.points.length > 0) {
-    requestDraw(drawWrapped);
-  }
-}
 
 function setLoadingState(isLoading, params = {}) {
   canvasWrap.classList.toggle('is-loading', isLoading);
@@ -157,11 +131,7 @@ function plot({ url = 'push', selectedColors = [] } = {}) {
 
     resetPlotState(state, pts, c);
 
-    kInput.value = '';
-    kSlider.max = n - 1;
-    kSlider.value = 0;
-    kSlider.disabled = false;
-    kSliderValue.textContent = '0';
+    resetKTracking(n);
     setAnimationUI(false);
 
     // Build the strip first: it settles the selection that goes into the URL.
@@ -185,43 +155,6 @@ function plot({ url = 'push', selectedColors = [] } = {}) {
     statusText.textContent = buildStatusText(newState);
     requestDraw(drawWrapped);
   });
-}
-
-// Track a specific k point on the plot and display its coordinates
-function trackKPoint() {
-  if (plotState.points.length === 0) {
-    statusText.textContent = 'No points to track. Plot first.';
-    return;
-  }
-
-  const raw = kInput.value.trim();
-  if (!raw) {
-    plotState.trackedK = null;
-    requestDraw(drawWrapped);
-    return;
-  }
-
-  let k;
-  try {
-    k = evaluateExpression(raw);
-  } catch (err) {
-    statusText.textContent = `Error in k: ${err.message}`;
-    plotState.trackedK = null;
-    requestDraw(drawWrapped);
-    return;
-  }
-
-  if (!Number.isInteger(k) || k < 0 || k >= plotState.points.length) {
-    statusText.textContent = `k must be an integer from 0 to ${plotState.points.length - 1}`;
-    plotState.trackedK = null;
-    requestDraw(drawWrapped);
-    return;
-  }
-
-  plotState.trackedK = k;
-  const point = plotState.points[k];
-  statusText.textContent = `k=${k}: Re ≈ ${point.real.toFixed(6)}, Im ≈ ${point.imag.toFixed(6)}`;
-  requestDraw(drawWrapped);
 }
 
 // Change the color count without recomputing points (debounced on color input
@@ -262,15 +195,6 @@ function plotPreset({ n, w, c }) {
   plot();
 }
 
-function toggleFullscreen() {
-  const isFullscreen = appElement.classList.toggle('fullscreen');
-  document.body.classList.toggle('visualizer-fullscreen', isFullscreen);
-  fullscreenBtn.classList.toggle('active', isFullscreen);
-
-  // Trigger resize event to update canvas
-  window.dispatchEvent(new Event('resize'));
-}
-
 function isEditableTarget(el) {
   return el instanceof Element
     && (el.matches('input, textarea, select') || el.isContentEditable);
@@ -278,24 +202,9 @@ function isEditableTarget(el) {
 
 function setupEventListeners() {
   plotButton.addEventListener('click', () => plot());
-  plotModeToggle.addEventListener('click', () => {
-    const nextMode = plotState.mode === 'number' ? 'colorClass' : 'number';
-    setPlotMode(nextMode);
-  });
-  plotModeLabelNumber.addEventListener('click', () => setPlotMode('number'));
-  plotModeLabelColor.addEventListener('click', () => setPlotMode('colorClass'));
 
   initExport({ canvas });
   initZoomControls({ canvas, redraw });
-
-  document.getElementById('gridlineBtn').addEventListener('click', () => {
-    viewport.showGridlines = !viewport.showGridlines;
-    const btn = document.getElementById('gridlineBtn');
-    btn.classList.toggle('active', viewport.showGridlines);
-    requestDraw(drawWrapped);
-  });
-
-  fullscreenBtn.addEventListener('click', toggleFullscreen);
 
   initColorFilter({ redraw });
 
@@ -304,7 +213,7 @@ function setupEventListeners() {
       if (isPresetGalleryOpen()) {
         e.preventDefault();
         closePresetGallery();
-      } else if (appElement.classList.contains('fullscreen')) {
+      } else if (isFullscreen()) {
         e.preventDefault();
         toggleFullscreen();
       } else if (selection.colors.size > 0) {
@@ -334,62 +243,10 @@ function setupEventListeners() {
     interaction.recolorTimer = setTimeout(() => recolorCurrentPlot(), 300);
   });
 
-
-  // Debounce k input to avoid tracking on every keystroke
-  kInput.addEventListener('input', () => {
-    const raw = kInput.value.trim();
-    if (raw && !isNaN(raw)) {
-      const k = parseInt(raw);
-      if (k >= 0 && k <= parseInt(kSlider.max)) {
-        kSlider.value = k;
-        kSliderValue.textContent = k;
-      }
-    } else if (!raw) {
-      kSlider.value = 0;
-      kSliderValue.textContent = '(empty)';
-    }
-    clearTimeout(interaction.kTrackTimer);
-    interaction.kTrackTimer = setTimeout(trackKPoint, 200);
-  });
-
-  kSlider.addEventListener('input', () => {
-    const k = parseInt(kSlider.value);
-    kInput.value = k;
-    kSliderValue.textContent = k;
-    if (plotState.points.length === 0) return;
-    if (k >= 0 && k < plotState.points.length) {
-      plotState.trackedK = k;
-      const point = plotState.points[k];
-      statusText.textContent = `k=${k}: Re ≈ ${point.real.toFixed(6)}, Im ≈ ${point.imag.toFixed(6)}`;
-      requestDraw(drawWrapped);
-    }
-  });
-
+  initKTracking({ redraw });
   initAnimation({ redraw });
 
-  // Show hover tooltip with point info using spatial hash grid query
-  canvas.addEventListener('mousemove', e => {
-    const rect = canvas.getBoundingClientRect();
-    const mx = e.clientX - rect.left;
-    const my = e.clientY - rect.top;
-    const nearest = getHoverPoint(mx, my, state);
-
-    if (!nearest) {
-      tooltip.style.display = 'none';
-      return;
-    }
-
-    tooltip.style.display = 'block';
-    tooltip.style.left = `${mx + 12}px`;
-    tooltip.style.top = `${my + 12}px`;
-    tooltip.textContent =
-      `k = ${nearest.k}\ncolor = ${nearest.color}\n` +
-      `Re ≈ ${nearest.real.toFixed(5)}\nIm ≈ ${nearest.imag.toFixed(5)}`;
-  });
-
-  canvas.addEventListener('mouseleave', () => {
-    tooltip.style.display = 'none';
-  });
+  initTooltip({ canvas });
 
   // Back/Forward: show the entry's view without adding history. Same n and w:
   // recolor in place (c and selection); otherwise recompute. A computation
@@ -421,7 +278,7 @@ function initialize() {
   loadParamsFromUrl(nInput, wInput, cInput);
   const { selectedColors: urlSelectedColors } = getParamsFromUrl();
   syncCanvasSize(viewport);
-  setPlotMode(plotState.mode, false);
+  initDisplayControls({ redraw });
   initPresetGallery({ onPick: plotPreset });
   setupEventListeners();
   plot({ url: 'replace', selectedColors: urlSelectedColors });
