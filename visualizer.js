@@ -17,7 +17,7 @@
 // - tooltip.js          hover tooltip; hover-index.js finds the point under the pointer
 // - history.js          browser history entries; url-state.js is the URL format
 // - canvas-renderer.js  drawing; plot-layout.js places the points
-// - state.js            all state
+// - state.js            all state; config.js the limits, defaults and presets
 
 import { state } from './modules/state.js';
 import { draw, drawBoxZoomRect, syncCanvasSize } from './modules/canvas-renderer.js';

@@ -52,7 +52,7 @@ test('resetAnimationState rewinds to the start and keeps the speed', () => {
   resetAnimationState(state);
   assert.deepEqual(
     { ...state.animation },
-    { isPlaying: false, k: 0, speed: 3, pointsPerSecond: 100, startTime: null, elapsedTime: 0, lastFrameTime: null, frameId: null }
+    { isPlaying: false, k: 0, speed: 3, startTime: null, elapsedTime: 0, lastFrameTime: null, frameId: null }
   );
 });
 

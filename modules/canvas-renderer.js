@@ -5,6 +5,9 @@
 
 import { getColorClass } from './color-utils.js';
 import { plotTransform, drawnPoints, isColorShown } from './plot-layout.js';
+import { BIG_PLOT_POINTS } from './config.js';
+
+const TAU = 2 * Math.PI;
 
 // Size the canvas's backing store to its CSS size times the device pixel
 // ratio, and record the size in the viewport. Returns whether it changed.
@@ -30,6 +33,20 @@ export function syncCanvasSize(ctx, viewport) {
   viewport.canvasH = rect.height;
   ctx.setTransform(newDpr, 0, 0, newDpr, 0, 0);
   return true;
+}
+
+// drawPoint(wx, wy) for a filled circle of radius r (world units) centered there.
+function circleDrawer(ctx, r) {
+  return (wx, wy) => {
+    ctx.beginPath();
+    ctx.arc(wx, wy, r, 0, TAU);
+    ctx.fill();
+  };
+}
+
+// drawPoint(wx, wy) for a filled size x size square (world units) at that corner.
+function pixelDrawer(ctx, size) {
+  return (wx, wy) => ctx.fillRect(wx, wy, size, size);
 }
 
 // Draw faint grid lines at 1-unit intervals in complex plane
@@ -113,55 +130,29 @@ export function draw(ctx, state) {
   // The points to draw, in order: the first maxK of pointsToDraw
   const { points: pointsToDraw, count: maxK } = drawnPoints(state);
 
-  const baseRadius = Math.max(1, Math.min(8, scale / 25));
-  const radius = baseRadius;
-  const bigData = plot.points.length > 8000;
+  const radius = Math.max(1, Math.min(8, scale / 25));
 
   // Draw grid before points
   drawGrid(ctx, viewport, scale, width, height, centerX, centerY);
 
-  // Render as circles for <8k points, pixels for larger sets (performance optimization)
-  if (!bigData) {
-    const r = radius / viewport.zoomFactor;
-    const TAU = 2 * Math.PI;
-    let lastCol = -1;
+  // A point is a circle, or a one-pixel square in a big plot (much faster
+  // for many points). Both keep their screen size at any zoom.
+  const drawPoint = plot.points.length > BIG_PLOT_POINTS
+    ? pixelDrawer(ctx, 1 / viewport.zoomFactor)
+    : circleDrawer(ctx, radius / viewport.zoomFactor);
+  let lastCol = -1;
 
-    for (let k = 0; k < maxK; k++) {
-      const p = pointsToDraw[k];
-      const col = getColorClass(p, plot.colorCount);
-      if (!isColorShown(selectedColors, col)) continue;
+  for (let k = 0; k < maxK; k++) {
+    const p = pointsToDraw[k];
+    const col = getColorClass(p, plot.colorCount);
+    if (!isColorShown(selectedColors, col)) continue;
 
-      const wx = centerX + p.real * scale;
-      const wy = centerY - p.imag * scale;
-
-      if (col !== lastCol) {
-        ctx.fillStyle = plot.palette[col];
-        lastCol = col;
-      }
-
-      ctx.beginPath();
-      ctx.arc(wx, wy, r, 0, TAU);
-      ctx.fill();
+    if (col !== lastCol) {
+      ctx.fillStyle = plot.palette[col];
+      lastCol = col;
     }
-  } else {
-    const pxSize = 1 / viewport.zoomFactor;
-    let lastCol = -1;
 
-    for (let k = 0; k < maxK; k++) {
-      const p = pointsToDraw[k];
-      const col = getColorClass(p, plot.colorCount);
-      if (!isColorShown(selectedColors, col)) continue;
-
-      const wx = centerX + p.real * scale;
-      const wy = centerY - p.imag * scale;
-
-      if (col !== lastCol) {
-        ctx.fillStyle = plot.palette[col];
-        lastCol = col;
-      }
-
-      ctx.fillRect(wx, wy, pxSize, pxSize);
-    }
+    drawPoint(centerX + p.real * scale, centerY - p.imag * scale);
   }
 
   // Highlight tracked k point with a glowing ring
@@ -174,7 +165,7 @@ export function draw(ctx, state) {
     ctx.lineWidth = 3 / viewport.zoomFactor;
     ctx.beginPath();
     const highlightRadius = (radius * 2) / viewport.zoomFactor;
-    ctx.arc(wx, wy, highlightRadius, 0, 2 * Math.PI);
+    ctx.arc(wx, wy, highlightRadius, 0, TAU);
     ctx.stroke();
   }
 

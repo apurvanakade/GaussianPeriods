@@ -1,13 +1,12 @@
 // Finds the drawn point under the pointer, for the tooltip. The points shown
 // on the canvas (plot-layout.js) go into a spatial hash of HOVER_CELL-pixel
-// cells, searched in the pointer's cell and its 8 neighbors. The hash is built
+// cells (config.js), searched in the pointer's cell and its 8 neighbors. The hash is built
 // on the first lookup after the view changes (points, colors, selection,
 // animation, pan, zoom or canvas size), independently of drawing.
 
 import { getColorClass } from './color-utils.js';
 import { plotTransform, drawnPoints, isColorShown } from './plot-layout.js';
-
-const HOVER_CELL = 10;
+import { BIG_PLOT_POINTS, HOVER_CELL, HOVER_RADIUS, BIG_PLOT_HOVER_RADIUS } from './config.js';
 
 // The hash and the view it was built for; private to this module.
 let index = { view: null, grid: new Map() };
@@ -93,6 +92,6 @@ export function findHoverPoint(state, mouseX, mouseY) {
     }
   }
 
-  const radius = state.plot.points.length > 8000 ? 5 : 10;
+  const radius = state.plot.points.length > BIG_PLOT_POINTS ? BIG_PLOT_HOVER_RADIUS : HOVER_RADIUS;
   return bestDist <= radius ? best : null;
 }
