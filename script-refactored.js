@@ -34,6 +34,7 @@ import {
   requestDraw
 } from './modules/event-handlers.js';
 import { validateInput, validateRecolorInput } from './modules/computation.js';
+import { initExport } from './modules/export.js';
 
 const canvas = getCanvasElement();
 const tooltip = document.getElementById('tooltip');
@@ -60,8 +61,6 @@ const speedSlider = document.getElementById('speedSlider');
 const speedValue = document.getElementById('speedValue');
 const viewAllButton = document.getElementById('viewAllButton');
 const colorPreviewsWrapper = document.getElementById('colorPreviewsWrapper');
-const downloadPngBtn = document.getElementById('downloadPngBtn');
-const downloadCsvBtn = document.getElementById('downloadCsvBtn');
 const resetAxisBtn = document.getElementById('resetAxisBtn');
 const zoomInBtn = document.getElementById('zoomInBtn');
 const zoomOutBtn = document.getElementById('zoomOutBtn');
@@ -401,67 +400,6 @@ function drawWrapped() {
   }
 }
 
-// Firefox and Safari may still be reading the blob when click() returns, so the
-// object URL is revoked only after a delay.
-const DOWNLOAD_REVOKE_DELAY_MS = 10_000;
-
-function downloadBlob(blob, filename) {
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), DOWNLOAD_REVOKE_DELAY_MS);
-}
-
-function downloadFilename(savedState, extension) {
-  return savedState
-    ? `gaussian-period-n${savedState.n}-w${savedState.w}-c${savedState.c}.${extension}`
-    : `gaussian-period.${extension}`;
-}
-
-function downloadImage() {
-  const savedState = plotState.current;
-  canvas.toBlob(blob => {
-    if (!blob) {
-      statusText.textContent = 'Could not create the PNG image.';
-      return;
-    }
-    downloadBlob(blob, downloadFilename(savedState, 'png'));
-  }, 'image/png');
-}
-
-function downloadCSV() {
-  const savedState = plotState.current;
-  if (!savedState || !plotState.points.length) {
-    statusText.textContent = 'No data to download. Plot first.';
-    return;
-  }
-
-  const rows = [['k', 'Real Part', 'Imaginary Part', 'Color']];
-  const showAll = selection.colors.size === 0;
-  const pointsToExport = plotState.orderedPoints.length ? plotState.orderedPoints : plotState.points;
-
-  for (const p of pointsToExport) {
-    const color = getColorClass(p, plotState.colorCount);
-
-    // Only include points if showing all colors or if this color is selected
-    if (!showAll && !selection.colors.has(color)) continue;
-
-    rows.push([
-      p.k,
-      p.real.toFixed(10),
-      p.imag.toFixed(10),
-      color
-    ]);
-  }
-
-  const csv = rows.map(row => row.map(cell => `"${cell}"`).join(',')).join('\n');
-  downloadBlob(new Blob([csv], { type: 'text/csv' }), downloadFilename(savedState, 'csv'));
-}
-
 // Compute Gaussian period points asynchronously, save result, and render.
 // url: 'push' makes the new plot a Back step, 'replace' rewrites the current
 // entry (first load), 'none' leaves the URL alone (Back/Forward).
@@ -751,8 +689,7 @@ function setupEventListeners() {
   plotModeLabelNumber.addEventListener('click', () => setPlotMode('number'));
   plotModeLabelColor.addEventListener('click', () => setPlotMode('colorClass'));
 
-  downloadPngBtn.addEventListener('click', downloadImage);
-  downloadCsvBtn.addEventListener('click', downloadCSV);
+  initExport({ canvas });
   resetAxisBtn.addEventListener('click', resetAxis);
   zoomInBtn.addEventListener('click', zoomIn);
   zoomOutBtn.addEventListener('click', zoomOut);
