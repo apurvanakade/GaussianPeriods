@@ -1,7 +1,7 @@
 // Owns the toolbar's zoom controls: reset axis, zoom in and out about the
 // canvas center, and box zoom (drag a rectangle on the canvas to zoom to it).
 // The box being dragged is state.interaction.boxZoom; the main script draws
-// it over the plot. Wheel, pinch, drag and double-click are event-handlers.js's.
+// it over the plot. Wheel, pinch, drag and double-click are canvas-gestures.js's.
 
 import { state } from './state.js';
 import { zoomAt, resetViewport } from './viewport.js';

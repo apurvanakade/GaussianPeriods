@@ -1,11 +1,24 @@
-import { state } from './state.js';
+// Owns panning and zooming the plot with the pointer on the canvas: left-drag
+// pans, the wheel and a two-finger pinch zoom about the pointer, right-click
+// zooms out, double-click resets the view. The toolbar's zoom buttons and box
+// zoom are zoom-controls.js's.
+
 import { zoomAt, resetViewport } from './viewport.js';
-import { getCanvasElement } from './canvas-renderer.js';
 
-const { viewport, interaction } = state;
+// Attach the gestures to canvas. They change state.viewport, keep their
+// progress in state.interaction, and then call draw (draw now) or redraw
+// (draw at the next animation frame).
+export function initCanvasGestures({ canvas, state, draw, redraw }) {
+  const { viewport, interaction } = state;
+  const deps = { canvas, viewport, interaction, draw, redraw };
+  attachPan(deps);
+  attachWheel(deps);
+  attachDoubleClick(deps);
+  attachRightClick(deps);
+  attachPinch(deps);
+}
 
-export function attachMouseEvents(draw) {
-  const canvas = getCanvasElement();
+function attachPan({ canvas, viewport, interaction, redraw }) {
   const { drag } = interaction;
 
   canvas.addEventListener('mousedown', e => {
@@ -22,7 +35,7 @@ export function attachMouseEvents(draw) {
     if (!drag.active) return;
     viewport.panX = drag.startPanX + (e.clientX - drag.startX);
     viewport.panY = drag.startPanY + (e.clientY - drag.startY);
-    requestDraw(draw);
+    redraw();
   });
 
   window.addEventListener('mouseup', () => {
@@ -32,8 +45,9 @@ export function attachMouseEvents(draw) {
   });
 }
 
-export function attachWheelEvent(draw) {
-  const canvas = getCanvasElement();
+// Wheel deltas are summed and applied once per animation frame, then drawn
+// in that same frame.
+function attachWheel({ canvas, viewport, interaction, draw }) {
   const { wheel } = interaction;
 
   function flushWheel() {
@@ -71,18 +85,14 @@ export function attachWheelEvent(draw) {
   );
 }
 
-export function attachDoubleClickEvent(draw) {
-  const canvas = getCanvasElement();
-
+function attachDoubleClick({ canvas, viewport, draw }) {
   canvas.addEventListener('dblclick', () => {
     resetViewport(viewport);
     draw();
   });
 }
 
-export function attachRightClickEvent(draw) {
-  const canvas = getCanvasElement();
-
+function attachRightClick({ canvas, viewport, draw }) {
   canvas.addEventListener('contextmenu', e => {
     e.preventDefault();
     const rect = canvas.getBoundingClientRect();
@@ -91,8 +101,7 @@ export function attachRightClickEvent(draw) {
   });
 }
 
-export function attachTouchEvents(draw) {
-  const canvas = getCanvasElement();
+function attachPinch({ canvas, viewport, interaction, draw }) {
   const { pinch } = interaction;
 
   canvas.addEventListener(
@@ -138,20 +147,3 @@ export function attachTouchEvents(draw) {
     pinch.dist = null;
   });
 }
-
-export function attachResizeEvent(draw) {
-  window.addEventListener('resize', () => {
-    draw();
-  });
-}
-
-function requestDraw(draw) {
-  if (interaction.drawPending) return;
-  interaction.drawPending = true;
-  requestAnimationFrame(() => {
-    interaction.drawPending = false;
-    draw();
-  });
-}
-
-export { requestDraw };

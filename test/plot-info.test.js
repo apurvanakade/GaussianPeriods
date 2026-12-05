@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildPlotInfo, setPlotInfoColorCount } from '../modules/plotting.js';
+import { buildPlotInfo, setPlotInfoColorCount, buildStatusText } from '../modules/plot-info.js';
 import { computeGaussianPeriods } from '../modules/gaussian-periods.js';
 
 // The n = 13, omega = 3 plot (order 3), as plot() builds it from the worker's result.
@@ -41,4 +41,19 @@ test('setPlotInfoColorCount updates c and its gcds, and nothing else', () => {
   const before = { ...info };
   setPlotInfoColorCount(info, 3);
   assert.deepEqual(info, { ...before, c: 3, gcdColorsN: 3, gcdColorsOrder: 1 });
+});
+
+test('buildStatusText lists the metadata, one line each', () => {
+  const { points, order } = plot13();
+  const info = buildPlotInfo({ n: 13, w: 3, c: 1, order, points, computeTime: 4.5 });
+  assert.equal(buildStatusText(info), [
+    'time: 4.50 ms',
+    'ord_N(omega): 3',
+    'distinct visible: 5 / 13',
+    'gcd(N, omega): 1',
+    'gcd(N, omega - 1): 1',
+    'gcd(colors, N): 1',
+    'gcd(colors, ord_N(omega)): 1',
+    'omega inverse mod N: 9'
+  ].join('\n'));
 });

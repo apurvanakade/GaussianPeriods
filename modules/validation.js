@@ -1,3 +1,7 @@
+// Checks the visualizer's inputs before anything is computed: n, omega and
+// colors for a new plot, and a new color count for the plot on screen. Each
+// check writes the reason for a rejection to the status element it is given.
+
 import { MAX_N } from './config.js';
 import { gcd } from './math-utils.js';
 

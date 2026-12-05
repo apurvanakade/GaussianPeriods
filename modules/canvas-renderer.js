@@ -1,11 +1,15 @@
+// Draws the plot on a canvas: background, axes, grid lines, the points shown
+// (plot-layout.js) and the tracked k's ring, plus the box being dragged in
+// box-zoom mode. Every function takes the canvas's 2D context; the canvas
+// is ctx.canvas. Nothing here touches the DOM on import.
+
 import { getColorClass } from './color-utils.js';
-import { clearHoverGrid, addHoverPoint, findNearestHoverPoint } from './hover-system.js';
+import { plotTransform, drawnPoints, isColorShown } from './plot-layout.js';
 
-const canvas = document.getElementById('canvas');
-const ctx = canvas.getContext('2d');
-
-// Handle DPI scaling and canvas resize to match CSS dimensions (takes state.viewport)
-export function syncCanvasSize(viewport) {
+// Size the canvas's backing store to its CSS size times the device pixel
+// ratio, and record the size in the viewport. Returns whether it changed.
+export function syncCanvasSize(ctx, viewport) {
+  const canvas = ctx.canvas;
   const rect = canvas.getBoundingClientRect();
   const newDpr = window.devicePixelRatio || 1;
   const newW = Math.floor(rect.width * newDpr);
@@ -28,12 +32,8 @@ export function syncCanvasSize(viewport) {
   return true;
 }
 
-export function getCanvasElement() {
-  return canvas;
-}
-
 // Draw faint grid lines at 1-unit intervals in complex plane
-function drawGrid(viewport, scale, width, height, centerX, centerY) {
+function drawGrid(ctx, viewport, scale, width, height, centerX, centerY) {
   if (!viewport.showGridlines) return;
 
   ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
@@ -71,23 +71,24 @@ function drawGrid(viewport, scale, width, height, centerX, centerY) {
 
 // Render the plot with the viewport's zoom/pan, the animation's progress and
 // the selected colors
-export function draw(state) {
-  const { plot, viewport, animation } = state;
+export function draw(ctx, state) {
+  const { plot, viewport } = state;
   const selectedColors = state.selection.colors;
-  syncCanvasSize(viewport);
+  syncCanvasSize(ctx, viewport);
 
   const width = viewport.canvasW;
   const height = viewport.canvasH;
-  const centerX = width / 2;
-  const centerY = height / 2;
 
   ctx.fillStyle = 'black';
   ctx.fillRect(0, 0, width, height);
 
-  clearHoverGrid();
   ctx.save();
   ctx.translate(viewport.panX, viewport.panY);
   ctx.scale(viewport.zoomFactor, viewport.zoomFactor);
+
+  // Where the complex plane's origin is and its scale (plot-layout.js, as for
+  // the hover index)
+  const { centerX, centerY, scale } = plotTransform(plot.points, viewport);
 
   // Draw crosshairs (adjust for visible viewport)
   const visL = (0 - viewport.panX) / viewport.zoomFactor;
@@ -109,29 +110,15 @@ export function draw(state) {
     return;
   }
 
-  const pointsToDraw = plot.orderedPoints.length ? plot.orderedPoints : plot.points;
+  // The points to draw, in order: the first maxK of pointsToDraw
+  const { points: pointsToDraw, count: maxK } = drawnPoints(state);
 
-  // Determine how many points to draw (all or up to animation index)
-  // If animating or paused mid-animation, show up to animationK; otherwise show all
-  const maxK = animation.k > 0 ? animation.k : pointsToDraw.length;
-
-  // Autoscale complex plane to fit canvas
-  let maxAbs = 0;
-  for (const p of plot.points) {
-    const a = Math.hypot(p.real, p.imag);
-    if (a > maxAbs) maxAbs = a;
-  }
-  if (maxAbs === 0) maxAbs = 1;
-
-  const scale = 0.42 * Math.min(width, height) / maxAbs;
   const baseRadius = Math.max(1, Math.min(8, scale / 25));
   const radius = baseRadius;
   const bigData = plot.points.length > 8000;
 
-  const showAll = selectedColors.size === 0;
-
   // Draw grid before points
-  drawGrid(viewport, scale, width, height, centerX, centerY);
+  drawGrid(ctx, viewport, scale, width, height, centerX, centerY);
 
   // Render as circles for <8k points, pixels for larger sets (performance optimization)
   if (!bigData) {
@@ -142,7 +129,7 @@ export function draw(state) {
     for (let k = 0; k < maxK; k++) {
       const p = pointsToDraw[k];
       const col = getColorClass(p, plot.colorCount);
-      if (!showAll && !selectedColors.has(col)) continue;
+      if (!isColorShown(selectedColors, col)) continue;
 
       const wx = centerX + p.real * scale;
       const wy = centerY - p.imag * scale;
@@ -155,7 +142,6 @@ export function draw(state) {
       ctx.beginPath();
       ctx.arc(wx, wy, r, 0, TAU);
       ctx.fill();
-      addHoverPoint(wx * viewport.zoomFactor + viewport.panX, wy * viewport.zoomFactor + viewport.panY, p, col);
     }
   } else {
     const pxSize = 1 / viewport.zoomFactor;
@@ -164,7 +150,7 @@ export function draw(state) {
     for (let k = 0; k < maxK; k++) {
       const p = pointsToDraw[k];
       const col = getColorClass(p, plot.colorCount);
-      if (!showAll && !selectedColors.has(col)) continue;
+      if (!isColorShown(selectedColors, col)) continue;
 
       const wx = centerX + p.real * scale;
       const wy = centerY - p.imag * scale;
@@ -175,7 +161,6 @@ export function draw(state) {
       }
 
       ctx.fillRect(wx, wy, pxSize, pxSize);
-      addHoverPoint(wx * viewport.zoomFactor + viewport.panX, wy * viewport.zoomFactor + viewport.panY, p, col);
     }
   }
 
@@ -196,20 +181,14 @@ export function draw(state) {
   ctx.restore();
 }
 
-export function getHoverPoint(mouseX, mouseY, state) {
-  return findNearestHoverPoint(mouseX, mouseY, state.plot.points.length);
-}
-
-export function drawBoxZoomRect(boxZoomRect) {
+// Draw the box-zoom rectangle { x, y, width, height } (canvas pixels) over the plot.
+export function drawBoxZoomRect(ctx, boxZoomRect) {
   if (!boxZoomRect) return;
 
-  const canvas = document.getElementById('canvas');
-  const context = canvas.getContext('2d');
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.1)';
+  ctx.lineWidth = 2;
 
-  context.strokeStyle = 'rgba(255, 255, 255, 0.5)';
-  context.fillStyle = 'rgba(255, 255, 255, 0.1)';
-  context.lineWidth = 2;
-
-  context.fillRect(boxZoomRect.x, boxZoomRect.y, boxZoomRect.width, boxZoomRect.height);
-  context.strokeRect(boxZoomRect.x, boxZoomRect.y, boxZoomRect.width, boxZoomRect.height);
+  ctx.fillRect(boxZoomRect.x, boxZoomRect.y, boxZoomRect.width, boxZoomRect.height);
+  ctx.strokeRect(boxZoomRect.x, boxZoomRect.y, boxZoomRect.width, boxZoomRect.height);
 }

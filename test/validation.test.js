@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { validateInput, validateRecolorInput } from '../modules/computation.js';
+import { validateInput, validateRecolorInput } from '../modules/validation.js';
 import { MAX_N } from '../modules/config.js';
 
 // validateInput and validateRecolorInput report through a status element;
