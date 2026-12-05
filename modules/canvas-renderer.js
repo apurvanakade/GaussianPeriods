@@ -4,7 +4,7 @@
 // is ctx.canvas. Nothing here touches the DOM on import.
 
 import { getColorClass } from './color-utils.js';
-import { plotTransform, drawnPoints } from './plot-layout.js';
+import { plotTransform, drawnPoints, isColorShown } from './plot-layout.js';
 
 // Size the canvas's backing store to its CSS size times the device pixel
 // ratio, and record the size in the viewport. Returns whether it changed.
@@ -86,9 +86,11 @@ export function draw(ctx, state) {
   ctx.translate(viewport.panX, viewport.panY);
   ctx.scale(viewport.zoomFactor, viewport.zoomFactor);
 
+  // Where the complex plane's origin is and its scale (plot-layout.js, as for
+  // the hover index)
+  const { centerX, centerY, scale } = plotTransform(plot.points, viewport);
+
   // Draw crosshairs (adjust for visible viewport)
-  const centerX = width / 2;
-  const centerY = height / 2;
   const visL = (0 - viewport.panX) / viewport.zoomFactor;
   const visR = (width - viewport.panX) / viewport.zoomFactor;
   const visT = (0 - viewport.panY) / viewport.zoomFactor;
@@ -111,13 +113,9 @@ export function draw(ctx, state) {
   // The points to draw, in order: the first maxK of pointsToDraw
   const { points: pointsToDraw, count: maxK } = drawnPoints(state);
 
-  // Autoscale complex plane to fit canvas
-  const { scale } = plotTransform(plot.points, viewport);
   const baseRadius = Math.max(1, Math.min(8, scale / 25));
   const radius = baseRadius;
   const bigData = plot.points.length > 8000;
-
-  const showAll = selectedColors.size === 0;
 
   // Draw grid before points
   drawGrid(ctx, viewport, scale, width, height, centerX, centerY);
@@ -131,7 +129,7 @@ export function draw(ctx, state) {
     for (let k = 0; k < maxK; k++) {
       const p = pointsToDraw[k];
       const col = getColorClass(p, plot.colorCount);
-      if (!showAll && !selectedColors.has(col)) continue;
+      if (!isColorShown(selectedColors, col)) continue;
 
       const wx = centerX + p.real * scale;
       const wy = centerY - p.imag * scale;
@@ -152,7 +150,7 @@ export function draw(ctx, state) {
     for (let k = 0; k < maxK; k++) {
       const p = pointsToDraw[k];
       const col = getColorClass(p, plot.colorCount);
-      if (!showAll && !selectedColors.has(col)) continue;
+      if (!isColorShown(selectedColors, col)) continue;
 
       const wx = centerX + p.real * scale;
       const wy = centerY - p.imag * scale;
