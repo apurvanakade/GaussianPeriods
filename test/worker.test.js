@@ -37,3 +37,9 @@ test('worker posts an error message for invalid input', () => {
   });
   assert.equal(transfer, undefined);
 });
+
+test('worker posts an error instead of looping forever when n and w are not coprime', () => {
+  const { message, transfer } = send({ n: 4, w: 2 });
+  assert.deepEqual(message, { error: 'n and omega must be coprime. gcd(4, 2) = 2.' });
+  assert.equal(transfer, undefined);
+});

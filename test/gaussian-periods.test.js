@@ -151,6 +151,14 @@ test('gaussianPeriodInputError accepts valid input', () => {
   assert.equal(gaussianPeriodInputError(13, 3), null);
   assert.equal(gaussianPeriodInputError(2, 1), null);
   assert.equal(gaussianPeriodInputError(MAX_N, 3), null);
+  assert.equal(gaussianPeriodInputError(13, 16), null);
+});
+
+test('gaussianPeriodInputError rejects n and w that are not coprime', () => {
+  assert.equal(gaussianPeriodInputError(4, 2), 'n and omega must be coprime. gcd(4, 2) = 2.');
+  assert.equal(gaussianPeriodInputError(12, 8), 'n and omega must be coprime. gcd(12, 8) = 4.');
+  assert.equal(gaussianPeriodInputError(13, 13), 'n and omega must be coprime. gcd(13, 13) = 13.');
+  assert.equal(gaussianPeriodInputError(13, 26), 'n and omega must be coprime. gcd(13, 26) = 13.');
 });
 
 test('gaussianPeriodInputError rejects bad input with the worker message', () => {
