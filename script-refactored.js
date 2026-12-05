@@ -732,46 +732,18 @@ function autoscale() {
   requestDraw(drawWrapped);
 }
 
-function zoomIn() {
-  const centerScreenX = state.canvasW / 2;
-  const centerScreenY = state.canvasH / 2;
-
-  const oldZoom = state.zoomFactor;
-  const newZoom = Math.min(10, oldZoom * 1.5);
-
-  // Calculate world coordinates of center point before zoom
-  const centerWorldX = (centerScreenX - state.panX) / oldZoom;
-  const centerWorldY = (centerScreenY - state.panY) / oldZoom;
-
-  // Update zoom
-  state.zoomFactor = newZoom;
-
-  // Recalculate pan to keep the same world point at the center
-  state.panX = centerScreenX - centerWorldX * newZoom;
-  state.panY = centerScreenY - centerWorldY * newZoom;
-
+// Zoom by a factor, keeping the canvas center fixed (zoomAt applies the limits)
+function zoomAtCenter(factor) {
+  zoomAt(state, state.canvasW / 2, state.canvasH / 2, state.zoomFactor * factor);
   requestDraw(drawWrapped);
 }
 
+function zoomIn() {
+  zoomAtCenter(1.5);
+}
+
 function zoomOut() {
-  const centerScreenX = state.canvasW / 2;
-  const centerScreenY = state.canvasH / 2;
-
-  const oldZoom = state.zoomFactor;
-  const newZoom = Math.max(0.1, oldZoom / 1.5);
-
-  // Calculate world coordinates of center point before zoom
-  const centerWorldX = (centerScreenX - state.panX) / oldZoom;
-  const centerWorldY = (centerScreenY - state.panY) / oldZoom;
-
-  // Update zoom
-  state.zoomFactor = newZoom;
-
-  // Recalculate pan to keep the same world point at the center
-  state.panX = centerScreenX - centerWorldX * newZoom;
-  state.panY = centerScreenY - centerWorldY * newZoom;
-
-  requestDraw(drawWrapped);
+  zoomAtCenter(1 / 1.5);
 }
 
 function toggleBoxZoomMode() {
@@ -867,44 +839,30 @@ function setupEventListeners() {
     requestDraw(drawWrapped);
   }, true);
 
-  canvas.addEventListener('mouseup', (e) => {
-    if (!boxZoomMode || !boxZoomStart || !boxZoomRect) return;
+  // On window, so a release outside the canvas also ends the selection. Every
+  // release clears the start point, including a click with no drag: otherwise
+  // the box would keep following the cursor with no button held.
+  window.addEventListener('mouseup', (e) => {
+    if (!boxZoomMode || !boxZoomStart) return;
     e.preventDefault();
-    e.stopPropagation();
 
-    if (boxZoomRect.width > 5 && boxZoomRect.height > 5) {
-      const canvasWidth = state.canvasW;
-      const canvasHeight = state.canvasH;
-
-      const oldZoom = state.zoomFactor;
-
-      // Calculate zoom needed to fit the box on screen
-      const zoomX = canvasWidth / boxZoomRect.width;
-      const zoomY = canvasHeight / boxZoomRect.height;
-      const newZoom = Math.min(zoomX, zoomY) * 0.9;
-      state.zoomFactor = Math.max(0.1, Math.min(10, oldZoom * newZoom));
-
-      // Calculate world coordinates of box center in screen space
-      const boxCenterScreenX = boxZoomRect.x + boxZoomRect.width / 2;
-      const boxCenterScreenY = boxZoomRect.y + boxZoomRect.height / 2;
-
-      // Calculate world coordinates of box center
-      const boxCenterWorldX = (boxCenterScreenX - state.panX) / oldZoom;
-      const boxCenterWorldY = (boxCenterScreenY - state.panY) / oldZoom;
-
-      // Calculate canvas center
-      const canvasCenterX = canvasWidth / 2;
-      const canvasCenterY = canvasHeight / 2;
-
-      // Set pan so box center is at canvas center
-      state.panX = canvasCenterX - boxCenterWorldX * state.zoomFactor;
-      state.panY = canvasCenterY - boxCenterWorldY * state.zoomFactor;
-    }
-
+    const box = boxZoomRect;
     boxZoomStart = null;
     boxZoomRect = null;
+
+    if (box && box.width > 5 && box.height > 5) {
+      // Zoom to fit the box, keeping its center fixed, then move that center
+      // to the canvas center. zoomAt applies the zoom limits.
+      const fit = Math.min(state.canvasW / box.width, state.canvasH / box.height) * 0.9;
+      const boxCenterX = box.x + box.width / 2;
+      const boxCenterY = box.y + box.height / 2;
+      zoomAt(state, boxCenterX, boxCenterY, state.zoomFactor * fit);
+      state.panX += state.canvasW / 2 - boxCenterX;
+      state.panY += state.canvasH / 2 - boxCenterY;
+    }
+
     requestDraw(drawWrapped);
-  }, true);
+  });
 
   viewAllButton.addEventListener('click', () => {
     selectedColorGroups.clear();

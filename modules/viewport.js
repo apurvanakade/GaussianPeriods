@@ -1,5 +1,4 @@
-const MIN_ZOOM = 0.05;
-const MAX_ZOOM = 200;
+import { MIN_ZOOM, MAX_ZOOM } from './config.js';
 
 // Zoom while keeping a world point fixed on screen under mouse cursor
 // Converts screen → world before zoom, then world → screen after to maintain position
