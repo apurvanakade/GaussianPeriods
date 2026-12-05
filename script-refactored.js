@@ -421,24 +421,42 @@ function drawWrapped() {
   }
 }
 
+// Firefox and Safari may still be reading the blob when click() returns, so the
+// object URL is revoked only after a delay.
+const DOWNLOAD_REVOKE_DELAY_MS = 10_000;
+
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), DOWNLOAD_REVOKE_DELAY_MS);
+}
+
+function downloadFilename(savedState, extension) {
+  return savedState
+    ? `gaussian-period-n${savedState.n}-w${savedState.w}-c${savedState.c}.${extension}`
+    : `gaussian-period.${extension}`;
+}
+
 function downloadImage() {
   const savedState = state.current;
   canvas.toBlob(blob => {
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = savedState
-      ? `gaussian-period-n${savedState.n}-w${savedState.w}-c${savedState.c}.png`
-      : `gaussian-period.png`;
-    a.click();
-    URL.revokeObjectURL(url);
+    if (!blob) {
+      statusText.textContent = 'Could not create the PNG image.';
+      return;
+    }
+    downloadBlob(blob, downloadFilename(savedState, 'png'));
   }, 'image/png');
 }
 
 function downloadCSV() {
   const savedState = state.current;
   if (!savedState || !state.points.length) {
-    alert('No data to download');
+    statusText.textContent = 'No data to download. Plot first.';
     return;
   }
 
@@ -461,15 +479,7 @@ function downloadCSV() {
   }
 
   const csv = rows.map(row => row.map(cell => `"${cell}"`).join(',')).join('\n');
-  const blob = new Blob([csv], { type: 'text/csv' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = savedState
-    ? `gaussian-period-n${savedState.n}-w${savedState.w}-c${savedState.c}.csv`
-    : `gaussian-period.csv`;
-  a.click();
-  URL.revokeObjectURL(url);
+  downloadBlob(new Blob([csv], { type: 'text/csv' }), downloadFilename(savedState, 'csv'));
 }
 
 // Compute Gaussian period points asynchronously, save result, and render.
