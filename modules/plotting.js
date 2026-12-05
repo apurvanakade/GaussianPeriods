@@ -2,15 +2,15 @@
 // and validating them, computing the points in the worker behind the loading
 // overlay, recoloring in place when only colors changes, the summary in the
 // status text, and showing a history entry's view on Back/Forward.
-// The plot's data is state.plot.
+// The plot's data is state.plot; its metadata and status text are plot-info.js's.
 
 import { state, resetPlotState, setColorCount } from './state.js';
 import { evaluateExpression } from './expression.js';
-import { gcd, modInverse, countDistinctPoints } from './math-utils.js';
 import { validateInput, validateRecolorInput } from './validation.js';
 import { resetViewport } from './viewport.js';
 import { computeAsync, terminateWorker } from './worker-manager.js';
-import { getParamsFromUrl, loadParamsFromUrl, buildStatusText } from './url-state.js';
+import { getParamsFromUrl } from './url-state.js';
+import { buildPlotInfo, setPlotInfoColorCount, buildStatusText } from './plot-info.js';
 import { saveView, onHistoryNavigate } from './history.js';
 import { generateColorPreviews } from './color-filter.js';
 import { syncPresetSelection } from './preset-gallery.js';
@@ -21,29 +21,6 @@ const RECOLOR_DEBOUNCE_MS = 300;
 
 let ui;      // the inputs, Plot button, loading overlay and status text, found by initPlotting
 let redraw;  // schedules a redraw of the canvas
-
-// Metadata of a plot for the status panel, downloads and recoloring (not the
-// points). order is ord_n(w) from the worker; computeTime is in ms.
-export function buildPlotInfo({ n, w, c, order, points, computeTime }) {
-  return {
-    n, w, c,
-    order,
-    distinctCount: countDistinctPoints(points),
-    gcdOmegaN: gcd(n, w),
-    gcdOmegaMinusOne: gcd(w - 1, n),
-    gcdColorsN: gcd(c, n),
-    gcdColorsOrder: gcd(c, order),
-    omegaInverse: modInverse(w, n),
-    computeTime
-  };
-}
-
-// Update plot metadata from buildPlotInfo for a new color count c.
-export function setPlotInfoColorCount(info, c) {
-  info.c = c;
-  info.gcdColorsN = gcd(c, info.n);
-  info.gcdColorsOrder = gcd(c, info.order);
-}
 
 // Attach the Plot button, the colors input and Back/Forward; redraw schedules
 // a redraw of the canvas.
@@ -81,16 +58,14 @@ export function isParameterInput(el) {
 
 // Plot the view in the URL, rewriting the current history entry (first load).
 export function plotFromUrl() {
-  loadParamsFromUrl(ui.nInput, ui.wInput, ui.cInput);
-  const { selectedColors } = getParamsFromUrl();
-  plot({ url: 'replace', selectedColors });
+  const params = getParamsFromUrl();
+  setInputs(params);
+  plot({ url: 'replace', selectedColors: params.selectedColors });
 }
 
 // Plot a preset from the gallery, with every color shown and the view reset.
 export function plotPreset({ n, w, c }) {
-  ui.nInput.value = n;
-  ui.wInput.value = w;
-  ui.cInput.value = c;
+  setInputs({ n, w, c });
   state.selection.colors.clear();
   resetViewport(state.viewport);
   plot();
@@ -183,14 +158,22 @@ function showHistoryEntry() {
   terminateWorker();
   setLoadingState(false);
   if (plotState.current) ui.statusText.textContent = buildStatusText(plotState.current);
-  loadParamsFromUrl(ui.nInput, ui.wInput, ui.cInput);
-  const { n, w, selectedColors } = getParamsFromUrl();
+  const params = getParamsFromUrl();
+  setInputs(params);
+  const { n, w, selectedColors } = params;
   const cur = plotState.current;
   if (cur && String(cur.n) === n && String(cur.w) === w) {
     recolorCurrentPlot({ save: false, selectedColors });
   } else {
     plot({ url: 'none', selectedColors });
   }
+}
+
+// Put n, omega and colors in their inputs.
+function setInputs({ n, w, c }) {
+  ui.nInput.value = n;
+  ui.wInput.value = w;
+  ui.cInput.value = c;
 }
 
 function setLoadingState(isLoading, params = {}) {
