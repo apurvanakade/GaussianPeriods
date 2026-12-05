@@ -45,9 +45,9 @@ export function initAnimation({ redraw: requestRedraw }) {
 
 // Show Pause and the counter while playing, Play otherwise.
 export function setAnimationUI(isPlaying) {
-  ui.playButton.style.display = isPlaying ? 'none' : 'block';
-  ui.pauseButton.style.display = isPlaying ? 'block' : 'none';
-  ui.counter.style.display = isPlaying ? 'block' : 'none';
+  ui.playButton.hidden = isPlaying;
+  ui.pauseButton.hidden = !isPlaying;
+  ui.counter.hidden = !isPlaying;
 }
 
 // Animation loop for plotting points sequentially
