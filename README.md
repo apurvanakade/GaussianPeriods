@@ -42,7 +42,10 @@ For larger computations, the visualizer now shows a loading placeholder instead 
   Runs the Gaussian period computation off the main thread.
 
 - `modules/`  
-  Smaller focused modules for rendering, state, events, math helpers, viewport logic, and URL state.
+  Smaller focused modules for rendering, state, events, math helpers, the Gaussian period computation, viewport logic, and URL state.
+
+- `test/` / `package.json`  
+  Unit tests for the pure functions, run with `npm test` (Node's built-in `node --test`; Node 24, no dependencies to install).
 
 - `images/`  
   Gallery images, favicon/title image, and UI assets.
