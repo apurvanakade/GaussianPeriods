@@ -35,6 +35,12 @@ import {
 } from './modules/event-handlers.js';
 import { validateInput, validateRecolorInput } from './modules/computation.js';
 import { initExport } from './modules/export.js';
+import {
+  initPresetGallery,
+  syncPresetSelection,
+  isPresetGalleryOpen,
+  closePresetGallery
+} from './modules/preset-gallery.js';
 
 const canvas = getCanvasElement();
 const tooltip = document.getElementById('tooltip');
@@ -67,128 +73,9 @@ const zoomOutBtn = document.getElementById('zoomOutBtn');
 const boxZoomBtn = document.getElementById('boxZoomBtn');
 const fullscreenBtn = document.getElementById('fullscreenBtn');
 const appElement = document.querySelector('.app');
-const presetGallery = document.getElementById('presetGallery');
-const presetGalleryToggle = document.getElementById('presetGalleryToggle');
-const presetGalleryPanel = document.getElementById('presetGalleryPanel');
-const presetGalleryClose = document.getElementById('presetGalleryClose');
-const presetGalleryGrid = document.getElementById('presetGalleryGrid');
-
-const galleryPresets = [
-  { n: 16383, w: 2, c: 3 },
-  { n: 19565, w: 171, c: 5 },
-  { n: 29070, w: 1189, c: 3 },
-  { n: 30030, w: 1693, c: 5 },
-  { n: 37367, w: 608, c: 11 },
-  { n: 44161, w: 608, c: 13 },
-  { n: 51319, w: 27, c: 73 },
-  { n: 51319, w: 138, c: 19 },
-  { n: 51319, w: 430, c: 37 },
-  { n: 52059, w: 766, c: 7 },
-  { n: 62160, w: 319, c: 3 },
-  { n: 66005, w: 613, c: 43 },
-  { n: 68913, w: 88, c: 3 },
-  { n: 70091, w: 3447, c: 17 },
-  { n: 70091, w: 21792, c: 7 },
-  { n: 82677, w: 8147, c: 21 },
-  { n: 91205, w: 1322, c: 37 },
-  { n: 91205, w: 2337, c: 17 },
-  { n: 91205, w: 39626, c: 5 },
-  { n: 95095, w: 626, c: 5 },
-  { n: 100000, w: 45807, c: 8 },
-  { n: 185925, w: 766, c: 25 },
-  { n: 245820, w: 4609, c: 12 },
-  { n: 255255, w: 254, c: 7 },
-  { n: 273615, w: 184747, c: 51 },
-  { n: 328549, w: 6077, c: 13 },
-  { n: 328549, w: 9247, c: 127 },
-  { n: 352655, w: 54184, c: 5 },
-  { n: 357193, w: 8862, c: 113 },
-  { n: 405557, w: 5507, c: 113 },
-  { n: 455175, w: 3599, c: 289 },
-  { n: 477493, w: 2547, c: 31 },
-  { n: 478125, w: 3124, c: 9 },
-  { n: 988113, w: 710216, c: 211 },
-  { n: 1000000, w: 45807, c: 8 },
-  { n: 1432479, w: 1463, c: 73 },
-  { n: 1481151, w: 54184, c: 21 },
-  { n: 6467729, w: 6085605, c: 401 },
-  { n: 10000000, w: 45807, c: 32 }
-];
 
 const { plot: plotState, selection, viewport, interaction, animation } = state;
 const { boxZoom } = interaction;
-
-let presetCards = []; // the gallery's card elements, filled by initPresetGallery
-
-function setPresetGalleryOpen(isOpen) {
-  presetGalleryPanel.hidden = !isOpen;
-  presetGalleryToggle.setAttribute('aria-expanded', String(isOpen));
-  canvasWrap.classList.toggle('is-preset-gallery-open', isOpen);
-
-  if (isOpen) {
-    presetGalleryClose.focus();
-  }
-}
-
-function syncPresetSelection(n, w, c) {
-  presetCards.forEach((card) => {
-    const isActive = Number(card.dataset.n) === n
-      && Number(card.dataset.w) === w
-      && Number(card.dataset.c) === c;
-    card.classList.toggle('is-active', isActive);
-    card.setAttribute('aria-pressed', String(isActive));
-  });
-}
-
-function initPresetGallery() {
-  const fragment = document.createDocumentFragment();
-
-  galleryPresets.forEach((preset) => {
-    const card = document.createElement('button');
-    card.type = 'button';
-    card.className = 'preset-card';
-    card.dataset.n = preset.n;
-    card.dataset.w = preset.w;
-    card.dataset.c = preset.c;
-    card.setAttribute('aria-pressed', 'false');
-    card.setAttribute('aria-label', `Render n ${preset.n}, omega ${preset.w}, with ${preset.c} colors`);
-
-    const imageWrap = document.createElement('span');
-    imageWrap.className = 'preset-card-image';
-
-    const image = document.createElement('img');
-    image.src = `images/gaussian-period-n${preset.n}-w${preset.w}-c${preset.c}.png`;
-    image.alt = '';
-    image.loading = 'lazy';
-    image.decoding = 'async';
-    imageWrap.appendChild(image);
-
-    if (preset.n >= 1000000) {
-      const badge = document.createElement('span');
-      badge.className = 'preset-card-badge';
-      badge.textContent = 'Large';
-      imageWrap.appendChild(badge);
-    }
-
-    const copy = document.createElement('span');
-    copy.className = 'preset-card-copy';
-
-    const title = document.createElement('span');
-    title.className = 'preset-card-title';
-    title.textContent = `n=${preset.n}`;
-
-    const meta = document.createElement('span');
-    meta.className = 'preset-card-meta';
-    meta.textContent = `omega=${preset.w}  /  colors=${preset.c}`;
-
-    copy.append(title, meta);
-    card.append(imageWrap, copy);
-    fragment.appendChild(card);
-  });
-
-  presetGalleryGrid.appendChild(fragment);
-  presetCards = Array.from(presetGalleryGrid.querySelectorAll('.preset-card'));
-}
 
 function syncPlotModeUI() {
   const isColorClassMode = plotState.mode === 'colorClass';
@@ -614,6 +501,16 @@ function recolorCurrentPlot({ save = true, selectedColors = [] } = {}) {
   requestDraw(drawWrapped);
 }
 
+// Plot a preset from the gallery, with every color shown and the view reset.
+function plotPreset({ n, w, c }) {
+  nInput.value = n;
+  wInput.value = w;
+  cInput.value = c;
+  selection.colors.clear();
+  resetViewport(viewport);
+  plot();
+}
+
 function resetAxis() {
   resetViewport(viewport);
   requestDraw(drawWrapped);
@@ -655,33 +552,6 @@ function isEditableTarget(el) {
 
 function setupEventListeners() {
   plotButton.addEventListener('click', () => plot());
-  presetGalleryToggle.addEventListener('click', () => {
-    setPresetGalleryOpen(presetGalleryPanel.hidden);
-  });
-  presetGalleryClose.addEventListener('click', () => {
-    setPresetGalleryOpen(false);
-    presetGalleryToggle.focus();
-  });
-  presetGalleryGrid.addEventListener('click', (event) => {
-    const card = event.target.closest('.preset-card');
-    if (!card) return;
-
-    nInput.value = card.dataset.n;
-    wInput.value = card.dataset.w;
-    cInput.value = card.dataset.c;
-    selection.colors.clear();
-    resetViewport(viewport);
-    setPresetGalleryOpen(false);
-    presetGalleryToggle.focus();
-    plot();
-  });
-  document.addEventListener('pointerdown', (event) => {
-    if (!presetGalleryPanel.hidden
-      && !presetGallery.contains(event.target)
-      && !presetGalleryToggle.contains(event.target)) {
-      setPresetGalleryOpen(false);
-    }
-  });
   plotModeToggle.addEventListener('click', () => {
     const nextMode = plotState.mode === 'number' ? 'colorClass' : 'number';
     setPlotMode(nextMode);
@@ -762,10 +632,9 @@ function setupEventListeners() {
 
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
-      if (!presetGalleryPanel.hidden) {
+      if (isPresetGalleryOpen()) {
         e.preventDefault();
-        setPresetGalleryOpen(false);
-        presetGalleryToggle.focus();
+        closePresetGallery();
       } else if (appElement.classList.contains('fullscreen')) {
         e.preventDefault();
         toggleFullscreen();
@@ -899,7 +768,7 @@ function initialize() {
   const { selectedColors: urlSelectedColors } = getParamsFromUrl();
   syncCanvasSize(viewport);
   setPlotMode(plotState.mode, false);
-  initPresetGallery();
+  initPresetGallery({ onPick: plotPreset });
   setupEventListeners();
   plot({ url: 'replace', selectedColors: urlSelectedColors });
 }
