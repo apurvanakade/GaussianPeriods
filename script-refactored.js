@@ -473,6 +473,9 @@ function downloadCSV() {
 
 // Compute Gaussian period points asynchronously, save result, and render
 function plot() {
+  // A recolor still waiting on its debounce would overwrite this plot's status message.
+  clearTimeout(state.recolorTimer);
+
   const n = safeEvaluate(nInput.value, 'n');
   const w = safeEvaluate(wInput.value, 'w');
   const c = safeEvaluate(cInput.value, 'colors');
@@ -939,10 +942,9 @@ function setupEventListeners() {
   });
 
   // Debounce color input to avoid recomputing on every keystroke
-  let recolorTimer = null;
   cInput.addEventListener('input', () => {
-    clearTimeout(recolorTimer);
-    recolorTimer = setTimeout(recolorCurrentPlot, 300);
+    clearTimeout(state.recolorTimer);
+    state.recolorTimer = setTimeout(recolorCurrentPlot, 300);
   });
 
 
