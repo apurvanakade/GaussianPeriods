@@ -677,7 +677,9 @@ function trackKPoint() {
   requestDraw(drawWrapped);
 }
 
-// Change color count without recomputing points (called on color input change)
+// Change color count without recomputing points (called on color input change).
+// A new color count is a new plot, like a new n or w, so it gets its own history
+// entry and Back returns to the previous count.
 function recolorCurrentPlot() {
   if (state.points.length === 0 || !state.current) return;
 
@@ -702,7 +704,7 @@ function recolorCurrentPlot() {
   generateColorPreviews(newC, state.points, colorPalette);
   savedState.selectedColors = Array.from(selectedColorGroups);
   savedState.plotMode = state.plotMode;
-  updateUrl(savedState.n, savedState.w, newC, savedState.selectedColors, 'replace');
+  updateUrl(savedState.n, savedState.w, newC, savedState.selectedColors, 'push');
   statusText.textContent = buildStatusText(savedState);
   requestDraw(drawWrapped);
 }
