@@ -2,8 +2,10 @@
 // parameters (selected=-1 means all colors). history.js decides when a view
 // becomes a history entry; plotting.js shows the view in the inputs.
 
+import { DEFAULT_VIEW } from './config.js';
+
 // The view in a query string such as window.location.search. n, w and c are
-// the raw strings (defaults when missing); selectedColors holds whole,
+// the raw strings (config.js's DEFAULT_VIEW when missing); selectedColors holds whole,
 // non-negative, distinct indices (the caller drops any >= the color count).
 export function parseUrlParams(search) {
   const p = new URLSearchParams(search);
@@ -16,9 +18,9 @@ export function parseUrlParams(search) {
   }
 
   return {
-    n: p.get('n') ?? '91205',
-    w: p.get('w') ?? '39626',
-    c: p.get('c') ?? '5',
+    n: p.get('n') ?? DEFAULT_VIEW.n,
+    w: p.get('w') ?? DEFAULT_VIEW.w,
+    c: p.get('c') ?? DEFAULT_VIEW.c,
     selectedColors
   };
 }

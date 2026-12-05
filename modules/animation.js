@@ -4,6 +4,7 @@
 // Its state is state.animation.
 
 import { state, resetAnimationState, cancelAnimationLoop } from './state.js';
+import { ANIMATION_POINTS_PER_SECOND } from './config.js';
 
 let ui;      // the animation's controls, found by initAnimation
 let redraw;  // schedules a redraw of the canvas
@@ -60,7 +61,7 @@ function animationFrame(timestamp) {
   }
 
   const elapsed = timestamp - animation.startTime;
-  const newK = animationKAt(elapsed, animation.pointsPerSecond, animation.speed);
+  const newK = animationKAt(elapsed, ANIMATION_POINTS_PER_SECOND, animation.speed);
 
   if (newK >= plot.points.length) {
     resetAnimationState(state);
@@ -131,6 +132,6 @@ function setSpeedFromSlider() {
   // Adjust animation timing to continue smoothly from current position
   if (animation.isPlaying && animation.startTime !== null) {
     const now = animation.lastFrameTime || performance.now();
-    animation.startTime = startTimeForK(now, animation.k, animation.pointsPerSecond, speed);
+    animation.startTime = startTimeForK(now, animation.k, ANIMATION_POINTS_PER_SECOND, speed);
   }
 }

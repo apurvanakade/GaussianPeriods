@@ -74,8 +74,7 @@ export function createState() {
     animation: {
       isPlaying: false,
       k: 0,                // number of points shown; 0 shows them all (stopped)
-      speed: 1,            // multiplier from the speed slider
-      pointsPerSecond: 100, // at speed 1
+      speed: 1,            // multiplier of config.js's ANIMATION_POINTS_PER_SECOND, from the speed slider
       startTime: null,     // rAF timestamp the current run counts from; null until its first frame
       elapsedTime: 0,      // ms played before the last pause
       lastFrameTime: null, // rAF timestamp of the last frame drawn
