@@ -2,8 +2,9 @@
 //
 // Every point of the plot goes into a grid of square cells in plot
 // coordinates (real, imag), built on the first lookup after the points or
-// their drawing order change (a new plot, a recolor, a mode switch). Pan, zoom,
-// canvas size, selection and animation leave it as it is: a lookup turns the
+// their drawing order change (a new plot, a recolor in color-class mode, a mode
+// switch). Pan, zoom, canvas size, selection, animation and a recolor in number
+// mode (colors are read at lookup) leave it as it is: a lookup turns the
 // pointer and the hover radius into plot coordinates, reads the cells they
 // cover, and keeps only the points drawn now (plot-layout.js).
 //
