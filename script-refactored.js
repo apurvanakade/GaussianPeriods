@@ -6,18 +6,15 @@ import {
   state,
   resetPlotState,
   setColorCount,
-  setPlotMode as setPlotModeState,
-  setSelectedColors
+  setPlotMode as setPlotModeState
 } from './modules/state.js';
 import { gcd, modInverse, countDistinctPoints } from './modules/math-utils.js';
-import { getColorClass } from './modules/color-utils.js';
 import { zoomAt, resetViewport } from './modules/viewport.js';
 import { draw, syncCanvasSize, getCanvasElement } from './modules/canvas-renderer.js';
 import { getHoverPoint } from './modules/canvas-renderer.js';
 import { computeAsync, terminateWorker } from './modules/worker-manager.js';
 import {
   getParamsFromUrl,
-  writeUrl,
   loadParamsFromUrl,
   buildStatusText
 } from './modules/url-state.js';
@@ -40,6 +37,13 @@ import {
   closePresetGallery
 } from './modules/preset-gallery.js';
 import { initAnimation, setAnimationUI } from './modules/animation.js';
+import { saveView, onHistoryNavigate } from './modules/history.js';
+import {
+  initColorFilter,
+  generateColorPreviews,
+  navigateColorGroups,
+  clearColorSelection
+} from './modules/color-filter.js';
 
 const canvas = getCanvasElement();
 const tooltip = document.getElementById('tooltip');
@@ -59,8 +63,6 @@ const loadingC = document.querySelector('[data-loading-c]');
 const kSlider = document.getElementById('kSlider');
 const kSliderValue = document.getElementById('kSliderValue');
 const kInput = document.getElementById('kInput');
-const viewAllButton = document.getElementById('viewAllButton');
-const colorPreviewsWrapper = document.getElementById('colorPreviewsWrapper');
 const resetAxisBtn = document.getElementById('resetAxisBtn');
 const zoomInBtn = document.getElementById('zoomInBtn');
 const zoomOutBtn = document.getElementById('zoomOutBtn');
@@ -108,170 +110,6 @@ function safeEvaluate(expr, displayName) {
     statusText.textContent = `Error in ${displayName}: ${err.message}`;
     return null;
   }
-}
-
-// Build the color strip for the plot on screen and select the given color
-// indices (indices outside 0..colorCount-1 are dropped). Does not touch the
-// URL: the caller writes it.
-function generateColorPreviews(selectedColors = []) {
-  const { colorCount, points, palette } = plotState;
-  colorPreviewsWrapper.innerHTML = '';
-  setSelectedColors(state, selectedColors);
-
-  const previewSize = 80;
-  const canvasScale = 2;
-
-  // Add start divider
-  const startDivider = document.createElement('div');
-  startDivider.className = 'color-preview-divider';
-  colorPreviewsWrapper.appendChild(startDivider);
-
-  for (let colorIdx = 0; colorIdx < colorCount; colorIdx++) {
-    const previewCanvas = document.createElement('canvas');
-    previewCanvas.width = previewSize * canvasScale;
-    previewCanvas.height = previewSize * canvasScale;
-    previewCanvas.className = 'color-preview-canvas';
-
-    const ctx = previewCanvas.getContext('2d');
-    ctx.fillStyle = '#000';
-    ctx.fillRect(0, 0, previewSize * canvasScale, previewSize * canvasScale);
-
-    let maxAbs = 0;
-    const colorPoints = points.filter(p => getColorClass(p, colorCount) === colorIdx);
-
-    if (colorPoints.length > 0) {
-      for (const p of colorPoints) {
-        const a = Math.hypot(p.real, p.imag);
-        if (a > maxAbs) maxAbs = a;
-      }
-      if (maxAbs === 0) maxAbs = 1;
-
-      const scale = 0.35 * previewSize / maxAbs;
-      const centerX = (previewSize / 2) * canvasScale;
-      const centerY = (previewSize / 2) * canvasScale;
-      const radius = Math.max(1.5, Math.min(4, scale / 25));
-
-      ctx.fillStyle = palette[colorIdx];
-      for (const p of colorPoints) {
-        const wx = centerX + p.real * scale;
-        const wy = centerY - p.imag * scale;
-        ctx.beginPath();
-        ctx.arc(wx, wy, radius, 0, 2 * Math.PI);
-        ctx.fill();
-      }
-    }
-
-    const item = document.createElement('div');
-    item.className = 'color-preview-item';
-    item.dataset.colorIndex = colorIdx;
-
-    previewCanvas.style.cursor = 'pointer';
-    previewCanvas.style.width = previewSize + 'px';
-    previewCanvas.style.height = previewSize + 'px';
-
-    const label = document.createElement('div');
-    label.className = 'color-preview-label';
-    label.textContent = `Color ${colorIdx}`;
-
-    item.appendChild(previewCanvas);
-    item.appendChild(label);
-
-    item.addEventListener('click', event => toggleColorGroup(colorIdx, event));
-    colorPreviewsWrapper.appendChild(item);
-
-    if (colorIdx < colorCount - 1) {
-      const divider = document.createElement('div');
-      divider.className = 'color-preview-divider';
-      colorPreviewsWrapper.appendChild(divider);
-    }
-  }
-
-  // Add end divider
-  const endDivider = document.createElement('div');
-  endDivider.className = 'color-preview-divider';
-  colorPreviewsWrapper.appendChild(endDivider);
-
-  if (selection.colors.size > 0) {
-    updateColorPreviewUI();
-  }
-}
-
-function toggleColorGroup(colorIdx, event = null) {
-  const selected = selection.colors;
-  const isMultiSelectIntent = Boolean(
-    event && (event.metaKey || event.ctrlKey || event.shiftKey)
-  );
-
-  if (!isMultiSelectIntent) {
-    const isOnlySelectedColor =
-      selected.size === 1 && selected.has(colorIdx);
-
-    selected.clear();
-    if (!isOnlySelectedColor) {
-      selected.add(colorIdx);
-    }
-    selectionChanged();
-    return;
-  }
-
-  if (selected.has(colorIdx)) {
-    selected.delete(colorIdx);
-  } else {
-    selected.add(colorIdx);
-  }
-  selectionChanged();
-}
-
-function navigateColorGroups(direction) {
-  const selected = selection.colors;
-  if (selected.size === 0) return;
-
-  const currentColor = Array.from(selected)[0];
-  const colorCount = plotState.colorCount;
-
-  let nextColor;
-  if (direction === 'left') {
-    nextColor = (currentColor - 1 + colorCount) % colorCount;
-  } else {
-    nextColor = (currentColor + 1) % colorCount;
-  }
-
-  selected.clear();
-  selected.add(nextColor);
-  selectionChanged();
-
-  const previewItem = colorPreviewsWrapper.querySelector(`[data-color-index="${nextColor}"]`);
-  if (previewItem) {
-    previewItem.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
-  }
-}
-
-// Write the view on screen to the URL as a new history entry (or rewrite the
-// current one), so Back returns to the view before it.
-function saveView({ replace = false } = {}) {
-  if (!plotState.current) return;
-  const { n, w, c } = plotState.current;
-  writeUrl({ n, w, c, selectedColors: Array.from(selection.colors) }, { replace });
-}
-
-// The user changed the color selection: show it and make it a Back step.
-function selectionChanged() {
-  updateColorPreviewUI();
-  saveView();
-}
-
-// Show the current selection on the strip and canvas. Does not touch the URL.
-function updateColorPreviewUI() {
-  const items = colorPreviewsWrapper.querySelectorAll('.color-preview-item');
-  items.forEach((item, idx) => {
-    if (selection.colors.has(idx)) {
-      item.classList.add('active');
-    } else {
-      item.classList.remove('active');
-    }
-  });
-
-  requestDraw(drawWrapped);
 }
 
 function drawWrapped() {
@@ -539,10 +377,7 @@ function setupEventListeners() {
     requestDraw(drawWrapped);
   });
 
-  viewAllButton.addEventListener('click', () => {
-    selection.colors.clear();
-    selectionChanged();
-  });
+  initColorFilter({ redraw });
 
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
@@ -554,8 +389,7 @@ function setupEventListeners() {
         toggleFullscreen();
       } else if (selection.colors.size > 0) {
         e.preventDefault();
-        selection.colors.clear();
-        selectionChanged();
+        clearColorSelection();
       }
     } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
       // Leave arrows to text fields, sliders and selects, and leave Alt+Arrow
@@ -640,7 +474,7 @@ function setupEventListeners() {
   // Back/Forward: show the entry's view without adding history. Same n and w:
   // recolor in place (c and selection); otherwise recompute. A computation
   // still running belongs to another entry: stop it before comparing.
-  window.addEventListener('popstate', () => {
+  onHistoryNavigate(() => {
     clearTimeout(interaction.recolorTimer);
     terminateWorker();
     setLoadingState(false);
