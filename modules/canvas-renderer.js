@@ -142,9 +142,17 @@ export function draw(ctx, state) {
 
   // A point is a circle, or a one-pixel square in a big plot (much faster
   // for many points). Both keep their screen size at any zoom.
-  const drawPoint = n > BIG_PLOT_POINTS
+  const bigPlot = n > BIG_PLOT_POINTS;
+  const drawPoint = bigPlot
     ? pixelDrawer(ctx, 1 / viewport.zoomFactor)
     : circleDrawer(ctx, radius / viewport.zoomFactor);
+
+  // A point whose shape lies wholly outside the canvas changes no pixel, so
+  // it is skipped: the shape reaches at most `reach` (its size, plus a pixel
+  // to spare) from (wx, wy).
+  const reach = ((bigPlot ? 1 : radius) + 1) / viewport.zoomFactor;
+  const minX = visL - reach, maxX = visR + reach;
+  const minY = visT - reach, maxY = visB + reach;
   let lastCol = -1;
 
   for (let i = 0; i < maxK; i++) {
@@ -152,12 +160,16 @@ export function draw(ctx, state) {
     const col = getColorClass(k, plot.colorCount);
     if (!isColorShown(selectedColors, col)) continue;
 
+    const wx = centerX + reals[k] * scale;
+    const wy = centerY - imags[k] * scale;
+    if (wx < minX || wx > maxX || wy < minY || wy > maxY) continue;
+
     if (col !== lastCol) {
       ctx.fillStyle = plot.palette[col];
       lastCol = col;
     }
 
-    drawPoint(centerX + reals[k] * scale, centerY - imags[k] * scale);
+    drawPoint(wx, wy);
   }
 
   // Highlight tracked k point with a glowing ring

@@ -22,9 +22,7 @@ export const MAX_ZOOM = 200;
 // so neighbors don't crowd each other out.
 export const BIG_PLOT_POINTS = 8000;
 
-// The hover index buckets points into square cells of HOVER_CELL canvas
-// pixels; the tooltip shows the nearest point within the hover radius.
-export const HOVER_CELL = 10;
+// The tooltip shows the nearest point within the hover radius, in canvas pixels.
 export const HOVER_RADIUS = 10;
 export const BIG_PLOT_HOVER_RADIUS = 5;
 
