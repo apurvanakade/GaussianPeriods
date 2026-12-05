@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { gcd, modInverse } from '../modules/math-utils.js';
+import { gcd, modInverse, countDistinctPoints } from '../modules/math-utils.js';
 
 test('gcd of small pairs', () => {
   assert.equal(gcd(12, 18), 6);
@@ -42,4 +42,12 @@ test('modInverse returns null when w and n are not coprime', () => {
   assert.equal(modInverse(2, 4), null);
   assert.equal(modInverse(6, 9), null);
   assert.equal(modInverse(13, 13), null);
+});
+
+test('countDistinctPoints counts points equal to 6 decimals once', () => {
+  const reals = Float64Array.of(1, 1 + 1e-9, 1, 0, -0.5);
+  const imags = Float64Array.of(0, 0, 1e-3, 0, 0);
+  assert.equal(countDistinctPoints(reals, imags), 4);
+  assert.equal(countDistinctPoints(reals, imags, 12), 5);
+  assert.equal(countDistinctPoints(new Float64Array(0), new Float64Array(0)), 0);
 });

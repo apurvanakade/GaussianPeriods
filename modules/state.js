@@ -9,14 +9,15 @@
 //   hover grid (rebuilt when the view changes) and worker-manager.js's running job
 //   (the worker and its timeout).
 
-import { buildPalette, buildOrderedPoints } from './color-utils.js';
+import { buildPalette, buildDrawOrder } from './color-utils.js';
 
 export function createState() {
   return {
-    // The plot on screen.
+    // The plot on screen: point k, for k in 0..n-1, is reals[k] + i imags[k].
     plot: {
-      points: [],          // [{ k, real, imag }], one per k in 0..n-1
-      orderedPoints: [],   // points in drawing order: points itself in 'number' mode, grouped by color class in 'colorClass' mode
+      reals: new Float64Array(0),
+      imags: new Float64Array(0),
+      drawOrder: null,     // the k's in drawing order: null in 'number' mode (by k), a Uint32Array grouped by color class in 'colorClass' mode (buildDrawOrder)
       current: null,       // metadata of the plot on screen: n, w, c, order, gcds, omegaInverse, computeTime (no points); null before the first plot
       colorCount: 3,       // number of color classes (c)
       palette: [],         // CSS color of each color class; buildPalette(colorCount)
@@ -105,15 +106,22 @@ export function resetAnimationState(state) {
   animation.lastFrameTime = null;
 }
 
-// Rebuild the drawing order from the points, color count and mode.
-function refreshOrderedPoints(plot) {
-  plot.orderedPoints = buildOrderedPoints(plot.points, plot.colorCount, plot.mode);
+// Number of points of the plot on screen (n; 0 before the first plot).
+export function pointCount(plot) {
+  return plot.reals.length;
 }
 
-// Show new points with c colors: forget the tracked k and rewind the animation.
-// The selection and plot.current are the caller's to set.
-export function resetPlotState(state, points, colorCount) {
-  state.plot.points = points;
+// Rebuild the drawing order from the point count, color count and mode.
+function refreshDrawOrder(plot) {
+  plot.drawOrder = buildDrawOrder(pointCount(plot), plot.colorCount, plot.mode);
+}
+
+// Show new points (Float64Arrays of the same length: point k is
+// reals[k] + i imags[k]) with c colors: forget the tracked k and rewind the
+// animation. The selection and plot.current are the caller's to set.
+export function resetPlotState(state, { reals, imags }, colorCount) {
+  state.plot.reals = reals;
+  state.plot.imags = imags;
   state.plot.trackedK = null;
   resetAnimationState(state);
   setColorCount(state, colorCount);
@@ -124,13 +132,13 @@ export function setColorCount(state, colorCount) {
   const { plot } = state;
   plot.colorCount = colorCount;
   plot.palette = buildPalette(colorCount);
-  refreshOrderedPoints(plot);
+  refreshDrawOrder(plot);
 }
 
 // Switch the drawing order: 'number' or 'colorClass'.
 export function setPlotMode(state, mode) {
   state.plot.mode = mode;
-  refreshOrderedPoints(state.plot);
+  refreshDrawOrder(state.plot);
 }
 
 // Select these color classes, dropping any that is not a whole number in

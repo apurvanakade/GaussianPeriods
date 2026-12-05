@@ -2,7 +2,7 @@
 // (state.plot.mode), the grid-line toggle (state.viewport.showGridlines) and
 // fullscreen.
 
-import { state, setPlotMode as setPlotModeState } from './state.js';
+import { state, setPlotMode as setPlotModeState, pointCount } from './state.js';
 
 let ui;      // the controls, found by initDisplayControls
 let redraw;  // schedules a redraw of the canvas
@@ -55,7 +55,7 @@ function setPlotMode(plotMode) {
   setPlotModeState(state, plotMode);
   syncPlotModeUI();
 
-  if (state.plot.points.length > 0) {
+  if (pointCount(state.plot) > 0) {
     redraw();
   }
 }

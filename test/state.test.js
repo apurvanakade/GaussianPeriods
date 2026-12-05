@@ -7,11 +7,16 @@ import {
   resetPlotState,
   setColorCount,
   setPlotMode,
-  setSelectedColors
+  setSelectedColors,
+  pointCount
 } from '../modules/state.js';
 import { buildPalette } from '../modules/color-utils.js';
 
-const pts = (n) => Array.from({ length: n }, (_, k) => ({ k, real: k, imag: 0 }));
+// n points k + 0i, as the worker returns them.
+const pts = (n) => ({
+  reals: Float64Array.from({ length: n }, (_, k) => k),
+  imags: new Float64Array(n)
+});
 
 // A paused animation partway through its run.
 function pausedPartway(state) {
@@ -23,11 +28,13 @@ function pausedPartway(state) {
 test('createState returns independent states', () => {
   const a = createState();
   const b = createState();
-  a.plot.points.push({ k: 0 });
+  resetPlotState(a, pts(3), 2);
   a.selection.colors.add(1);
   a.viewport.zoomFactor = 2;
   a.interaction.drag.active = true;
-  assert.equal(b.plot.points.length, 0);
+  assert.equal(pointCount(a.plot), 3);
+  assert.equal(pointCount(b.plot), 0);
+  assert.equal(b.plot.drawOrder, null);
   assert.equal(b.selection.colors.size, 0);
   assert.equal(b.viewport.zoomFactor, 1);
   assert.equal(b.interaction.drag.active, false);
@@ -62,10 +69,12 @@ test('resetPlotState sets the points and colors, and forgets the old plot\'s k a
   state.plot.trackedK = 3;
   const points = pts(6);
   resetPlotState(state, points, 4);
-  assert.equal(state.plot.points, points);
+  assert.equal(state.plot.reals, points.reals);
+  assert.equal(state.plot.imags, points.imags);
+  assert.equal(pointCount(state.plot), 6);
   assert.equal(state.plot.colorCount, 4);
   assert.deepEqual(state.plot.palette, buildPalette(4));
-  assert.equal(state.plot.orderedPoints, points);
+  assert.equal(state.plot.drawOrder, null);
   assert.equal(state.plot.trackedK, null);
   assert.equal(state.animation.k, 0);
   assert.equal(state.animation.elapsedTime, 0);
@@ -76,22 +85,21 @@ test('setColorCount updates the palette and the color-class drawing order', () =
   setPlotMode(state, 'colorClass');
   resetPlotState(state, pts(6), 3);
   // 3 colors: class order 0, 2, 1
-  assert.deepEqual(state.plot.orderedPoints.map(p => p.k), [0, 3, 2, 5, 1, 4]);
+  assert.deepEqual([...state.plot.drawOrder], [0, 3, 2, 5, 1, 4]);
   setColorCount(state, 2);
   assert.equal(state.plot.colorCount, 2);
   assert.deepEqual(state.plot.palette, buildPalette(2));
-  assert.deepEqual(state.plot.orderedPoints.map(p => p.k), [0, 2, 4, 1, 3, 5]);
+  assert.deepEqual([...state.plot.drawOrder], [0, 2, 4, 1, 3, 5]);
 });
 
 test('setPlotMode switches the drawing order', () => {
   const state = createState();
-  const points = pts(4);
-  resetPlotState(state, points, 2);
+  resetPlotState(state, pts(4), 2);
   setPlotMode(state, 'colorClass');
   assert.equal(state.plot.mode, 'colorClass');
-  assert.deepEqual(state.plot.orderedPoints.map(p => p.k), [0, 2, 1, 3]);
+  assert.deepEqual([...state.plot.drawOrder], [0, 2, 1, 3]);
   setPlotMode(state, 'number');
-  assert.equal(state.plot.orderedPoints, points);
+  assert.equal(state.plot.drawOrder, null);
 });
 
 test('setSelectedColors keeps only whole indices below the color count', () => {

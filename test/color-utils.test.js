@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildContrastingClassOrder, buildOrderedPoints, getColorClass } from '../modules/color-utils.js';
+import { buildContrastingClassOrder, buildDrawOrder, getColorClass } from '../modules/color-utils.js';
 
 test('buildContrastingClassOrder interleaves the two halves of the palette', () => {
   assert.deepEqual(buildContrastingClassOrder(1), [0]);
@@ -23,32 +23,41 @@ test('buildContrastingClassOrder of zero colors is empty', () => {
 });
 
 test('getColorClass is k mod the color modulus', () => {
-  assert.equal(getColorClass({ k: 0 }, 4), 0);
-  assert.equal(getColorClass({ k: 7 }, 4), 3);
-  assert.equal(getColorClass({ k: 12 }, 4), 0);
-  assert.equal(getColorClass({ k: 5 }, 1), 0);
+  assert.equal(getColorClass(0, 4), 0);
+  assert.equal(getColorClass(7, 4), 3);
+  assert.equal(getColorClass(12, 4), 0);
+  assert.equal(getColorClass(5, 1), 0);
 });
 
 test('getColorClass is non-negative for negative k', () => {
-  assert.equal(getColorClass({ k: -1 }, 4), 3);
-  assert.equal(getColorClass({ k: -8 }, 4), 0);
-  assert.equal(getColorClass({ k: -5 }, 3), 1);
+  assert.equal(getColorClass(-1, 4), 3);
+  assert.equal(getColorClass(-8, 4), 0);
+  assert.equal(getColorClass(-5, 3), 1);
 });
 
-const pts = (n) => Array.from({ length: n }, (_, k) => ({ k, real: k, imag: 0 }));
-
-test('buildOrderedPoints keeps the points as given in number mode', () => {
-  const points = pts(7);
-  assert.equal(buildOrderedPoints(points, 3, 'number'), points);
+test('buildDrawOrder is null (by k) in number mode', () => {
+  assert.equal(buildDrawOrder(7, 3, 'number'), null);
 });
 
-test('buildOrderedPoints groups by color class in contrasting order in colorClass mode', () => {
+test('buildDrawOrder groups the k by color class in contrasting order in colorClass mode', () => {
   // 4 colors: class order 0, 2, 1, 3
-  const ks = buildOrderedPoints(pts(10), 4, 'colorClass').map(p => p.k);
-  assert.deepEqual(ks, [0, 4, 8, 2, 6, 1, 5, 9, 3, 7]);
+  const order = buildDrawOrder(10, 4, 'colorClass');
+  assert.ok(order instanceof Uint32Array);
+  assert.deepEqual([...order], [0, 4, 8, 2, 6, 1, 5, 9, 3, 7]);
 });
 
-test('buildOrderedPoints of no points is the empty input', () => {
-  const points = [];
-  assert.equal(buildOrderedPoints(points, 3, 'colorClass'), points);
+test('buildDrawOrder is a permutation of 0..n-1, classes in contrasting order, each by increasing k', () => {
+  for (const [n, c] of [[1, 1], [2, 5], [13, 1], [13, 3], [91, 7], [100, 13], [1000, 32]]) {
+    const order = [...buildDrawOrder(n, c, 'colorClass')];
+    assert.deepEqual([...order].sort((a, b) => a - b), Array.from({ length: n }, (_, k) => k), `n ${n}, c ${c}`);
+    // The same order as a stable sort of 0..n-1 by the class's rank.
+    const rank = new Map(buildContrastingClassOrder(c).map((cls, i) => [cls, i]));
+    const expected = Array.from({ length: n }, (_, k) => k)
+      .sort((a, b) => rank.get(getColorClass(a, c)) - rank.get(getColorClass(b, c)));
+    assert.deepEqual(order, expected, `n ${n}, c ${c}`);
+  }
+});
+
+test('buildDrawOrder of no points is null', () => {
+  assert.equal(buildDrawOrder(0, 3, 'colorClass'), null);
 });

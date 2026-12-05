@@ -16,8 +16,9 @@ let index = { view: null, grid: new Map() };
 function viewOf(state) {
   const { plot, selection, animation, viewport } = state;
   return {
-    points: plot.points,
-    orderedPoints: plot.orderedPoints,
+    reals: plot.reals,
+    imags: plot.imags,
+    drawOrder: plot.drawOrder,
     colorCount: plot.colorCount,
     selected: Array.from(selection.colors).join(','),
     animationK: animation.k,
@@ -41,19 +42,22 @@ function cellKey(cx, cy) {
 function buildGrid(state) {
   const grid = new Map();
   const { plot, selection, viewport } = state;
-  if (plot.points.length === 0) return grid;
+  const { reals, imags } = plot;
+  if (reals.length === 0) return grid;
 
-  const { centerX, centerY, scale } = plotTransform(plot.points, viewport);
-  const { points, count } = drawnPoints(state);
+  const { centerX, centerY, scale } = plotTransform(reals, imags, viewport);
+  const { order, count } = drawnPoints(state);
   const { zoomFactor, panX, panY } = viewport;
 
   for (let i = 0; i < count; i++) {
-    const p = points[i];
-    const color = getColorClass(p, plot.colorCount);
+    const k = order ? order[i] : i;
+    const color = getColorClass(k, plot.colorCount);
     if (!isColorShown(selection.colors, color)) continue;
 
-    const sx = (centerX + p.real * scale) * zoomFactor + panX;
-    const sy = (centerY - p.imag * scale) * zoomFactor + panY;
+    const real = reals[k];
+    const imag = imags[k];
+    const sx = (centerX + real * scale) * zoomFactor + panX;
+    const sy = (centerY - imag * scale) * zoomFactor + panY;
     const key = cellKey((sx / HOVER_CELL) | 0, (sy / HOVER_CELL) | 0);
 
     let bucket = grid.get(key);
@@ -61,7 +65,7 @@ function buildGrid(state) {
       bucket = [];
       grid.set(key, bucket);
     }
-    bucket.push({ sx, sy, k: p.k, color, real: p.real, imag: p.imag });
+    bucket.push({ sx, sy, k, color, real, imag });
   }
 
   return grid;
@@ -92,6 +96,6 @@ export function findHoverPoint(state, mouseX, mouseY) {
     }
   }
 
-  const radius = state.plot.points.length > BIG_PLOT_POINTS ? BIG_PLOT_HOVER_RADIUS : HOVER_RADIUS;
+  const radius = state.plot.reals.length > BIG_PLOT_POINTS ? BIG_PLOT_HOVER_RADIUS : HOVER_RADIUS;
   return bestDist <= radius ? best : null;
 }

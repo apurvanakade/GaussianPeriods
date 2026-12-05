@@ -1,7 +1,7 @@
 // Owns the downloads: the canvas as a PNG, and the plot's points as a CSV
 // (only the selected color classes, when some are selected).
 
-import { state } from './state.js';
+import { state, pointCount } from './state.js';
 import { getColorClass } from './color-utils.js';
 
 // Firefox and Safari may still be reading the blob when click() returns, so the
@@ -27,23 +27,25 @@ export function downloadFilename(plotInfo, extension) {
     : `gaussian-period.${extension}`;
 }
 
-// CSV text of the points with colorCount color classes: a header row, then one
-// row per point (k, real part, imaginary part, color class), every cell quoted.
-// An empty selectedColors keeps every point; otherwise only those classes.
-export function buildCsv(points, colorCount, selectedColors) {
+// CSV text of a plot's points (state.plot's reals, imags, drawOrder and
+// colorCount): a header row, then one row per point in drawing order (k, real
+// part, imaginary part, color class), every cell quoted. An empty
+// selectedColors keeps every point; otherwise only those classes.
+export function buildCsv({ reals, imags, drawOrder, colorCount }, selectedColors) {
   const rows = [['k', 'Real Part', 'Imaginary Part', 'Color']];
   const showAll = selectedColors.size === 0;
 
-  for (const p of points) {
-    const color = getColorClass(p, colorCount);
+  for (let i = 0; i < reals.length; i++) {
+    const k = drawOrder ? drawOrder[i] : i;
+    const color = getColorClass(k, colorCount);
 
     // Only include points if showing all colors or if this color is selected
     if (!showAll && !selectedColors.has(color)) continue;
 
     rows.push([
-      p.k,
-      p.real.toFixed(10),
-      p.imag.toFixed(10),
+      k,
+      reals[k].toFixed(10),
+      imags[k].toFixed(10),
       color
     ]);
   }
@@ -77,12 +79,11 @@ function downloadImage() {
 function downloadCSV() {
   const { plot, selection } = state;
   const plotInfo = plot.current;
-  if (!plotInfo || !plot.points.length) {
+  if (!plotInfo || !pointCount(plot)) {
     statusText.textContent = 'No data to download. Plot first.';
     return;
   }
 
-  const points = plot.orderedPoints.length ? plot.orderedPoints : plot.points;
-  const csv = buildCsv(points, plot.colorCount, selection.colors);
+  const csv = buildCsv(plot, selection.colors);
   downloadBlob(new Blob([csv], { type: 'text/csv' }), downloadFilename(plotInfo, 'csv'));
 }

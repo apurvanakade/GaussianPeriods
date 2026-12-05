@@ -19,11 +19,11 @@ export function modInverse(w, n) {
   return oldR === 1 ? ((oldS % n) + n) % n : null;
 }
 
-// Count unique points by rounding to precision decimal places
-export function countDistinctPoints(pts, precision = 6) {
+// Count the distinct points reals[k] + i imags[k], rounded to precision decimal places
+export function countDistinctPoints(reals, imags, precision = 6) {
   const seen = new Set();
-  for (const p of pts) {
-    seen.add(`${p.real.toFixed(precision)},${p.imag.toFixed(precision)}`);
+  for (let k = 0; k < reals.length; k++) {
+    seen.add(`${reals[k].toFixed(precision)},${imags[k].toFixed(precision)}`);
   }
   return seen.size;
 }
