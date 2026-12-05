@@ -2,42 +2,46 @@ import { state } from './state.js';
 import { zoomAt, resetViewport } from './viewport.js';
 import { getCanvasElement } from './canvas-renderer.js';
 
+const { viewport, interaction } = state;
+
 export function attachMouseEvents(draw) {
   const canvas = getCanvasElement();
+  const { drag } = interaction;
 
   canvas.addEventListener('mousedown', e => {
     if (e.button !== 0) return;
-    state.isDragging = true;
-    state.dragStartX = e.clientX;
-    state.dragStartY = e.clientY;
-    state.dragPanX = state.panX;
-    state.dragPanY = state.panY;
+    drag.active = true;
+    drag.startX = e.clientX;
+    drag.startY = e.clientY;
+    drag.startPanX = viewport.panX;
+    drag.startPanY = viewport.panY;
     canvas.style.cursor = 'grabbing';
   });
 
   window.addEventListener('mousemove', e => {
-    if (!state.isDragging) return;
-    state.panX = state.dragPanX + (e.clientX - state.dragStartX);
-    state.panY = state.dragPanY + (e.clientY - state.dragStartY);
+    if (!drag.active) return;
+    viewport.panX = drag.startPanX + (e.clientX - drag.startX);
+    viewport.panY = drag.startPanY + (e.clientY - drag.startY);
     requestDraw(draw);
   });
 
   window.addEventListener('mouseup', () => {
-    if (!state.isDragging) return;
-    state.isDragging = false;
+    if (!drag.active) return;
+    drag.active = false;
     canvas.style.cursor = '';
   });
 }
 
 export function attachWheelEvent(draw) {
   const canvas = getCanvasElement();
+  const { wheel } = interaction;
 
   function flushWheel() {
-    state.wheelRafPending = false;
-    if (state.pendingWheelDelta === 0) return;
-    const factor = Math.exp(-state.pendingWheelDelta * 0.001);
-    zoomAt(state, state.pendingWheelMX, state.pendingWheelMY, state.zoomFactor * factor);
-    state.pendingWheelDelta = 0;
+    wheel.framePending = false;
+    if (wheel.delta === 0) return;
+    const factor = Math.exp(-wheel.delta * 0.001);
+    zoomAt(viewport, wheel.mouseX, wheel.mouseY, viewport.zoomFactor * factor);
+    wheel.delta = 0;
     draw();
   }
 
@@ -46,20 +50,20 @@ export function attachWheelEvent(draw) {
     e => {
       e.preventDefault();
       const rect = canvas.getBoundingClientRect();
-      state.pendingWheelMX = e.clientX - rect.left;
-      state.pendingWheelMY = e.clientY - rect.top;
+      wheel.mouseX = e.clientX - rect.left;
+      wheel.mouseY = e.clientY - rect.top;
 
       const lineH = 16;
-      const pageH = state.canvasH || 600;
+      const pageH = viewport.canvasH || 600;
       const raw =
         e.deltaMode === 2 ? e.deltaY * pageH :
         e.deltaMode === 1 ? e.deltaY * lineH :
         e.deltaY;
 
-      state.pendingWheelDelta += raw;
+      wheel.delta += raw;
 
-      if (!state.wheelRafPending) {
-        state.wheelRafPending = true;
+      if (!wheel.framePending) {
+        wheel.framePending = true;
         requestAnimationFrame(flushWheel);
       }
     },
@@ -71,7 +75,7 @@ export function attachDoubleClickEvent(draw) {
   const canvas = getCanvasElement();
 
   canvas.addEventListener('dblclick', () => {
-    resetViewport(state);
+    resetViewport(viewport);
     draw();
   });
 }
@@ -82,13 +86,14 @@ export function attachRightClickEvent(draw) {
   canvas.addEventListener('contextmenu', e => {
     e.preventDefault();
     const rect = canvas.getBoundingClientRect();
-    zoomAt(state, e.clientX - rect.left, e.clientY - rect.top, state.zoomFactor / 1.2);
+    zoomAt(viewport, e.clientX - rect.left, e.clientY - rect.top, viewport.zoomFactor / 1.2);
     draw();
   });
 }
 
 export function attachTouchEvents(draw) {
   const canvas = getCanvasElement();
+  const { pinch } = interaction;
 
   canvas.addEventListener(
     'touchstart',
@@ -96,13 +101,13 @@ export function attachTouchEvents(draw) {
       if (e.touches.length === 2) {
         e.preventDefault();
         const t0 = e.touches[0], t1 = e.touches[1];
-        state.lastPinchDist = Math.hypot(
+        pinch.dist = Math.hypot(
           t1.clientX - t0.clientX,
           t1.clientY - t0.clientY
         );
         const rect = canvas.getBoundingClientRect();
-        state.lastPinchMX = ((t0.clientX + t1.clientX) / 2) - rect.left;
-        state.lastPinchMY = ((t0.clientY + t1.clientY) / 2) - rect.top;
+        pinch.centerX = ((t0.clientX + t1.clientX) / 2) - rect.left;
+        pinch.centerY = ((t0.clientY + t1.clientY) / 2) - rect.top;
       }
     },
     { passive: false }
@@ -111,18 +116,18 @@ export function attachTouchEvents(draw) {
   canvas.addEventListener(
     'touchmove',
     e => {
-      if (e.touches.length === 2 && state.lastPinchDist !== null) {
+      if (e.touches.length === 2 && pinch.dist !== null) {
         e.preventDefault();
         const t0 = e.touches[0], t1 = e.touches[1];
         const dist = Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY);
-        const ratio = dist / state.lastPinchDist;
-        state.lastPinchDist = dist;
+        const ratio = dist / pinch.dist;
+        pinch.dist = dist;
 
         const rect = canvas.getBoundingClientRect();
-        state.lastPinchMX = ((t0.clientX + t1.clientX) / 2) - rect.left;
-        state.lastPinchMY = ((t0.clientY + t1.clientY) / 2) - rect.top;
+        pinch.centerX = ((t0.clientX + t1.clientX) / 2) - rect.left;
+        pinch.centerY = ((t0.clientY + t1.clientY) / 2) - rect.top;
 
-        zoomAt(state, state.lastPinchMX, state.lastPinchMY, state.zoomFactor * ratio * 2.0);
+        zoomAt(viewport, pinch.centerX, pinch.centerY, viewport.zoomFactor * ratio * 2.0);
         draw();
       }
     },
@@ -130,7 +135,7 @@ export function attachTouchEvents(draw) {
   );
 
   canvas.addEventListener('touchend', () => {
-    state.lastPinchDist = null;
+    pinch.dist = null;
   });
 }
 
@@ -141,10 +146,10 @@ export function attachResizeEvent(draw) {
 }
 
 function requestDraw(draw) {
-  if (state.rafPending) return;
-  state.rafPending = true;
+  if (interaction.drawPending) return;
+  interaction.drawPending = true;
   requestAnimationFrame(() => {
-    state.rafPending = false;
+    interaction.drawPending = false;
     draw();
   });
 }

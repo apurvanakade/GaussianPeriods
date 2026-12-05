@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildContrastingClassOrder, getColorClass } from '../modules/color-utils.js';
+import { buildContrastingClassOrder, buildOrderedPoints, getColorClass } from '../modules/color-utils.js';
 
 test('buildContrastingClassOrder interleaves the two halves of the palette', () => {
   assert.deepEqual(buildContrastingClassOrder(1), [0]);
@@ -33,4 +33,22 @@ test('getColorClass is non-negative for negative k', () => {
   assert.equal(getColorClass({ k: -1 }, 4), 3);
   assert.equal(getColorClass({ k: -8 }, 4), 0);
   assert.equal(getColorClass({ k: -5 }, 3), 1);
+});
+
+const pts = (n) => Array.from({ length: n }, (_, k) => ({ k, real: k, imag: 0 }));
+
+test('buildOrderedPoints keeps the points as given in number mode', () => {
+  const points = pts(7);
+  assert.equal(buildOrderedPoints(points, 3, 'number'), points);
+});
+
+test('buildOrderedPoints groups by color class in contrasting order in colorClass mode', () => {
+  // 4 colors: class order 0, 2, 1, 3
+  const ks = buildOrderedPoints(pts(10), 4, 'colorClass').map(p => p.k);
+  assert.deepEqual(ks, [0, 4, 8, 2, 6, 1, 5, 9, 3, 7]);
+});
+
+test('buildOrderedPoints of no points is the empty input', () => {
+  const points = [];
+  assert.equal(buildOrderedPoints(points, 3, 'colorClass'), points);
 });

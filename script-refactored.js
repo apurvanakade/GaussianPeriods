@@ -2,9 +2,17 @@
 // Delegates computation to worker, rendering to canvas, and state to central store
 
 import { evaluateExpression } from './modules/expression.js';
-import { state, resetAnimationState, cancelAnimationLoop } from './modules/state.js';
+import {
+  state,
+  resetAnimationState,
+  cancelAnimationLoop,
+  resetPlotState,
+  setColorCount,
+  setPlotMode as setPlotModeState,
+  setSelectedColors
+} from './modules/state.js';
 import { gcd, modInverse, countDistinctPoints } from './modules/math-utils.js';
-import { buildPalette, buildContrastingClassOrder, getColorClass } from './modules/color-utils.js';
+import { getColorClass } from './modules/color-utils.js';
 import { zoomAt, resetViewport } from './modules/viewport.js';
 import { draw, syncCanvasSize, getCanvasElement } from './modules/canvas-renderer.js';
 import { getHoverPoint } from './modules/canvas-renderer.js';
@@ -108,13 +116,10 @@ const galleryPresets = [
   { n: 10000000, w: 45807, c: 32 }
 ];
 
-let boxZoomMode = false;
-let boxZoomStart = null;
-let boxZoomRect = null;
+const { plot: plotState, selection, viewport, interaction, animation } = state;
+const { boxZoom } = interaction;
 
-let colorPalette = [];
-let selectedColorGroups = new Set(); // Contains indices of selected color groups
-let presetCards = [];
+let presetCards = []; // the gallery's card elements, filled by initPresetGallery
 
 function setPresetGalleryOpen(isOpen) {
   presetGalleryPanel.hidden = !isOpen;
@@ -186,44 +191,20 @@ function initPresetGallery() {
   presetCards = Array.from(presetGalleryGrid.querySelectorAll('.preset-card'));
 }
 
-function buildOrderedPoints(points, colorCount, plotMode) {
-  if (plotMode !== 'colorClass' || points.length === 0) {
-    return points;
-  }
-
-  const buckets = Array.from({ length: colorCount }, () => []);
-  for (const point of points) {
-    buckets[getColorClass(point, colorCount)].push(point);
-  }
-
-  const orderedPoints = new Array(points.length);
-  let orderedIndex = 0;
-
-  for (const classIndex of buildContrastingClassOrder(colorCount)) {
-    const bucket = buckets[classIndex];
-    for (const point of bucket) {
-      orderedPoints[orderedIndex++] = point;
-    }
-  }
-
-  return orderedPoints;
-}
-
 function syncPlotModeUI() {
-  const isColorClassMode = state.plotMode === 'colorClass';
+  const isColorClassMode = plotState.mode === 'colorClass';
 
-  plotModeToggle.dataset.mode = state.plotMode;
+  plotModeToggle.dataset.mode = plotState.mode;
   plotModeToggle.setAttribute('aria-checked', isColorClassMode ? 'true' : 'false');
   plotModeLabelNumber.classList.toggle('active', !isColorClassMode);
   plotModeLabelColor.classList.toggle('active', isColorClassMode);
 }
 
 function setPlotMode(plotMode, redraw = true) {
-  state.plotMode = plotMode;
-  state.orderedPoints = buildOrderedPoints(state.points, state.colorCount, plotMode);
+  setPlotModeState(state, plotMode);
   syncPlotModeUI();
 
-  if (redraw && state.points.length > 0) {
+  if (redraw && plotState.points.length > 0) {
     requestDraw(drawWrapped);
   }
 }
@@ -249,13 +230,13 @@ function safeEvaluate(expr, displayName) {
   }
 }
 
-// Build the color strip and select the given color indices (indices outside
-// 0..colorCount-1 are dropped). Does not touch the URL: the caller writes it.
-function generateColorPreviews(colorCount, points, colorPalette, selectedColors = []) {
+// Build the color strip for the plot on screen and select the given color
+// indices (indices outside 0..colorCount-1 are dropped). Does not touch the
+// URL: the caller writes it.
+function generateColorPreviews(selectedColors = []) {
+  const { colorCount, points, palette } = plotState;
   colorPreviewsWrapper.innerHTML = '';
-  selectedColorGroups = new Set(
-    selectedColors.filter(i => Number.isInteger(i) && i >= 0 && i < colorCount)
-  );
+  setSelectedColors(state, selectedColors);
 
   const previewSize = 80;
   const canvasScale = 2;
@@ -290,7 +271,7 @@ function generateColorPreviews(colorCount, points, colorPalette, selectedColors 
       const centerY = (previewSize / 2) * canvasScale;
       const radius = Math.max(1.5, Math.min(4, scale / 25));
 
-      ctx.fillStyle = colorPalette[colorIdx];
+      ctx.fillStyle = palette[colorIdx];
       for (const p of colorPoints) {
         const wx = centerX + p.real * scale;
         const wy = centerY - p.imag * scale;
@@ -330,41 +311,43 @@ function generateColorPreviews(colorCount, points, colorPalette, selectedColors 
   endDivider.className = 'color-preview-divider';
   colorPreviewsWrapper.appendChild(endDivider);
 
-  if (selectedColorGroups.size > 0) {
+  if (selection.colors.size > 0) {
     updateColorPreviewUI();
   }
 }
 
 function toggleColorGroup(colorIdx, event = null) {
+  const selected = selection.colors;
   const isMultiSelectIntent = Boolean(
     event && (event.metaKey || event.ctrlKey || event.shiftKey)
   );
 
   if (!isMultiSelectIntent) {
     const isOnlySelectedColor =
-      selectedColorGroups.size === 1 && selectedColorGroups.has(colorIdx);
+      selected.size === 1 && selected.has(colorIdx);
 
-    selectedColorGroups.clear();
+    selected.clear();
     if (!isOnlySelectedColor) {
-      selectedColorGroups.add(colorIdx);
+      selected.add(colorIdx);
     }
     selectionChanged();
     return;
   }
 
-  if (selectedColorGroups.has(colorIdx)) {
-    selectedColorGroups.delete(colorIdx);
+  if (selected.has(colorIdx)) {
+    selected.delete(colorIdx);
   } else {
-    selectedColorGroups.add(colorIdx);
+    selected.add(colorIdx);
   }
   selectionChanged();
 }
 
 function navigateColorGroups(direction) {
-  if (selectedColorGroups.size === 0) return;
+  const selected = selection.colors;
+  if (selected.size === 0) return;
 
-  const currentColor = Array.from(selectedColorGroups)[0];
-  const colorCount = state.colorCount;
+  const currentColor = Array.from(selected)[0];
+  const colorCount = plotState.colorCount;
 
   let nextColor;
   if (direction === 'left') {
@@ -373,8 +356,8 @@ function navigateColorGroups(direction) {
     nextColor = (currentColor + 1) % colorCount;
   }
 
-  selectedColorGroups.clear();
-  selectedColorGroups.add(nextColor);
+  selected.clear();
+  selected.add(nextColor);
   selectionChanged();
 
   const previewItem = colorPreviewsWrapper.querySelector(`[data-color-index="${nextColor}"]`);
@@ -386,9 +369,9 @@ function navigateColorGroups(direction) {
 // Write the view on screen to the URL as a new history entry (or rewrite the
 // current one), so Back returns to the view before it.
 function saveView({ replace = false } = {}) {
-  if (!state.current) return;
-  const { n, w, c } = state.current;
-  writeUrl({ n, w, c, selectedColors: Array.from(selectedColorGroups) }, { replace });
+  if (!plotState.current) return;
+  const { n, w, c } = plotState.current;
+  writeUrl({ n, w, c, selectedColors: Array.from(selection.colors) }, { replace });
 }
 
 // The user changed the color selection: show it and make it a Back step.
@@ -401,24 +384,20 @@ function selectionChanged() {
 function updateColorPreviewUI() {
   const items = colorPreviewsWrapper.querySelectorAll('.color-preview-item');
   items.forEach((item, idx) => {
-    if (selectedColorGroups.has(idx)) {
+    if (selection.colors.has(idx)) {
       item.classList.add('active');
     } else {
       item.classList.remove('active');
     }
   });
 
-  const filteredSet = new Set(selectedColorGroups);
-  requestDraw(() => {
-    const filteredSelected = filteredSet.size === 0 ? new Set() : filteredSet;
-    draw(state, colorPalette, filteredSelected);
-  });
+  requestDraw(drawWrapped);
 }
 
 function drawWrapped() {
-  draw(state, colorPalette, selectedColorGroups);
-  if (boxZoomRect) {
-    drawBoxZoomRect(boxZoomRect);
+  draw(state);
+  if (boxZoom.rect) {
+    drawBoxZoomRect(boxZoom.rect);
   }
 }
 
@@ -444,7 +423,7 @@ function downloadFilename(savedState, extension) {
 }
 
 function downloadImage() {
-  const savedState = state.current;
+  const savedState = plotState.current;
   canvas.toBlob(blob => {
     if (!blob) {
       statusText.textContent = 'Could not create the PNG image.';
@@ -455,21 +434,21 @@ function downloadImage() {
 }
 
 function downloadCSV() {
-  const savedState = state.current;
-  if (!savedState || !state.points.length) {
+  const savedState = plotState.current;
+  if (!savedState || !plotState.points.length) {
     statusText.textContent = 'No data to download. Plot first.';
     return;
   }
 
   const rows = [['k', 'Real Part', 'Imaginary Part', 'Color']];
-  const showAll = selectedColorGroups.size === 0;
-  const pointsToExport = state.orderedPoints.length ? state.orderedPoints : state.points;
+  const showAll = selection.colors.size === 0;
+  const pointsToExport = plotState.orderedPoints.length ? plotState.orderedPoints : plotState.points;
 
   for (const p of pointsToExport) {
-    const color = getColorClass(p, state.colorCount);
+    const color = getColorClass(p, plotState.colorCount);
 
     // Only include points if showing all colors or if this color is selected
-    if (!showAll && !selectedColorGroups.has(color)) continue;
+    if (!showAll && !selection.colors.has(color)) continue;
 
     rows.push([
       p.k,
@@ -489,7 +468,7 @@ function downloadCSV() {
 // selectedColors: color indices to select once the plot is drawn.
 function plot({ url = 'push', selectedColors = [] } = {}) {
   // A recolor still waiting on its debounce would overwrite this plot's status message.
-  clearTimeout(state.recolorTimer);
+  clearTimeout(interaction.recolorTimer);
 
   const n = safeEvaluate(nInput.value, 'n');
   const w = safeEvaluate(wInput.value, 'w');
@@ -519,12 +498,7 @@ function plot({ url = 'push', selectedColors = [] } = {}) {
       imag: imags[k]
     }));
 
-    state.colorCount = c;
-    state.points = pts;
-    state.trackedK = null;
-    resetAnimationState(state);
-    colorPalette = buildPalette(c);
-    setPlotMode(state.plotMode, false);
+    resetPlotState(state, pts, c);
 
     kInput.value = '';
     kSlider.max = n - 1;
@@ -536,7 +510,7 @@ function plot({ url = 'push', selectedColors = [] } = {}) {
     animationCounter.style.display = 'none';
 
     // Build the strip first: it settles the selection that goes into the URL.
-    generateColorPreviews(c, pts, colorPalette, selectedColors);
+    generateColorPreviews(selectedColors);
 
     // Metadata for the status panel, downloads and recoloring (not the points)
     const newState = {
@@ -551,7 +525,7 @@ function plot({ url = 'push', selectedColors = [] } = {}) {
       computeTime
     };
 
-    state.current = newState;
+    plotState.current = newState;
     if (url !== 'none') saveView({ replace: url === 'replace' });
     statusText.textContent = buildStatusText(newState);
     requestDraw(drawWrapped);
@@ -560,20 +534,20 @@ function plot({ url = 'push', selectedColors = [] } = {}) {
 
 // Animation loop for plotting points sequentially
 function animationFrame(timestamp) {
-  state.animationFrameId = null;
-  if (!state.isAnimating) return;
+  animation.frameId = null;
+  if (!animation.isPlaying) return;
 
-  if (state.animationStartTime === null) {
-    state.animationStartTime = timestamp - (state.animationElapsedTime || 0);
+  if (animation.startTime === null) {
+    animation.startTime = timestamp - (animation.elapsedTime || 0);
   }
 
-  const elapsed = timestamp - state.animationStartTime;
-  const pointDuration = 1000 / (state.pointsPerSecond * state.animationSpeed);
+  const elapsed = timestamp - animation.startTime;
+  const pointDuration = 1000 / (animation.pointsPerSecond * animation.speed);
   const newK = Math.floor(elapsed / pointDuration) + 1;
 
-  if (newK >= state.points.length) {
+  if (newK >= plotState.points.length) {
     resetAnimationState(state);
-    state.animationK = state.points.length; // finished: the next Play starts over
+    animation.k = plotState.points.length; // finished: the next Play starts over
     playButton.style.display = 'block';
     pauseButton.style.display = 'none';
     animationCounter.style.display = 'none';
@@ -581,47 +555,47 @@ function animationFrame(timestamp) {
     return;
   }
 
-  state.animationK = newK;
-  state.lastAnimationFrameTime = timestamp;
-  animationCounter.textContent = `${newK}/${state.points.length}`;
+  animation.k = newK;
+  animation.lastFrameTime = timestamp;
+  animationCounter.textContent = `${newK}/${plotState.points.length}`;
   requestDraw(drawWrapped);
-  state.animationFrameId = requestAnimationFrame(animationFrame);
+  animation.frameId = requestAnimationFrame(animationFrame);
 }
 
 // Start/resume animation
 function startAnimation() {
-  if (state.points.length === 0) {
+  if (plotState.points.length === 0) {
     statusText.textContent = 'Plot points first.';
     return;
   }
 
   // If animation finished, reset to beginning
-  if (state.animationK >= state.points.length) {
+  if (animation.k >= plotState.points.length) {
     resetAnimationState(state);
   } else {
     // Resume from pause - just reset start time, keep the elapsed time
     cancelAnimationLoop(state);
-    state.animationStartTime = null;
+    animation.startTime = null;
   }
 
-  state.isAnimating = true;
+  animation.isPlaying = true;
   playButton.style.display = 'none';
   pauseButton.style.display = 'block';
   animationCounter.style.display = 'block';
-  state.animationFrameId = requestAnimationFrame(animationFrame);
+  animation.frameId = requestAnimationFrame(animationFrame);
 }
 
 // Pause animation
 function pauseAnimation() {
   cancelAnimationLoop(state);
-  state.isAnimating = false;
+  animation.isPlaying = false;
   playButton.style.display = 'block';
   pauseButton.style.display = 'none';
   animationCounter.style.display = 'none';
 
   // Store the elapsed time (calculated from the last animation frame's timestamp)
-  if (state.lastAnimationFrameTime !== null && state.animationStartTime !== null) {
-    state.animationElapsedTime = state.lastAnimationFrameTime - state.animationStartTime;
+  if (animation.lastFrameTime !== null && animation.startTime !== null) {
+    animation.elapsedTime = animation.lastFrameTime - animation.startTime;
   }
 
   // Redraw to show only points up to current animation index
@@ -639,14 +613,14 @@ function resetAnimation() {
 
 // Track a specific k point on the plot and display its coordinates
 function trackKPoint() {
-  if (state.points.length === 0) {
+  if (plotState.points.length === 0) {
     statusText.textContent = 'No points to track. Plot first.';
     return;
   }
 
   const raw = kInput.value.trim();
   if (!raw) {
-    state.trackedK = null;
+    plotState.trackedK = null;
     requestDraw(drawWrapped);
     return;
   }
@@ -656,20 +630,20 @@ function trackKPoint() {
     k = evaluateExpression(raw);
   } catch (err) {
     statusText.textContent = `Error in k: ${err.message}`;
-    state.trackedK = null;
+    plotState.trackedK = null;
     requestDraw(drawWrapped);
     return;
   }
 
-  if (!Number.isInteger(k) || k < 0 || k >= state.points.length) {
-    statusText.textContent = `k must be an integer from 0 to ${state.points.length - 1}`;
-    state.trackedK = null;
+  if (!Number.isInteger(k) || k < 0 || k >= plotState.points.length) {
+    statusText.textContent = `k must be an integer from 0 to ${plotState.points.length - 1}`;
+    plotState.trackedK = null;
     requestDraw(drawWrapped);
     return;
   }
 
-  state.trackedK = k;
-  const point = state.points[k];
+  plotState.trackedK = k;
+  const point = plotState.points[k];
   statusText.textContent = `k=${k}: Re ≈ ${point.real.toFixed(6)}, Im ≈ ${point.imag.toFixed(6)}`;
   requestDraw(drawWrapped);
 }
@@ -678,7 +652,7 @@ function trackKPoint() {
 // change). save: make it a Back step (off for Back/Forward).
 // selectedColors: color indices to select on the new strip.
 function recolorCurrentPlot({ save = true, selectedColors = [] } = {}) {
-  if (state.points.length === 0 || !state.current) return;
+  if (plotState.points.length === 0 || !plotState.current) return;
 
   const raw = cInput.value.trim();
   if (!raw) return;
@@ -686,34 +660,30 @@ function recolorCurrentPlot({ save = true, selectedColors = [] } = {}) {
   const newC = safeEvaluate(raw, 'colors');
   if (newC === null) return;
 
-  const savedState = state.current;
+  const savedState = plotState.current;
 
   if (!validateRecolorInput(newC, savedState.n, statusText)) return;
 
-  state.colorCount = newC;
-  colorPalette = buildPalette(newC);
-  setPlotMode(state.plotMode, false);
+  setColorCount(state, newC);
 
   savedState.c = newC;
   savedState.gcdColorsN = gcd(newC, savedState.n);
   savedState.gcdColorsOrder = gcd(newC, savedState.order);
 
-  generateColorPreviews(newC, state.points, colorPalette, selectedColors);
+  generateColorPreviews(selectedColors);
   if (save) saveView();
   statusText.textContent = buildStatusText(savedState);
   requestDraw(drawWrapped);
 }
 
 function resetAxis() {
-  state.panX = 0;
-  state.panY = 0;
-  state.zoomFactor = 1;
+  resetViewport(viewport);
   requestDraw(drawWrapped);
 }
 
 // Zoom by a factor, keeping the canvas center fixed (zoomAt applies the limits)
 function zoomAtCenter(factor) {
-  zoomAt(state, state.canvasW / 2, state.canvasH / 2, state.zoomFactor * factor);
+  zoomAt(viewport, viewport.canvasW / 2, viewport.canvasH / 2, viewport.zoomFactor * factor);
   requestDraw(drawWrapped);
 }
 
@@ -726,9 +696,9 @@ function zoomOut() {
 }
 
 function toggleBoxZoomMode() {
-  boxZoomMode = !boxZoomMode;
-  boxZoomBtn.classList.toggle('active', boxZoomMode);
-  canvas.style.cursor = boxZoomMode ? 'crosshair' : 'default';
+  boxZoom.active = !boxZoom.active;
+  boxZoomBtn.classList.toggle('active', boxZoom.active);
+  canvas.style.cursor = boxZoom.active ? 'crosshair' : 'default';
 }
 
 function toggleFullscreen() {
@@ -761,8 +731,8 @@ function setupEventListeners() {
     nInput.value = card.dataset.n;
     wInput.value = card.dataset.w;
     cInput.value = card.dataset.c;
-    selectedColorGroups.clear();
-    resetViewport(state);
+    selection.colors.clear();
+    resetViewport(viewport);
     setPresetGalleryOpen(false);
     presetGalleryToggle.focus();
     plot();
@@ -775,7 +745,7 @@ function setupEventListeners() {
     }
   });
   plotModeToggle.addEventListener('click', () => {
-    const nextMode = state.plotMode === 'number' ? 'colorClass' : 'number';
+    const nextMode = plotState.mode === 'number' ? 'colorClass' : 'number';
     setPlotMode(nextMode);
   });
   plotModeLabelNumber.addEventListener('click', () => setPlotMode('number'));
@@ -789,9 +759,9 @@ function setupEventListeners() {
   boxZoomBtn.addEventListener('click', toggleBoxZoomMode);
 
   document.getElementById('gridlineBtn').addEventListener('click', () => {
-    state.showGridlines = !state.showGridlines;
+    viewport.showGridlines = !viewport.showGridlines;
     const btn = document.getElementById('gridlineBtn');
-    btn.classList.toggle('active', state.showGridlines);
+    btn.classList.toggle('active', viewport.showGridlines);
     requestDraw(drawWrapped);
   });
 
@@ -801,24 +771,24 @@ function setupEventListeners() {
 
   // Box zoom event listeners
   canvas.addEventListener('mousedown', (e) => {
-    if (!boxZoomMode) return;
+    if (!boxZoom.active) return;
     e.preventDefault();
     e.stopPropagation();
     const rect = canvas.getBoundingClientRect();
-    boxZoomStart = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    boxZoom.start = { x: e.clientX - rect.left, y: e.clientY - rect.top };
   }, true);
 
   canvas.addEventListener('mousemove', (e) => {
-    if (!boxZoomMode || !boxZoomStart) return;
+    if (!boxZoom.active || !boxZoom.start) return;
     e.preventDefault();
     e.stopPropagation();
     const rect = canvas.getBoundingClientRect();
     const current = { x: e.clientX - rect.left, y: e.clientY - rect.top };
-    boxZoomRect = {
-      x: Math.min(boxZoomStart.x, current.x),
-      y: Math.min(boxZoomStart.y, current.y),
-      width: Math.abs(current.x - boxZoomStart.x),
-      height: Math.abs(current.y - boxZoomStart.y)
+    boxZoom.rect = {
+      x: Math.min(boxZoom.start.x, current.x),
+      y: Math.min(boxZoom.start.y, current.y),
+      width: Math.abs(current.x - boxZoom.start.x),
+      height: Math.abs(current.y - boxZoom.start.y)
     };
     requestDraw(drawWrapped);
   }, true);
@@ -827,29 +797,29 @@ function setupEventListeners() {
   // release clears the start point, including a click with no drag: otherwise
   // the box would keep following the cursor with no button held.
   window.addEventListener('mouseup', (e) => {
-    if (!boxZoomMode || !boxZoomStart) return;
+    if (!boxZoom.active || !boxZoom.start) return;
     e.preventDefault();
 
-    const box = boxZoomRect;
-    boxZoomStart = null;
-    boxZoomRect = null;
+    const box = boxZoom.rect;
+    boxZoom.start = null;
+    boxZoom.rect = null;
 
     if (box && box.width > 5 && box.height > 5) {
       // Zoom to fit the box, keeping its center fixed, then move that center
       // to the canvas center. zoomAt applies the zoom limits.
-      const fit = Math.min(state.canvasW / box.width, state.canvasH / box.height) * 0.9;
+      const fit = Math.min(viewport.canvasW / box.width, viewport.canvasH / box.height) * 0.9;
       const boxCenterX = box.x + box.width / 2;
       const boxCenterY = box.y + box.height / 2;
-      zoomAt(state, boxCenterX, boxCenterY, state.zoomFactor * fit);
-      state.panX += state.canvasW / 2 - boxCenterX;
-      state.panY += state.canvasH / 2 - boxCenterY;
+      zoomAt(viewport, boxCenterX, boxCenterY, viewport.zoomFactor * fit);
+      viewport.panX += viewport.canvasW / 2 - boxCenterX;
+      viewport.panY += viewport.canvasH / 2 - boxCenterY;
     }
 
     requestDraw(drawWrapped);
   });
 
   viewAllButton.addEventListener('click', () => {
-    selectedColorGroups.clear();
+    selection.colors.clear();
     selectionChanged();
   });
 
@@ -862,15 +832,15 @@ function setupEventListeners() {
       } else if (appElement.classList.contains('fullscreen')) {
         e.preventDefault();
         toggleFullscreen();
-      } else if (selectedColorGroups.size > 0) {
+      } else if (selection.colors.size > 0) {
         e.preventDefault();
-        selectedColorGroups.clear();
+        selection.colors.clear();
         selectionChanged();
       }
     } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
       // Leave arrows to text fields, sliders and selects, and leave Alt+Arrow
       // (browser Back/Forward) and other modified arrows to the browser.
-      if (selectedColorGroups.size === 0 || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (selection.colors.size === 0 || e.altKey || e.ctrlKey || e.metaKey) return;
       if (isEditableTarget(e.target)) return;
       e.preventDefault();
       navigateColorGroups(e.key === 'ArrowLeft' ? 'left' : 'right');
@@ -886,13 +856,12 @@ function setupEventListeners() {
 
   // Debounce color input to avoid recomputing on every keystroke
   cInput.addEventListener('input', () => {
-    clearTimeout(state.recolorTimer);
-    state.recolorTimer = setTimeout(() => recolorCurrentPlot(), 300);
+    clearTimeout(interaction.recolorTimer);
+    interaction.recolorTimer = setTimeout(() => recolorCurrentPlot(), 300);
   });
 
 
   // Debounce k input to avoid tracking on every keystroke
-  let kTrackTimer = null;
   kInput.addEventListener('input', () => {
     const raw = kInput.value.trim();
     if (raw && !isNaN(raw)) {
@@ -905,18 +874,18 @@ function setupEventListeners() {
       kSlider.value = 0;
       kSliderValue.textContent = '(empty)';
     }
-    clearTimeout(kTrackTimer);
-    kTrackTimer = setTimeout(trackKPoint, 200);
+    clearTimeout(interaction.kTrackTimer);
+    interaction.kTrackTimer = setTimeout(trackKPoint, 200);
   });
 
   kSlider.addEventListener('input', () => {
     const k = parseInt(kSlider.value);
     kInput.value = k;
     kSliderValue.textContent = k;
-    if (state.points.length === 0) return;
-    if (k >= 0 && k < state.points.length) {
-      state.trackedK = k;
-      const point = state.points[k];
+    if (plotState.points.length === 0) return;
+    if (k >= 0 && k < plotState.points.length) {
+      plotState.trackedK = k;
+      const point = plotState.points[k];
       statusText.textContent = `k=${k}: Re ≈ ${point.real.toFixed(6)}, Im ≈ ${point.imag.toFixed(6)}`;
       requestDraw(drawWrapped);
     }
@@ -927,14 +896,14 @@ function setupEventListeners() {
 
   speedSlider.addEventListener('input', () => {
     const speed = parseFloat(speedSlider.value);
-    state.animationSpeed = speed;
+    animation.speed = speed;
     speedValue.textContent = speed.toFixed(1) + 'x';
 
     // Adjust animation timing to continue smoothly from current position
-    if (state.isAnimating && state.animationStartTime !== null) {
-      const now = state.lastAnimationFrameTime || performance.now();
-      const pointDuration = 1000 / (state.pointsPerSecond * speed);
-      state.animationStartTime = now - (state.animationK - 1) * pointDuration;
+    if (animation.isPlaying && animation.startTime !== null) {
+      const now = animation.lastFrameTime || performance.now();
+      const pointDuration = 1000 / (animation.pointsPerSecond * speed);
+      animation.startTime = now - (animation.k - 1) * pointDuration;
     }
   });
 
@@ -966,13 +935,13 @@ function setupEventListeners() {
   // recolor in place (c and selection); otherwise recompute. A computation
   // still running belongs to another entry: stop it before comparing.
   window.addEventListener('popstate', () => {
-    clearTimeout(state.recolorTimer);
+    clearTimeout(interaction.recolorTimer);
     terminateWorker();
     setLoadingState(false);
-    if (state.current) statusText.textContent = buildStatusText(state.current);
+    if (plotState.current) statusText.textContent = buildStatusText(plotState.current);
     loadParamsFromUrl(nInput, wInput, cInput);
     const { n, w, selectedColors } = getParamsFromUrl();
-    const cur = state.current;
+    const cur = plotState.current;
     if (cur && String(cur.n) === n && String(cur.w) === w) {
       recolorCurrentPlot({ save: false, selectedColors });
     } else {
@@ -991,8 +960,8 @@ function setupEventListeners() {
 function initialize() {
   loadParamsFromUrl(nInput, wInput, cInput);
   const { selectedColors: urlSelectedColors } = getParamsFromUrl();
-  syncCanvasSize(state);
-  setPlotMode(state.plotMode, false);
+  syncCanvasSize(viewport);
+  setPlotMode(plotState.mode, false);
   initPresetGallery();
   setupEventListeners();
   plot({ url: 'replace', selectedColors: urlSelectedColors });
