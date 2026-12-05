@@ -7,7 +7,7 @@
 import { state, resetPlotState, setColorCount } from './state.js';
 import { evaluateExpression } from './expression.js';
 import { gcd, modInverse, countDistinctPoints } from './math-utils.js';
-import { validateInput, validateRecolorInput } from './computation.js';
+import { validateInput, validateRecolorInput } from './validation.js';
 import { resetViewport } from './viewport.js';
 import { computeAsync, terminateWorker } from './worker-manager.js';
 import { getParamsFromUrl, loadParamsFromUrl, buildStatusText } from './url-state.js';
