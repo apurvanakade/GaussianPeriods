@@ -17,7 +17,7 @@
 // - tooltip.js          hover tooltip; hover-index.js finds the point under the pointer
 // - history.js          browser history entries; url-state.js is the URL format
 // - canvas-renderer.js  drawing; plot-layout.js places the points
-// - canvas-theme.js     the canvas's colors for the site's theme
+// - canvas-theme.js     the canvas's colors, from styles.css
 // - state.js            all state; config.js the limits, defaults and presets
 
 import { state } from './modules/state.js';
@@ -28,8 +28,7 @@ import { initPresetGallery } from './modules/preset-gallery.js';
 import { initDisplayControls } from './modules/display-controls.js';
 import { initExport } from './modules/export.js';
 import { initZoomControls } from './modules/zoom-controls.js';
-import { initColorFilter, repaintColorPreviews } from './modules/color-filter.js';
-import { onCanvasThemeChange } from './modules/canvas-theme.js';
+import { initColorFilter } from './modules/color-filter.js';
 import { initKeyboard } from './modules/keyboard.js';
 import { initKTracking } from './modules/k-tracking.js';
 import { initAnimation } from './modules/animation.js';
@@ -72,9 +71,5 @@ initTooltip({ canvas });
 initCanvasGestures({ canvas, state, draw: drawFrame, redraw });
 
 window.addEventListener('resize', redraw);
-onCanvasThemeChange(() => {
-  repaintColorPreviews();
-  redraw();
-});
 
 plotFromUrl();

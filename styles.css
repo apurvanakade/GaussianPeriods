@@ -7,16 +7,14 @@
 :root {
   --visualizer-nav-height: 4.5rem;
 
-  /* The plot canvas and color strip (modules/canvas-theme.js reads these). */
+  /* The plot canvas and the color strip's previews, in both themes
+     (modules/canvas-theme.js reads these). */
   --canvas-bg: #000;
   --canvas-axes: rgba(255, 255, 255, 0.25);
   --canvas-grid: rgba(255, 255, 255, 0.08);
   --canvas-tracked-ring: #ffff00;
   --canvas-box-zoom-stroke: rgba(255, 255, 255, 0.5);
   --canvas-box-zoom-fill: rgba(255, 255, 255, 0.1);
-  /* Least contrast of a point's color against --canvas-bg; points below it
-     are darkened. 1 keeps the palette as it is. */
-  --canvas-point-min-contrast: 1;
 }
 
 body {
@@ -1173,18 +1171,7 @@ input[type="range"]::-moz-range-thumb:hover {
   }
 }
 
-/* Light theme. The plot is light too; its points are darkened as needed to
-   keep 3:1 contrast with the background (WCAG 1.4.11, graphical objects). */
-html[data-theme="light"] {
-  --canvas-bg: #faf8f2;
-  --canvas-axes: rgba(28, 26, 23, 0.35);
-  --canvas-grid: rgba(28, 26, 23, 0.1);
-  --canvas-tracked-ring: #1c1a17;
-  --canvas-box-zoom-stroke: rgba(28, 26, 23, 0.6);
-  --canvas-box-zoom-fill: rgba(28, 26, 23, 0.08);
-  --canvas-point-min-contrast: 3;
-}
-
+/* Light theme keeps the plot itself dark so its color scale remains legible. */
 html[data-theme="light"] body {
   background: #f4f1e8;
   color: #1c1a17;
@@ -1340,39 +1327,4 @@ html[data-theme="light"] input[type="range"]::-moz-range-thumb {
 html[data-theme="light"] button:disabled:hover {
   color: #fff;
   background: #24211d;
-}
-
-html[data-theme="light"] .color-previews-container {
-  background: rgba(244, 241, 232, 0.95);
-  border-top-color: #d0cabd;
-}
-
-html[data-theme="light"] .color-preview-divider {
-  background: #d0cabd;
-}
-
-html[data-theme="light"] .color-preview-item:hover {
-  border-color: #aaa397;
-  background: rgba(28, 26, 23, 0.04);
-}
-
-html[data-theme="light"] .color-preview-item.active {
-  border-color: #24211d;
-  background: rgba(28, 26, 23, 0.08);
-}
-
-html[data-theme="light"] .color-preview-label {
-  color: #746d62;
-}
-
-/* View All, in the strip: styled as the light theme's control buttons. */
-html[data-theme="light"] .preview-button {
-  color: #fff;
-  background: #24211d;
-  border-color: #24211d;
-}
-
-html[data-theme="light"] .preview-button:hover {
-  background: #4c473f;
-  border-color: #4c473f;
 }

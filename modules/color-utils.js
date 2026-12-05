@@ -31,66 +31,6 @@ export function buildPalette(colorCount) {
   return palette;
 }
 
-// [r, g, b] (0-255) of a CSS color written as #rgb, #rrggbb or rgb(r, g, b)
-// (the forms buildPalette and styles.css use), or null for any other form.
-export function parseRgb(color) {
-  const text = color.trim().toLowerCase();
-
-  const hex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/.exec(text);
-  if (hex) {
-    const digits = hex[1].length === 3
-      ? hex[1].split('').map(d => d + d)
-      : hex[1].match(/../g);
-    return digits.map(d => parseInt(d, 16));
-  }
-
-  const rgb = /^rgb\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)$/.exec(text);
-  if (rgb) return rgb.slice(1, 4).map(Number);
-
-  return null;
-}
-
-// WCAG relative luminance of an sRGB color [r, g, b] (0-255): 0 black, 1 white.
-export function relativeLuminance([r, g, b]) {
-  const linear = c => {
-    const s = c / 255;
-    return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
-  };
-  return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
-}
-
-// WCAG contrast ratio of two colors [r, g, b], from 1 (equal) to 21 (black on white).
-export function contrastRatio(a, b) {
-  const la = relativeLuminance(a);
-  const lb = relativeLuminance(b);
-  return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
-}
-
-// The CSS color color, darkened just enough (same hue, every channel scaled
-// down) to have contrast at least minRatio against the CSS color background.
-// A color that already has it comes back unchanged, as given. Meant for a
-// light background: darkening only lowers the contrast against a dark one.
-export function darkenToContrast(color, background, minRatio) {
-  const rgb = parseRgb(color);
-  const bg = parseRgb(background);
-  if (!rgb || !bg || contrastRatio(rgb, bg) >= minRatio) return color;
-
-  const scaled = f => rgb.map(c => Math.floor(c * f));
-
-  // Contrast grows as f falls (the background is lighter than the color), so
-  // bisect for the largest scale that reaches minRatio.
-  let lo = 0;
-  let hi = 1;
-  for (let i = 0; i < 20; i++) {
-    const mid = (lo + hi) / 2;
-    if (contrastRatio(scaled(mid), bg) >= minRatio) lo = mid;
-    else hi = mid;
-  }
-
-  const [r, g, b] = scaled(lo);
-  return `rgb(${r},${g},${b})`;
-}
-
 // Interleave opposite sides of the palette so consecutive classes contrast.
 export function buildContrastingClassOrder(colorCount) {
   const order = [];

@@ -1,13 +1,13 @@
 // Draws the plot on a canvas: background, axes, grid lines, the points shown
 // (plot-layout.js) and the tracked k's ring, plus the box being dragged in
-// box-zoom mode, in the colors of the site's theme (canvas-theme.js). Every
+// box-zoom mode, in the colors canvas-theme.js reads from styles.css. Every
 // function takes the canvas's 2D context; the canvas is ctx.canvas. Nothing
 // here touches the DOM on import.
 
 import { getColorClass } from './color-utils.js';
 import { plotTransform, drawnPoints, isColorShown } from './plot-layout.js';
 import { BIG_PLOT_POINTS } from './config.js';
-import { canvasTheme, currentPalette } from './canvas-theme.js';
+import { canvasTheme } from './canvas-theme.js';
 
 const TAU = 2 * Math.PI;
 
@@ -143,7 +143,6 @@ export function draw(ctx, state) {
   const drawPoint = plot.points.length > BIG_PLOT_POINTS
     ? pixelDrawer(ctx, 1 / viewport.zoomFactor)
     : circleDrawer(ctx, radius / viewport.zoomFactor);
-  const palette = currentPalette(plot.palette);
   let lastCol = -1;
 
   for (let k = 0; k < maxK; k++) {
@@ -152,7 +151,7 @@ export function draw(ctx, state) {
     if (!isColorShown(selectedColors, col)) continue;
 
     if (col !== lastCol) {
-      ctx.fillStyle = palette[col];
+      ctx.fillStyle = plot.palette[col];
       lastCol = col;
     }
 
