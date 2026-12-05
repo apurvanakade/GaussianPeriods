@@ -1364,3 +1364,15 @@ html[data-theme="light"] .color-preview-item.active {
 html[data-theme="light"] .color-preview-label {
   color: #746d62;
 }
+
+/* View All, in the strip: styled as the light theme's control buttons. */
+html[data-theme="light"] .preview-button {
+  color: #fff;
+  background: #24211d;
+  border-color: #24211d;
+}
+
+html[data-theme="light"] .preview-button:hover {
+  background: #4c473f;
+  border-color: #4c473f;
+}
