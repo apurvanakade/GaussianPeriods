@@ -2,8 +2,7 @@
 export const state = {
   points: [],
   orderedPoints: [],
-  history: [],
-  currentHistoryIndex: -1,
+  current: null, // metadata of the plot on screen: n, w, c, order, gcds, timing (no points)
   colorCount: 3,
   plotMode: 'number',
   trackedK: null,

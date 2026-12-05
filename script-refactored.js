@@ -1,7 +1,7 @@
 // Main orchestration: imports modules and wires event flow
 // Delegates computation to worker, rendering to canvas, and state to central store
 
-import { evaluate } from 'https://cdn.jsdelivr.net/npm/mathjs@13.2.0/+esm';
+import { evaluateExpression } from './modules/expression.js';
 import { state } from './modules/state.js';
 import { gcd, modInverse, countDistinctPoints } from './modules/math-utils.js';
 import { buildPalette, buildContrastingClassOrder, getColorClass } from './modules/color-utils.js';
@@ -13,11 +13,9 @@ import {
   getParamsFromUrl,
   updateUrl,
   loadParamsFromUrl,
-  updateHistoryButtons,
   buildStatusText,
   updateColorFilterOptions,
-  getSelectedColors,
-  saveState as saveStateUrl
+  getSelectedColors
 } from './modules/url-state.js';
 import { drawBoxZoomRect } from './modules/canvas-renderer.js';
 import {
@@ -46,8 +44,6 @@ const loadingOverlay = document.getElementById('loadingOverlay');
 const loadingN = document.querySelector('[data-loading-n]');
 const loadingW = document.querySelector('[data-loading-w]');
 const loadingC = document.querySelector('[data-loading-c]');
-// const prevButton = document.getElementById('prevButton');
-// const nextButton = document.getElementById('nextButton');
 const kSlider = document.getElementById('kSlider');
 const kSliderValue = document.getElementById('kSliderValue');
 const kInput = document.getElementById('kInput');
@@ -229,8 +225,8 @@ function setPlotMode(plotMode, redraw = true) {
   state.orderedPoints = buildOrderedPoints(state.points, state.colorCount, plotMode);
   syncPlotModeUI();
 
-  if (state.currentHistoryIndex >= 0) {
-    state.history[state.currentHistoryIndex].plotMode = plotMode;
+  if (state.current) {
+    state.current.plotMode = plotMode;
   }
 
   if (redraw && state.points.length > 0) {
@@ -252,16 +248,11 @@ function setLoadingState(isLoading, params = {}) {
 // Safely evaluate expression and catch parsing/evaluation errors
 function safeEvaluate(expr, displayName) {
   try {
-    return evaluate(expr);
+    return evaluateExpression(expr);
   } catch (err) {
-    const msg = err.message || String(err);
-    statusText.textContent = `Error in ${displayName}: ${msg}`;
+    statusText.textContent = `Error in ${displayName}: ${err.message}`;
     return null;
   }
-}
-
-function updateHistoryButtonsUI() {
-  // updateHistoryButtons(prevButton, nextButton, state.currentHistoryIndex, state.history.length);
 }
 
 let urlSelectedColorsToApply = [];
@@ -416,40 +407,10 @@ function updateColorPreviewUI() {
   });
 
   // Update URL with selected colors
-  if (state.currentHistoryIndex >= 0) {
-    const savedState = state.history[state.currentHistoryIndex];
-    updateUrl(savedState.n, savedState.w, savedState.c, true, Array.from(selectedColorGroups));
+  if (state.current) {
+    const { n, w, c } = state.current;
+    updateUrl(n, w, c, true, Array.from(selectedColorGroups));
   }
-}
-
-// Add computation to history and update URL
-function saveState(newState) {
-  const result = saveStateUrl(newState, state.history, state.currentHistoryIndex);
-  state.history = result.history;
-  state.currentHistoryIndex = result.currentHistoryIndex;
-  updateHistoryButtonsUI();
-}
-
-// Navigate history: restore UI, points, and palette from saved state
-function loadState(index) {
-  if (index < 0 || index >= state.history.length) return;
-  state.currentHistoryIndex = index;
-  const savedState = state.history[index];
-
-  state.points = savedState.points;
-  state.colorCount = savedState.c;
-  state.trackedK = null;
-  colorPalette = buildPalette(savedState.c);
-  setPlotMode(savedState.plotMode || state.plotMode, false);
-
-  nInput.value = savedState.n;
-  wInput.value = savedState.w;
-  cInput.value = savedState.c;
-  kInput.value = '';
-
-  statusText.textContent = buildStatusText(savedState, state.currentHistoryIndex, state.history.length);
-  requestDraw(drawWrapped);
-  updateHistoryButtonsUI();
 }
 
 function drawWrapped() {
@@ -460,7 +421,7 @@ function drawWrapped() {
 }
 
 function downloadImage() {
-  const savedState = state.history[state.currentHistoryIndex];
+  const savedState = state.current;
   canvas.toBlob(blob => {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -474,7 +435,7 @@ function downloadImage() {
 }
 
 function downloadCSV() {
-  const savedState = state.history[state.currentHistoryIndex];
+  const savedState = state.current;
   if (!savedState || !state.points.length) {
     alert('No data to download');
     return;
@@ -532,7 +493,7 @@ function plot() {
       return;
     }
 
-    const { reals, imags, residues, order } = result;
+    const { reals, imags, order } = result;
     const computeTime = performance.now() - t0;
     const pts = Array.from({ length: n }, (_, k) => ({
       k,
@@ -558,11 +519,9 @@ function plot() {
     pauseButton.style.display = 'none';
     animationCounter.style.display = 'none';
 
-    // Pack computation metadata alongside points for history
+    // Metadata for the status panel, downloads and recoloring (not the points)
     const newState = {
       n, w, c,
-      points: pts,
-      residues,
       order,
       distinctCount: countDistinctPoints(pts),
       gcdOmegaN: gcd(n, w),
@@ -575,9 +534,9 @@ function plot() {
       plotMode: state.plotMode
     };
 
-    saveState(newState);
+    state.current = newState;
     updateUrl(n, w, c, false, Array.from(selectedColorGroups));
-    statusText.textContent = buildStatusText(newState, state.currentHistoryIndex, state.history.length);
+    statusText.textContent = buildStatusText(newState);
     generateColorPreviews(c, pts, colorPalette);
     requestDraw(drawWrapped);
   });
@@ -684,7 +643,7 @@ function trackKPoint() {
 
   let k;
   try {
-    k = evaluate(raw);
+    k = evaluateExpression(raw);
   } catch (err) {
     statusText.textContent = `Error in k: ${err.message}`;
     state.trackedK = null;
@@ -707,7 +666,7 @@ function trackKPoint() {
 
 // Change color count without recomputing points (called on color input change)
 function recolorCurrentPlot() {
-  if (state.points.length === 0 || state.currentHistoryIndex < 0) return;
+  if (state.points.length === 0 || !state.current) return;
 
   const raw = cInput.value.trim();
   if (!raw) return;
@@ -715,7 +674,7 @@ function recolorCurrentPlot() {
   const newC = safeEvaluate(raw, 'colors');
   if (newC === null) return;
 
-  const savedState = state.history[state.currentHistoryIndex];
+  const savedState = state.current;
 
   if (!validateRecolorInput(newC, savedState.n, statusText)) return;
 
@@ -731,7 +690,7 @@ function recolorCurrentPlot() {
   savedState.plotMode = state.plotMode;
   generateColorPreviews(newC, state.points, colorPalette);
   updateUrl(savedState.n, savedState.w, newC, true, Array.from(selectedColorGroups));
-  statusText.textContent = buildStatusText(savedState, state.currentHistoryIndex, state.history.length);
+  statusText.textContent = buildStatusText(savedState);
   requestDraw(drawWrapped);
 }
 
@@ -986,8 +945,6 @@ function setupEventListeners() {
     recolorTimer = setTimeout(recolorCurrentPlot, 300);
   });
 
-  // prevButton.addEventListener('click', () => loadState(state.currentHistoryIndex - 1));
-  // nextButton.addEventListener('click', () => loadState(state.currentHistoryIndex + 1));
 
   // Debounce k input to avoid tracking on every keystroke
   let kTrackTimer = null;
@@ -1088,7 +1045,6 @@ function initialize() {
   if (initialN !== null && initialW !== null && initialC !== null) {
     updateUrl(initialN, initialW, initialC, true, urlSelectedColors);
   }
-  updateHistoryButtonsUI();
 
   if (urlSelectedColors.length > 0) {
     urlSelectedColorsToApply = urlSelectedColors;

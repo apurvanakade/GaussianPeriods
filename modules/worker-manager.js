@@ -1,41 +1,46 @@
-// Spawn fresh worker for each computation to avoid stale state
-let worker = new Worker('worker.js');
-let computeTimeout = null;
+import { COMPUTE_TIMEOUT_MS } from './config.js';
 
-// Timeout for large computations (30 seconds)
-const COMPUTE_TIMEOUT_MS = 30000;
+// One worker per computation; starting a new one stops the previous one.
+let current = null; // { worker, timer }
 
+function stopCurrent() {
+  if (!current) return;
+  clearTimeout(current.timer);
+  current.worker.terminate();
+  current = null;
+}
+
+// Calls callback(result) or callback(null, error) once, unless a later call
+// to computeAsync or terminateWorker supersedes this computation first.
 export function computeAsync(n, w, callback) {
-  worker.terminate();
-  worker = new Worker('worker.js');
+  stopCurrent();
 
-  let completed = false;
+  const worker = new Worker(new URL('../worker.js', import.meta.url), { type: 'module' });
+  const job = { worker, timer: null };
+  current = job;
+
+  const finish = (result, error) => {
+    if (current !== job) return;
+    stopCurrent();
+    callback(result, error);
+  };
 
   worker.onmessage = ({ data }) => {
-    completed = true;
-    clearTimeout(computeTimeout);
-    callback(data);
+    if (data.error) finish(null, new Error(data.error));
+    else finish(data);
   };
 
   worker.onerror = (err) => {
-    completed = true;
-    clearTimeout(computeTimeout);
-    callback(null, new Error(`Worker error: ${err.message}`));
+    finish(null, new Error(`Worker error: ${err.message}`));
   };
 
-  // Set timeout for long-running computations
-  computeTimeout = setTimeout(() => {
-    if (!completed) {
-      completed = true;
-      worker.terminate();
-      callback(null, new Error(`Computation timeout exceeded (${COMPUTE_TIMEOUT_MS / 1000}s). Try different N value.`));
-    }
+  job.timer = setTimeout(() => {
+    finish(null, new Error(`Computation timeout exceeded (${COMPUTE_TIMEOUT_MS / 1000}s). Try a different n.`));
   }, COMPUTE_TIMEOUT_MS);
 
   worker.postMessage({ n, w });
 }
 
 export function terminateWorker() {
-  clearTimeout(computeTimeout);
-  worker.terminate();
+  stopCurrent();
 }
