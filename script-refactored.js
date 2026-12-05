@@ -28,6 +28,7 @@ import {
   requestDraw
 } from './modules/event-handlers.js';
 import { validateInput, validateRecolorInput } from './modules/computation.js';
+import { RECOLOR_HISTORY_MERGE_MS } from './modules/config.js';
 
 const canvas = getCanvasElement();
 const tooltip = document.getElementById('tooltip');
@@ -489,6 +490,8 @@ function downloadCSV() {
 function plot({ history = 'push', selectedColors = [] } = {}) {
   // A recolor still waiting on its debounce would overwrite this plot's status message.
   clearTimeout(state.recolorTimer);
+  // A later recolor starts its own history entry instead of rewriting this plot's.
+  lastRecolorAt = null;
 
   const n = safeEvaluate(nInput.value, 'n');
   const w = safeEvaluate(wInput.value, 'w');
@@ -677,9 +680,14 @@ function trackKPoint() {
   requestDraw(drawWrapped);
 }
 
+// When the last recolor that wrote a history entry ran (performance.now()), or
+// null once a plot or Back/Forward has ended the merge window.
+let lastRecolorAt = null;
+
 // Change color count without recomputing points (called on color input change).
 // A new color count is a new plot, like a new n or w, so it gets its own history
-// entry and Back returns to the previous count.
+// entry and Back returns to the previous count. Recolors within
+// RECOLOR_HISTORY_MERGE_MS of the previous one rewrite that entry instead.
 function recolorCurrentPlot() {
   if (state.points.length === 0 || !state.current) return;
 
@@ -704,7 +712,13 @@ function recolorCurrentPlot() {
   generateColorPreviews(newC, state.points, colorPalette);
   savedState.selectedColors = Array.from(selectedColorGroups);
   savedState.plotMode = state.plotMode;
-  updateUrl(savedState.n, savedState.w, newC, savedState.selectedColors, 'push');
+  const now = performance.now();
+  const merging = lastRecolorAt !== null && now - lastRecolorAt < RECOLOR_HISTORY_MERGE_MS;
+  const done = updateUrl(savedState.n, savedState.w, newC, savedState.selectedColors, merging ? 'replace' : 'push');
+  // Open (or extend) the window only once this run of recolors has its own
+  // entry: a recolor that left the URL as it was must not let the next one
+  // overwrite the entry it started from.
+  if (merging || done === 'push') lastRecolorAt = now;
   statusText.textContent = buildStatusText(savedState);
   requestDraw(drawWrapped);
 }

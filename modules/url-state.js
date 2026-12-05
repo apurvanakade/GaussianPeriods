@@ -23,6 +23,7 @@ export function getParamsFromUrl() {
 
 // Write the plot's parameters to the URL. mode 'push' adds a history entry (or
 // rewrites the current one if the URL would not change); 'replace' rewrites it.
+// Returns what was done: 'push' or 'replace'.
 export function updateUrl(n, w, c, selectedColors = [], mode = 'push') {
   const url = new URL(window.location.href);
   url.searchParams.set('n', n);
@@ -40,9 +41,10 @@ export function updateUrl(n, w, c, selectedColors = [], mode = 'push') {
 
   if (mode === 'replace' || url.href === window.location.href) {
     window.history.replaceState(state, '', url);
-  } else {
-    window.history.pushState(state, '', url);
+    return 'replace';
   }
+  window.history.pushState(state, '', url);
+  return 'push';
 }
 
 export function loadParamsFromUrl(nInput, wInput, cInput) {
