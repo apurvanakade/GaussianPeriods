@@ -769,6 +769,11 @@ function toggleFullscreen() {
   window.dispatchEvent(new Event('resize'));
 }
 
+function isEditableTarget(el) {
+  return el instanceof Element
+    && (el.matches('input, textarea, select') || el.isContentEditable);
+}
+
 function setupEventListeners() {
   plotButton.addEventListener('click', () => plot());
   presetGalleryToggle.addEventListener('click', () => {
@@ -891,19 +896,20 @@ function setupEventListeners() {
         selectedColorGroups.clear();
         updateColorPreviewUI();
       }
-    } else if (e.key === 'ArrowLeft') {
-      if (selectedColorGroups.size > 0) {
-        e.preventDefault();
-        navigateColorGroups('left');
-      }
-    } else if (e.key === 'ArrowRight') {
-      if (selectedColorGroups.size > 0) {
-        e.preventDefault();
-        navigateColorGroups('right');
-      }
-    } else if (e.key === 'Enter') {
+    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      // Leave arrows to text fields, sliders and selects, and leave Alt+Arrow
+      // (browser Back/Forward) and other modified arrows to the browser.
+      if (selectedColorGroups.size === 0 || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (isEditableTarget(e.target)) return;
       e.preventDefault();
-      plot();
+      navigateColorGroups(e.key === 'ArrowLeft' ? 'left' : 'right');
+    } else if (e.key === 'Enter') {
+      // Plot only from the parameter fields; elsewhere Enter activates the
+      // focused button or card as usual.
+      if (e.target === nInput || e.target === wInput || e.target === cInput) {
+        e.preventDefault();
+        plot();
+      }
     }
   });
 
