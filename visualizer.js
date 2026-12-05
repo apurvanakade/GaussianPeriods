@@ -1,37 +1,27 @@
-// Entry point of visualizer.html: sizes the canvas, connects the modules to
-// the canvas and to each other, and plots the view in the URL.
+// Entry point of visualizer.html: finds the canvas, connects the modules to
+// it and to each other, and plots the view in the URL.
 //
 // The work is in modules/:
 // - plotting.js         inputs -> worker -> plot on screen; recoloring; Back/Forward
+// - plot-info.js        the plot's metadata and status text
+// - validation.js       checks n, omega and colors
 // - color-filter.js     color strip and color selection
 // - animation.js        point-by-point animation and its controls
 // - k-tracking.js       Track k input and slider
 // - zoom-controls.js    zoom buttons and box zoom
+// - canvas-gestures.js  pan, wheel, pinch, double-click and right-click on the canvas
 // - display-controls.js plot mode, grid lines, fullscreen
 // - preset-gallery.js   preset gallery
 // - export.js           PNG and CSV downloads
 // - keyboard.js         keyboard shortcuts
-// - tooltip.js          hover tooltip
-// - history.js          browser history entries
-// - event-handlers.js   pan, wheel, pinch, double-click and right-click on the canvas
-// - canvas-renderer.js  drawing; state.js holds all state
+// - tooltip.js          hover tooltip; hover-index.js finds the point under the pointer
+// - history.js          browser history entries; url-state.js is the URL format
+// - canvas-renderer.js  drawing; plot-layout.js places the points
+// - state.js            all state
 
 import { state } from './modules/state.js';
-import {
-  draw,
-  drawBoxZoomRect,
-  syncCanvasSize,
-  getCanvasElement
-} from './modules/canvas-renderer.js';
-import {
-  attachMouseEvents,
-  attachWheelEvent,
-  attachDoubleClickEvent,
-  attachRightClickEvent,
-  attachTouchEvents,
-  attachResizeEvent,
-  requestDraw
-} from './modules/event-handlers.js';
+import { draw, drawBoxZoomRect, syncCanvasSize } from './modules/canvas-renderer.js';
+import { initCanvasGestures } from './modules/canvas-gestures.js';
 import { initPlotting, plotFromUrl, plotPreset } from './modules/plotting.js';
 import { initPresetGallery } from './modules/preset-gallery.js';
 import { initDisplayControls } from './modules/display-controls.js';
@@ -43,21 +33,29 @@ import { initKTracking } from './modules/k-tracking.js';
 import { initAnimation } from './modules/animation.js';
 import { initTooltip } from './modules/tooltip.js';
 
-const canvas = getCanvasElement();
-const { boxZoom } = state.interaction;
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+const { interaction } = state;
 
 // Draw the plot, and the box being dragged in box-zoom mode over it.
 function drawFrame() {
-  draw(state);
-  if (boxZoom.rect) {
-    drawBoxZoomRect(boxZoom.rect);
+  draw(ctx, state);
+  if (interaction.boxZoom.rect) {
+    drawBoxZoomRect(ctx, interaction.boxZoom.rect);
   }
 }
 
 // Draw at the next animation frame (several requests in one frame draw once).
-const redraw = () => requestDraw(drawFrame);
+function redraw() {
+  if (interaction.drawPending) return;
+  interaction.drawPending = true;
+  requestAnimationFrame(() => {
+    interaction.drawPending = false;
+    drawFrame();
+  });
+}
 
-syncCanvasSize(state.viewport);
+syncCanvasSize(ctx, state.viewport);
 
 initDisplayControls({ redraw });
 initPresetGallery({ onPick: plotPreset });
@@ -69,12 +67,8 @@ initKeyboard();
 initKTracking({ redraw });
 initAnimation({ redraw });
 initTooltip({ canvas });
+initCanvasGestures({ canvas, state, draw: drawFrame, redraw });
 
-attachMouseEvents(drawFrame);
-attachWheelEvent(drawFrame);
-attachDoubleClickEvent(drawFrame);
-attachRightClickEvent(drawFrame);
-attachTouchEvents(drawFrame);
-attachResizeEvent(redraw);
+window.addEventListener('resize', redraw);
 
 plotFromUrl();

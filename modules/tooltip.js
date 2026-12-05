@@ -1,8 +1,8 @@
 // Owns the hover tooltip over the canvas: k, color class and coordinates of
-// the point under the pointer (found through canvas-renderer.js's hover index).
+// the point under the pointer (found by hover-index.js).
 
 import { state } from './state.js';
-import { getHoverPoint } from './canvas-renderer.js';
+import { findHoverPoint } from './hover-index.js';
 
 // Show the tooltip while the pointer is over a point of the plot's canvas.
 export function initTooltip({ canvas }) {
@@ -12,7 +12,7 @@ export function initTooltip({ canvas }) {
     const rect = canvas.getBoundingClientRect();
     const mx = e.clientX - rect.left;
     const my = e.clientY - rect.top;
-    const nearest = getHoverPoint(mx, my, state);
+    const nearest = findHoverPoint(state, mx, my);
 
     if (!nearest) {
       tooltip.style.display = 'none';

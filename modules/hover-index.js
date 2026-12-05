@@ -1,0 +1,98 @@
+// Finds the drawn point under the pointer, for the tooltip. The points shown
+// on the canvas (plot-layout.js) go into a spatial hash of HOVER_CELL-pixel
+// cells, searched in the pointer's cell and its 8 neighbors. The hash is built
+// on the first lookup after the view changes (points, colors, selection,
+// animation, pan, zoom or canvas size), independently of drawing.
+
+import { getColorClass } from './color-utils.js';
+import { plotTransform, drawnPoints, isColorShown } from './plot-layout.js';
+
+const HOVER_CELL = 10;
+
+// The hash and the view it was built for; private to this module.
+let index = { view: null, grid: new Map() };
+
+// What the hash depends on. Arrays by identity; the selection, which is
+// changed in place, by value.
+function viewOf(state) {
+  const { plot, selection, animation, viewport } = state;
+  return {
+    points: plot.points,
+    orderedPoints: plot.orderedPoints,
+    colorCount: plot.colorCount,
+    selected: Array.from(selection.colors).join(','),
+    animationK: animation.k,
+    zoomFactor: viewport.zoomFactor,
+    panX: viewport.panX,
+    panY: viewport.panY,
+    canvasW: viewport.canvasW,
+    canvasH: viewport.canvasH
+  };
+}
+
+function sameView(a, b) {
+  return a !== null && Object.keys(b).every(key => a[key] === b[key]);
+}
+
+function cellKey(cx, cy) {
+  return `${cx},${cy}`;
+}
+
+// Bucket every shown point by the canvas cell it is drawn in.
+function buildGrid(state) {
+  const grid = new Map();
+  const { plot, selection, viewport } = state;
+  if (plot.points.length === 0) return grid;
+
+  const { centerX, centerY, scale } = plotTransform(plot.points, viewport);
+  const { points, count } = drawnPoints(state);
+  const { zoomFactor, panX, panY } = viewport;
+
+  for (let i = 0; i < count; i++) {
+    const p = points[i];
+    const color = getColorClass(p, plot.colorCount);
+    if (!isColorShown(selection.colors, color)) continue;
+
+    const sx = (centerX + p.real * scale) * zoomFactor + panX;
+    const sy = (centerY - p.imag * scale) * zoomFactor + panY;
+    const key = cellKey((sx / HOVER_CELL) | 0, (sy / HOVER_CELL) | 0);
+
+    let bucket = grid.get(key);
+    if (!bucket) {
+      bucket = [];
+      grid.set(key, bucket);
+    }
+    bucket.push({ sx, sy, k: p.k, color, real: p.real, imag: p.imag });
+  }
+
+  return grid;
+}
+
+// The shown point nearest to (mouseX, mouseY) in canvas pixels, as
+// { sx, sy, k, color, real, imag }, or null if none is within the hover
+// radius (smaller for dense plots, so neighbors don't crowd each other out).
+export function findHoverPoint(state, mouseX, mouseY) {
+  const view = viewOf(state);
+  if (!sameView(index.view, view)) index = { view, grid: buildGrid(state) };
+
+  const cx = (mouseX / HOVER_CELL) | 0;
+  const cy = (mouseY / HOVER_CELL) | 0;
+  let best = null, bestDist = Infinity;
+
+  for (let dx = -1; dx <= 1; dx++) {
+    for (let dy = -1; dy <= 1; dy++) {
+      const bucket = index.grid.get(cellKey(cx + dx, cy + dy));
+      if (!bucket) continue;
+      for (const p of bucket) {
+        const d = Math.hypot(mouseX - p.sx, mouseY - p.sy);
+        if (d < bestDist) {
+          bestDist = d;
+          best = p;
+        }
+      }
+    }
+  }
+
+  const radius = state.plot.points.length > 8000 ? 5 : 10;
+  return bestDist <= radius ? best : null;
+}
