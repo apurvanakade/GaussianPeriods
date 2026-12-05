@@ -6,8 +6,9 @@
 // - DOM elements (canvas, inputs, buttons, preset cards): references, not state.
 // - Constants (config.js).
 // - Private working data of a module that nothing else reads: hover-index.js's
-//   hover grid (rebuilt when the view changes) and worker-manager.js's running job
-//   (the worker and its timeout).
+//   hover grid and plot-layout.js's largest |point| (rebuilt when the plot's
+//   arrays are replaced) and worker-manager.js's running job (the worker and
+//   its timeout).
 
 import { buildPalette, buildDrawOrder } from './color-utils.js';
 
