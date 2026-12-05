@@ -351,12 +351,6 @@ body.visualizer-fullscreen .navbar {
   border-color: #999;
 }
 
-.toolbar-divider {
-  width: 1px;
-  background: #444;
-  margin: 0 0.25rem;
-}
-
 .toolbar-btn.active {
   background: #1a1a1a;
   border-color: #fff;
@@ -966,22 +960,6 @@ select option {
   margin-bottom: 0;
 }
 
-.info-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 16px;
-  height: 16px;
-  font-size: 0.7rem;
-  color: #666;
-  cursor: help;
-  transition: color 0.2s;
-}
-
-.info-icon:hover {
-  color: #999;
-}
-
 .slider-container {
   display: flex;
   align-items: center;
@@ -1030,13 +1008,6 @@ input[type="range"]::-moz-range-thumb {
 input[type="range"]::-moz-range-thumb:hover {
   background: #e0e0e0;
   border-color: #ccc;
-}
-
-#pointSizeValue {
-  font-size: 0.85rem;
-  color: #888;
-  min-width: 40px;
-  text-align: right;
 }
 
 #speedValue {
@@ -1326,9 +1297,7 @@ html[data-theme="light"] #status {
 }
 
 html[data-theme="light"] #status::before,
-html[data-theme="light"] #pointSizeValue,
-html[data-theme="light"] #speedValue,
-html[data-theme="light"] .info-icon {
+html[data-theme="light"] #speedValue {
   color: #746d62;
 }
 

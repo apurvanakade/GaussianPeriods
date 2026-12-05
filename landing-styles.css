@@ -947,74 +947,6 @@ body.landing-page {
   display: block;
 }
 
-/* Properties Grid */
-.properties-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: 2rem;
-  margin-top: 2rem;
-}
-
-.property {
-  background: #0a0a0a;
-  border-left: 1px solid #555;
-  padding: 1.5rem;
-  border-radius: 4px;
-  transition: all 0.2s ease;
-}
-
-.property:hover {
-  background: #0f0f0f;
-  border-left-color: #999;
-}
-
-.property h4 {
-  color: #fff;
-  margin-bottom: 0.75rem;
-  font-size: 1.1rem;
-  font-weight: 500;
-}
-
-.property p {
-  color: #bbb;
-  font-size: 0.95rem;
-  line-height: 1.7;
-}
-
-/* Applications */
-.applications {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 2rem;
-  margin-top: 2rem;
-}
-
-.app-item {
-  background: #0a0a0a;
-  border: 1px solid #333;
-  padding: 2rem;
-  border-radius: 4px;
-  transition: all 0.2s ease;
-}
-
-.app-item:hover {
-  border-color: #666;
-  background: #0f0f0f;
-}
-
-.app-item h3 {
-  color: #fff;
-  margin-bottom: 1rem;
-  font-size: 1.2rem;
-  font-weight: 500;
-}
-
-.app-item p {
-  color: #ccc;
-  font-size: 0.98rem;
-  line-height: 1.7;
-}
-
 /* CTA Footer */
 .cta-footer {
   background: #050505;
@@ -1794,8 +1726,6 @@ html[data-theme="light"] .viz-description h3,
 html[data-theme="light"] .coloring-explanation h3,
 html[data-theme="light"] .coloring-demo h3,
 html[data-theme="light"] .computation-demo h3,
-html[data-theme="light"] .property h4,
-html[data-theme="light"] .app-item h3,
 html[data-theme="light"] .topic-title,
 html[data-theme="light"] .topic-summary-card h3,
 html[data-theme="light"] .topic-link-card h3,
@@ -1816,8 +1746,6 @@ html[data-theme="light"] .viz-description p,
 html[data-theme="light"] .coloring-explanation p,
 html[data-theme="light"] .coloring-demo > p:first-of-type,
 html[data-theme="light"] .computation-demo > p,
-html[data-theme="light"] .property p,
-html[data-theme="light"] .app-item p,
 html[data-theme="light"] .topic-lead,
 html[data-theme="light"] .topic-summary-card p,
 html[data-theme="light"] .topic-link-card p,
@@ -1906,8 +1834,6 @@ html[data-theme="light"] .math-card,
 html[data-theme="light"] .coloring-explanation,
 html[data-theme="light"] .coloring-demo,
 html[data-theme="light"] .computation-demo,
-html[data-theme="light"] .property,
-html[data-theme="light"] .app-item,
 html[data-theme="light"] .topic-summary-card,
 html[data-theme="light"] .topic-link-card,
 html[data-theme="light"] .reference-card,
@@ -1918,7 +1844,6 @@ html[data-theme="light"] .topic-example-card {
 }
 
 html[data-theme="light"] .math-card:hover,
-html[data-theme="light"] .app-item:hover,
 html[data-theme="light"] .topic-link-card:hover,
 html[data-theme="light"] .reference-card:hover {
   background: #fffdf8;

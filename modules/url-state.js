@@ -55,18 +55,3 @@ export function buildStatusText(state) {
     `omega inverse mod N: ${state.omegaInverse}`
   ].join('\n');
 }
-
-export function updateColorFilterOptions(colorFilter, c, selectedColors = null) {
-  colorFilter.innerHTML = '';
-  for (let i = 0; i < c; i++) {
-    const opt = document.createElement('option');
-    opt.value = i;
-    opt.textContent = `Color ${i}`;
-    opt.selected = selectedColors === null || selectedColors.includes(i);
-    colorFilter.appendChild(opt);
-  }
-}
-
-export function getSelectedColors(colorFilter) {
-  return Array.from(colorFilter.selectedOptions).map(o => Number(o.value));
-}
