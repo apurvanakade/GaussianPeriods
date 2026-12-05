@@ -6,6 +6,7 @@
 import { state, setSelectedColors } from './state.js';
 import { getColorClass } from './color-utils.js';
 import { saveView } from './history.js';
+import { canvasTheme } from './canvas-theme.js';
 
 let strip;   // #colorPreviewsWrapper, found by initColorFilter
 let redraw;  // schedules a redraw of the canvas
@@ -70,7 +71,7 @@ export function generateColorPreviews(selectedColors = []) {
     previewCanvas.className = 'color-preview-canvas';
 
     const ctx = previewCanvas.getContext('2d');
-    ctx.fillStyle = '#000';
+    ctx.fillStyle = canvasTheme().background;
     ctx.fillRect(0, 0, previewSize * canvasScale, previewSize * canvasScale);
 
     let maxAbs = 0;

@@ -6,6 +6,15 @@
 
 :root {
   --visualizer-nav-height: 4.5rem;
+
+  /* The plot canvas and the color strip's previews, in both themes
+     (modules/canvas-theme.js reads these). */
+  --canvas-bg: #000;
+  --canvas-axes: rgba(255, 255, 255, 0.25);
+  --canvas-grid: rgba(255, 255, 255, 0.08);
+  --canvas-tracked-ring: #ffff00;
+  --canvas-box-zoom-stroke: rgba(255, 255, 255, 0.5);
+  --canvas-box-zoom-fill: rgba(255, 255, 255, 0.1);
 }
 
 body {
@@ -142,7 +151,7 @@ body.visualizer-fullscreen .navbar {
   border: 1px solid #333;
   border-radius: 4px;
   overflow: hidden;
-  background: #000;
+  background: var(--canvas-bg);
   position: relative;
   transition: border-color 0.2s ease;
   padding-bottom: var(--canvas-footer-height);

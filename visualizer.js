@@ -17,6 +17,7 @@
 // - tooltip.js          hover tooltip; hover-index.js finds the point under the pointer
 // - history.js          browser history entries; url-state.js is the URL format
 // - canvas-renderer.js  drawing; plot-layout.js places the points
+// - canvas-theme.js     the canvas's colors, from styles.css
 // - state.js            all state; config.js the limits, defaults and presets
 
 import { state } from './modules/state.js';
