@@ -7,7 +7,9 @@ export function getParamsFromUrl() {
     if (selectedColorsStr === '-1') {
       selectedColors = []; // Empty set means show all
     } else {
-      selectedColors = selectedColorsStr.split(',').map(Number);
+      // Keep whole, non-negative, distinct indices; the caller drops any >= the color count.
+      const indices = selectedColorsStr.split(',').map(s => (s.trim() === '' ? NaN : Number(s)));
+      selectedColors = [...new Set(indices.filter(i => Number.isInteger(i) && i >= 0))];
     }
   }
 
@@ -19,26 +21,19 @@ export function getParamsFromUrl() {
   };
 }
 
-export function updateUrl(n, w, c, replace = false, selectedColors = []) {
+// The URL holds the view: n, w, c and the selected colors. Each change of view
+// adds a history entry, so Back steps through them. replace rewrites the
+// current entry instead (first load). No new entry if the URL would not change.
+export function writeUrl({ n, w, c, selectedColors }, { replace = false } = {}) {
   const url = new URL(window.location.href);
   url.searchParams.set('n', n);
   url.searchParams.set('w', w);
   url.searchParams.set('c', c);
+  // -1 means all colors
+  url.searchParams.set('selected', selectedColors.length === 0 ? '-1' : selectedColors.join(','));
 
-  // Encode selected colors: -1 for all, comma-separated numbers for specific colors
-  if (selectedColors.length === 0) {
-    url.searchParams.set('selected', '-1');
-  } else {
-    url.searchParams.set('selected', selectedColors.join(','));
-  }
-
-  const state = { n, w, c, selectedColors };
-
-  if (replace) {
-    window.history.replaceState(state, '', url);
-  } else {
-    window.history.pushState(state, '', url);
-  }
+  if (replace) window.history.replaceState(null, '', url);
+  else if (url.href !== window.location.href) window.history.pushState(null, '', url);
 }
 
 export function loadParamsFromUrl(nInput, wInput, cInput) {

@@ -2,7 +2,7 @@ import { MAX_N } from './config.js';
 import { gcd, modInverse, countDistinctPoints } from './math-utils.js';
 import { buildPalette } from './color-utils.js';
 import { computeAsync } from './worker-manager.js';
-import { updateUrl, updateColorFilterOptions, getSelectedColors as urlGetSelectedColors } from './url-state.js';
+import { updateColorFilterOptions, getSelectedColors as urlGetSelectedColors } from './url-state.js';
 
 // Validate n, w, c parameters before computing
 // Rules: w and n coprime (required for primitive root), colors divides n (residue-class coloring)

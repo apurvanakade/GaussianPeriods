@@ -76,7 +76,7 @@ If an input is invalid, the visualizer explains the issue in the summary panel.
 - Double-click: reset view
 - Right-click: zoom out
 - Hover: inspect a nearby point
-- Enter: plot current values
+- Enter (in n / omega / colors): plot
 - Left/right arrows: move through selected color groups
 
 ## A Few Nice Touches

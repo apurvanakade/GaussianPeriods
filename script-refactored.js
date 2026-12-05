@@ -2,16 +2,16 @@
 // Delegates computation to worker, rendering to canvas, and state to central store
 
 import { evaluateExpression } from './modules/expression.js';
-import { state } from './modules/state.js';
+import { state, resetAnimationState, cancelAnimationLoop } from './modules/state.js';
 import { gcd, modInverse, countDistinctPoints } from './modules/math-utils.js';
 import { buildPalette, buildContrastingClassOrder, getColorClass } from './modules/color-utils.js';
 import { zoomAt, resetViewport } from './modules/viewport.js';
 import { draw, syncCanvasSize, getCanvasElement } from './modules/canvas-renderer.js';
 import { getHoverPoint } from './modules/canvas-renderer.js';
-import { computeAsync } from './modules/worker-manager.js';
+import { computeAsync, terminateWorker } from './modules/worker-manager.js';
 import {
   getParamsFromUrl,
-  updateUrl,
+  writeUrl,
   loadParamsFromUrl,
   buildStatusText,
   updateColorFilterOptions,
@@ -255,11 +255,13 @@ function safeEvaluate(expr, displayName) {
   }
 }
 
-let urlSelectedColorsToApply = [];
-
-function generateColorPreviews(colorCount, points, colorPalette) {
+// Build the color strip and select the given color indices (indices outside
+// 0..colorCount-1 are dropped). Does not touch the URL: the caller writes it.
+function generateColorPreviews(colorCount, points, colorPalette, selectedColors = []) {
   colorPreviewsWrapper.innerHTML = '';
-  selectedColorGroups.clear();
+  selectedColorGroups = new Set(
+    selectedColors.filter(i => Number.isInteger(i) && i >= 0 && i < colorCount)
+  );
 
   const previewSize = 80;
   const canvasScale = 2;
@@ -334,11 +336,8 @@ function generateColorPreviews(colorCount, points, colorPalette) {
   endDivider.className = 'color-preview-divider';
   colorPreviewsWrapper.appendChild(endDivider);
 
-  // Apply selected colors from URL if available
-  if (urlSelectedColorsToApply.length > 0) {
-    selectedColorGroups = new Set(urlSelectedColorsToApply);
+  if (selectedColorGroups.size > 0) {
     updateColorPreviewUI();
-    urlSelectedColorsToApply = [];
   }
 }
 
@@ -355,7 +354,7 @@ function toggleColorGroup(colorIdx, event = null) {
     if (!isOnlySelectedColor) {
       selectedColorGroups.add(colorIdx);
     }
-    updateColorPreviewUI();
+    selectionChanged();
     return;
   }
 
@@ -364,7 +363,7 @@ function toggleColorGroup(colorIdx, event = null) {
   } else {
     selectedColorGroups.add(colorIdx);
   }
-  updateColorPreviewUI();
+  selectionChanged();
 }
 
 function navigateColorGroups(direction) {
@@ -382,7 +381,7 @@ function navigateColorGroups(direction) {
 
   selectedColorGroups.clear();
   selectedColorGroups.add(nextColor);
-  updateColorPreviewUI();
+  selectionChanged();
 
   const previewItem = colorPreviewsWrapper.querySelector(`[data-color-index="${nextColor}"]`);
   if (previewItem) {
@@ -390,6 +389,21 @@ function navigateColorGroups(direction) {
   }
 }
 
+// Write the view on screen to the URL as a new history entry (or rewrite the
+// current one), so Back returns to the view before it.
+function saveView({ replace = false } = {}) {
+  if (!state.current) return;
+  const { n, w, c } = state.current;
+  writeUrl({ n, w, c, selectedColors: Array.from(selectedColorGroups) }, { replace });
+}
+
+// The user changed the color selection: show it and make it a Back step.
+function selectionChanged() {
+  updateColorPreviewUI();
+  saveView();
+}
+
+// Show the current selection on the strip and canvas. Does not touch the URL.
 function updateColorPreviewUI() {
   const items = colorPreviewsWrapper.querySelectorAll('.color-preview-item');
   items.forEach((item, idx) => {
@@ -405,12 +419,6 @@ function updateColorPreviewUI() {
     const filteredSelected = filteredSet.size === 0 ? new Set() : filteredSet;
     draw(state, colorPalette, filteredSelected);
   });
-
-  // Update URL with selected colors
-  if (state.current) {
-    const { n, w, c } = state.current;
-    updateUrl(n, w, c, true, Array.from(selectedColorGroups));
-  }
 }
 
 function drawWrapped() {
@@ -420,24 +428,42 @@ function drawWrapped() {
   }
 }
 
+// Firefox and Safari may still be reading the blob when click() returns, so the
+// object URL is revoked only after a delay.
+const DOWNLOAD_REVOKE_DELAY_MS = 10_000;
+
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), DOWNLOAD_REVOKE_DELAY_MS);
+}
+
+function downloadFilename(savedState, extension) {
+  return savedState
+    ? `gaussian-period-n${savedState.n}-w${savedState.w}-c${savedState.c}.${extension}`
+    : `gaussian-period.${extension}`;
+}
+
 function downloadImage() {
   const savedState = state.current;
   canvas.toBlob(blob => {
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = savedState
-      ? `gaussian-period-n${savedState.n}-w${savedState.w}-c${savedState.c}.png`
-      : `gaussian-period.png`;
-    a.click();
-    URL.revokeObjectURL(url);
+    if (!blob) {
+      statusText.textContent = 'Could not create the PNG image.';
+      return;
+    }
+    downloadBlob(blob, downloadFilename(savedState, 'png'));
   }, 'image/png');
 }
 
 function downloadCSV() {
   const savedState = state.current;
   if (!savedState || !state.points.length) {
-    alert('No data to download');
+    statusText.textContent = 'No data to download. Plot first.';
     return;
   }
 
@@ -460,19 +486,14 @@ function downloadCSV() {
   }
 
   const csv = rows.map(row => row.map(cell => `"${cell}"`).join(',')).join('\n');
-  const blob = new Blob([csv], { type: 'text/csv' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = savedState
-    ? `gaussian-period-n${savedState.n}-w${savedState.w}-c${savedState.c}.csv`
-    : `gaussian-period.csv`;
-  a.click();
-  URL.revokeObjectURL(url);
+  downloadBlob(new Blob([csv], { type: 'text/csv' }), downloadFilename(savedState, 'csv'));
 }
 
-// Compute Gaussian period points asynchronously, save result, and render
-function plot() {
+// Compute Gaussian period points asynchronously, save result, and render.
+// url: 'push' makes the new plot a Back step, 'replace' rewrites the current
+// entry (first load), 'none' leaves the URL alone (Back/Forward).
+// selectedColors: color indices to select once the plot is drawn.
+function plot({ url = 'push', selectedColors = [] } = {}) {
   // A recolor still waiting on its debounce would overwrite this plot's status message.
   clearTimeout(state.recolorTimer);
 
@@ -507,9 +528,7 @@ function plot() {
     state.colorCount = c;
     state.points = pts;
     state.trackedK = null;
-    state.isAnimating = false;
-    state.animationK = 0;
-    state.animationStartTime = null;
+    resetAnimationState(state);
     colorPalette = buildPalette(c);
     setPlotMode(state.plotMode, false);
 
@@ -521,6 +540,9 @@ function plot() {
     playButton.style.display = 'block';
     pauseButton.style.display = 'none';
     animationCounter.style.display = 'none';
+
+    // Build the strip first: it settles the selection that goes into the URL.
+    generateColorPreviews(c, pts, colorPalette, selectedColors);
 
     // Metadata for the status panel, downloads and recoloring (not the points)
     const newState = {
@@ -538,15 +560,15 @@ function plot() {
     };
 
     state.current = newState;
-    updateUrl(n, w, c, false, Array.from(selectedColorGroups));
+    if (url !== 'none') saveView({ replace: url === 'replace' });
     statusText.textContent = buildStatusText(newState);
-    generateColorPreviews(c, pts, colorPalette);
     requestDraw(drawWrapped);
   });
 }
 
 // Animation loop for plotting points sequentially
 function animationFrame(timestamp) {
+  state.animationFrameId = null;
   if (!state.isAnimating) return;
 
   if (state.animationStartTime === null) {
@@ -558,14 +580,11 @@ function animationFrame(timestamp) {
   const newK = Math.floor(elapsed / pointDuration) + 1;
 
   if (newK >= state.points.length) {
-    state.isAnimating = false;
-    state.animationK = state.points.length;
+    resetAnimationState(state);
+    state.animationK = state.points.length; // finished: the next Play starts over
     playButton.style.display = 'block';
     pauseButton.style.display = 'none';
     animationCounter.style.display = 'none';
-    state.animationStartTime = null;
-    state.animationElapsedTime = 0;
-    state.lastAnimationFrameTime = null;
     requestDraw(drawWrapped);
     return;
   }
@@ -574,7 +593,7 @@ function animationFrame(timestamp) {
   state.lastAnimationFrameTime = timestamp;
   animationCounter.textContent = `${newK}/${state.points.length}`;
   requestDraw(drawWrapped);
-  requestAnimationFrame(animationFrame);
+  state.animationFrameId = requestAnimationFrame(animationFrame);
 }
 
 // Start/resume animation
@@ -586,12 +605,10 @@ function startAnimation() {
 
   // If animation finished, reset to beginning
   if (state.animationK >= state.points.length) {
-    state.animationK = 0;
-    state.animationStartTime = null;
-    state.animationElapsedTime = 0;
-    state.lastAnimationFrameTime = null;
+    resetAnimationState(state);
   } else {
     // Resume from pause - just reset start time, keep the elapsed time
+    cancelAnimationLoop(state);
     state.animationStartTime = null;
   }
 
@@ -599,11 +616,12 @@ function startAnimation() {
   playButton.style.display = 'none';
   pauseButton.style.display = 'block';
   animationCounter.style.display = 'block';
-  requestAnimationFrame(animationFrame);
+  state.animationFrameId = requestAnimationFrame(animationFrame);
 }
 
 // Pause animation
 function pauseAnimation() {
+  cancelAnimationLoop(state);
   state.isAnimating = false;
   playButton.style.display = 'block';
   pauseButton.style.display = 'none';
@@ -620,13 +638,10 @@ function pauseAnimation() {
 
 // Reset animation
 function resetAnimation() {
-  state.isAnimating = false;
-  state.animationK = 0;
-  state.animationStartTime = null;
-  state.animationElapsedTime = 0;
-  state.lastAnimationFrameTime = null;
+  resetAnimationState(state);
   playButton.style.display = 'block';
   pauseButton.style.display = 'none';
+  animationCounter.style.display = 'none';
   requestDraw(drawWrapped);
 }
 
@@ -667,8 +682,10 @@ function trackKPoint() {
   requestDraw(drawWrapped);
 }
 
-// Change color count without recomputing points (called on color input change)
-function recolorCurrentPlot() {
+// Change the color count without recomputing points (debounced on color input
+// change). save: make it a Back step (off for Back/Forward).
+// selectedColors: color indices to select on the new strip.
+function recolorCurrentPlot({ save = true, selectedColors = [] } = {}) {
   if (state.points.length === 0 || !state.current) return;
 
   const raw = cInput.value.trim();
@@ -689,10 +706,10 @@ function recolorCurrentPlot() {
   savedState.gcdColorsN = gcd(newC, savedState.n);
   savedState.gcdColorsOrder = gcd(newC, savedState.order);
 
+  generateColorPreviews(newC, state.points, colorPalette, selectedColors);
   savedState.selectedColors = Array.from(selectedColorGroups);
   savedState.plotMode = state.plotMode;
-  generateColorPreviews(newC, state.points, colorPalette);
-  updateUrl(savedState.n, savedState.w, newC, true, Array.from(selectedColorGroups));
+  if (save) saveView();
   statusText.textContent = buildStatusText(savedState);
   requestDraw(drawWrapped);
 }
@@ -732,46 +749,18 @@ function autoscale() {
   requestDraw(drawWrapped);
 }
 
-function zoomIn() {
-  const centerScreenX = state.canvasW / 2;
-  const centerScreenY = state.canvasH / 2;
-
-  const oldZoom = state.zoomFactor;
-  const newZoom = Math.min(10, oldZoom * 1.5);
-
-  // Calculate world coordinates of center point before zoom
-  const centerWorldX = (centerScreenX - state.panX) / oldZoom;
-  const centerWorldY = (centerScreenY - state.panY) / oldZoom;
-
-  // Update zoom
-  state.zoomFactor = newZoom;
-
-  // Recalculate pan to keep the same world point at the center
-  state.panX = centerScreenX - centerWorldX * newZoom;
-  state.panY = centerScreenY - centerWorldY * newZoom;
-
+// Zoom by a factor, keeping the canvas center fixed (zoomAt applies the limits)
+function zoomAtCenter(factor) {
+  zoomAt(state, state.canvasW / 2, state.canvasH / 2, state.zoomFactor * factor);
   requestDraw(drawWrapped);
 }
 
+function zoomIn() {
+  zoomAtCenter(1.5);
+}
+
 function zoomOut() {
-  const centerScreenX = state.canvasW / 2;
-  const centerScreenY = state.canvasH / 2;
-
-  const oldZoom = state.zoomFactor;
-  const newZoom = Math.max(0.1, oldZoom / 1.5);
-
-  // Calculate world coordinates of center point before zoom
-  const centerWorldX = (centerScreenX - state.panX) / oldZoom;
-  const centerWorldY = (centerScreenY - state.panY) / oldZoom;
-
-  // Update zoom
-  state.zoomFactor = newZoom;
-
-  // Recalculate pan to keep the same world point at the center
-  state.panX = centerScreenX - centerWorldX * newZoom;
-  state.panY = centerScreenY - centerWorldY * newZoom;
-
-  requestDraw(drawWrapped);
+  zoomAtCenter(1 / 1.5);
 }
 
 function toggleBoxZoomMode() {
@@ -789,8 +778,13 @@ function toggleFullscreen() {
   window.dispatchEvent(new Event('resize'));
 }
 
+function isEditableTarget(el) {
+  return el instanceof Element
+    && (el.matches('input, textarea, select') || el.isContentEditable);
+}
+
 function setupEventListeners() {
-  plotButton.addEventListener('click', plot);
+  plotButton.addEventListener('click', () => plot());
   presetGalleryToggle.addEventListener('click', () => {
     setPresetGalleryOpen(presetGalleryPanel.hidden);
   });
@@ -867,48 +861,34 @@ function setupEventListeners() {
     requestDraw(drawWrapped);
   }, true);
 
-  canvas.addEventListener('mouseup', (e) => {
-    if (!boxZoomMode || !boxZoomStart || !boxZoomRect) return;
+  // On window, so a release outside the canvas also ends the selection. Every
+  // release clears the start point, including a click with no drag: otherwise
+  // the box would keep following the cursor with no button held.
+  window.addEventListener('mouseup', (e) => {
+    if (!boxZoomMode || !boxZoomStart) return;
     e.preventDefault();
-    e.stopPropagation();
 
-    if (boxZoomRect.width > 5 && boxZoomRect.height > 5) {
-      const canvasWidth = state.canvasW;
-      const canvasHeight = state.canvasH;
-
-      const oldZoom = state.zoomFactor;
-
-      // Calculate zoom needed to fit the box on screen
-      const zoomX = canvasWidth / boxZoomRect.width;
-      const zoomY = canvasHeight / boxZoomRect.height;
-      const newZoom = Math.min(zoomX, zoomY) * 0.9;
-      state.zoomFactor = Math.max(0.1, Math.min(10, oldZoom * newZoom));
-
-      // Calculate world coordinates of box center in screen space
-      const boxCenterScreenX = boxZoomRect.x + boxZoomRect.width / 2;
-      const boxCenterScreenY = boxZoomRect.y + boxZoomRect.height / 2;
-
-      // Calculate world coordinates of box center
-      const boxCenterWorldX = (boxCenterScreenX - state.panX) / oldZoom;
-      const boxCenterWorldY = (boxCenterScreenY - state.panY) / oldZoom;
-
-      // Calculate canvas center
-      const canvasCenterX = canvasWidth / 2;
-      const canvasCenterY = canvasHeight / 2;
-
-      // Set pan so box center is at canvas center
-      state.panX = canvasCenterX - boxCenterWorldX * state.zoomFactor;
-      state.panY = canvasCenterY - boxCenterWorldY * state.zoomFactor;
-    }
-
+    const box = boxZoomRect;
     boxZoomStart = null;
     boxZoomRect = null;
+
+    if (box && box.width > 5 && box.height > 5) {
+      // Zoom to fit the box, keeping its center fixed, then move that center
+      // to the canvas center. zoomAt applies the zoom limits.
+      const fit = Math.min(state.canvasW / box.width, state.canvasH / box.height) * 0.9;
+      const boxCenterX = box.x + box.width / 2;
+      const boxCenterY = box.y + box.height / 2;
+      zoomAt(state, boxCenterX, boxCenterY, state.zoomFactor * fit);
+      state.panX += state.canvasW / 2 - boxCenterX;
+      state.panY += state.canvasH / 2 - boxCenterY;
+    }
+
     requestDraw(drawWrapped);
-  }, true);
+  });
 
   viewAllButton.addEventListener('click', () => {
     selectedColorGroups.clear();
-    updateColorPreviewUI();
+    selectionChanged();
   });
 
   document.addEventListener('keydown', e => {
@@ -923,28 +903,29 @@ function setupEventListeners() {
       } else if (selectedColorGroups.size > 0) {
         e.preventDefault();
         selectedColorGroups.clear();
-        updateColorPreviewUI();
+        selectionChanged();
       }
-    } else if (e.key === 'ArrowLeft') {
-      if (selectedColorGroups.size > 0) {
-        e.preventDefault();
-        navigateColorGroups('left');
-      }
-    } else if (e.key === 'ArrowRight') {
-      if (selectedColorGroups.size > 0) {
-        e.preventDefault();
-        navigateColorGroups('right');
-      }
-    } else if (e.key === 'Enter') {
+    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      // Leave arrows to text fields, sliders and selects, and leave Alt+Arrow
+      // (browser Back/Forward) and other modified arrows to the browser.
+      if (selectedColorGroups.size === 0 || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (isEditableTarget(e.target)) return;
       e.preventDefault();
-      plot();
+      navigateColorGroups(e.key === 'ArrowLeft' ? 'left' : 'right');
+    } else if (e.key === 'Enter') {
+      // Plot only from the parameter fields; elsewhere Enter activates the
+      // focused button or card as usual.
+      if (e.target === nInput || e.target === wInput || e.target === cInput) {
+        e.preventDefault();
+        plot();
+      }
     }
   });
 
   // Debounce color input to avoid recomputing on every keystroke
   cInput.addEventListener('input', () => {
     clearTimeout(state.recolorTimer);
-    state.recolorTimer = setTimeout(recolorCurrentPlot, 300);
+    state.recolorTimer = setTimeout(() => recolorCurrentPlot(), 300);
   });
 
 
@@ -1019,9 +1000,22 @@ function setupEventListeners() {
     tooltip.style.display = 'none';
   });
 
+  // Back/Forward: show the entry's view without adding history. Same n and w:
+  // recolor in place (c and selection); otherwise recompute. A computation
+  // still running belongs to another entry: stop it before comparing.
   window.addEventListener('popstate', () => {
+    clearTimeout(state.recolorTimer);
+    terminateWorker();
+    setLoadingState(false);
+    if (state.current) statusText.textContent = buildStatusText(state.current);
     loadParamsFromUrl(nInput, wInput, cInput);
-    plot();
+    const { n, w, selectedColors } = getParamsFromUrl();
+    const cur = state.current;
+    if (cur && String(cur.n) === n && String(cur.w) === w) {
+      recolorCurrentPlot({ save: false, selectedColors });
+    } else {
+      plot({ url: 'none', selectedColors });
+    }
   });
 
   attachMouseEvents(drawWrapped);
@@ -1039,19 +1033,7 @@ function initialize() {
   setPlotMode(state.plotMode, false);
   initPresetGallery();
   setupEventListeners();
-
-  const initialN = safeEvaluate(nInput.value, 'n');
-  const initialW = safeEvaluate(wInput.value, 'w');
-  const initialC = safeEvaluate(cInput.value, 'colors');
-
-  if (initialN !== null && initialW !== null && initialC !== null) {
-    updateUrl(initialN, initialW, initialC, true, urlSelectedColors);
-  }
-
-  if (urlSelectedColors.length > 0) {
-    urlSelectedColorsToApply = urlSelectedColors;
-  }
-  plot();
+  plot({ url: 'replace', selectedColors: urlSelectedColors });
 }
 
 initialize();

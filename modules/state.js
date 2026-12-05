@@ -45,6 +45,25 @@ export const state = {
   animationElapsedTime: 0,
   lastAnimationFrameTime: null,
   pointsPerSecond: 100,
+  animationFrameId: null, // pending requestAnimationFrame of the animation loop
 
   recolorTimer: null
 };
+
+// Cancel the animation loop's pending frame, so no two loops can run at once.
+export function cancelAnimationLoop(state) {
+  if (state.animationFrameId !== null) {
+    cancelAnimationFrame(state.animationFrameId);
+    state.animationFrameId = null;
+  }
+}
+
+// Stop the animation and rewind it to the start, forgetting any paused position.
+export function resetAnimationState(state) {
+  cancelAnimationLoop(state);
+  state.isAnimating = false;
+  state.animationK = 0;
+  state.animationStartTime = null;
+  state.animationElapsedTime = 0;
+  state.lastAnimationFrameTime = null;
+}
