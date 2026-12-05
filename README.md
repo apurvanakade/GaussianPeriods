@@ -62,7 +62,7 @@ If you want the browser to behave more consistently with modules and local asset
 
 ## Input Notes
 
-- `n` should be an integer with `n >= 2`
+- `n` should be an integer with `2 <= n <= 20,000,000` (larger plots need more memory than a browser tab has)
 - `omega` should be an integer with `omega >= 1`
 - `omega` must be coprime to `n`
 - `colors` must be a positive proper divisor of `n`

@@ -1,4 +1,12 @@
+import { MAX_N } from './modules/config.js';
+
 self.onmessage = function({ data: { n, w } }) {
+  // Guard against callers that skipped validateInput: above MAX_N the buffers get
+  // too large, and k * r below would exceed Number.MAX_SAFE_INTEGER.
+  if (!Number.isSafeInteger(n) || n < 2 || n > MAX_N || !Number.isSafeInteger(w) || w < 1) {
+    self.postMessage({ error: `n must be an integer from 2 to ${MAX_N.toLocaleString()} and omega a positive integer.` });
+    return;
+  }
   w %= n;
   const residuesBuf = new Int32Array(n);
   let res = 1;

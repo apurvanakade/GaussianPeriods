@@ -1,4 +1,4 @@
-import { evaluate } from 'https://cdn.jsdelivr.net/npm/mathjs@13.2.0/+esm';
+import { MAX_N } from './config.js';
 import { gcd, modInverse, countDistinctPoints } from './math-utils.js';
 import { buildPalette } from './color-utils.js';
 import { computeAsync } from './worker-manager.js';
@@ -14,6 +14,17 @@ export function validateInput(n, w, c, statusText) {
 
   if (n < 2 || w < 1 || c < 1) {
     statusText.textContent = 'Use n >= 2, w >= 1, and colors >= 1.';
+    return false;
+  }
+
+  if (n > MAX_N) {
+    statusText.textContent =
+      `n can be at most ${MAX_N.toLocaleString()}; larger plots need more memory than a browser tab has.`;
+    return false;
+  }
+
+  if (!Number.isSafeInteger(w)) {
+    statusText.textContent = `w is too large to handle exactly; reduce it mod n first.`;
     return false;
   }
 

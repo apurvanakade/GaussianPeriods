@@ -48,18 +48,7 @@ export function loadParamsFromUrl(nInput, wInput, cInput) {
   cInput.value = c;
 }
 
-export function saveState(state, history, currentHistoryIndex) {
-  history = history.slice(0, currentHistoryIndex + 1);
-  history.push(state);
-  return { history, currentHistoryIndex: history.length - 1 };
-}
-
-export function updateHistoryButtons(prevButton, nextButton, currentHistoryIndex, historyLength) {
-  prevButton.disabled = currentHistoryIndex <= 0;
-  nextButton.disabled = currentHistoryIndex >= historyLength - 1;
-}
-
-export function buildStatusText(state, currentHistoryIndex, historyLength) {
+export function buildStatusText(state) {
   return [
     `time: ${state.computeTime.toFixed(2)} ms`,
     `ord_N(omega): ${state.order}`,
@@ -68,8 +57,7 @@ export function buildStatusText(state, currentHistoryIndex, historyLength) {
     `gcd(N, omega - 1): ${state.gcdOmegaMinusOne}`,
     `gcd(colors, N): ${state.gcdColorsN}`,
     `gcd(colors, ord_N(omega)): ${state.gcdColorsOrder}`,
-    `omega inverse mod N: ${state.omegaInverse}`,
-    `history: ${currentHistoryIndex + 1} / ${historyLength}`
+    `omega inverse mod N: ${state.omegaInverse}`
   ].join('\n');
 }
 
