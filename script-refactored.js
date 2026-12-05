@@ -13,9 +13,7 @@ import {
   getParamsFromUrl,
   writeUrl,
   loadParamsFromUrl,
-  buildStatusText,
-  updateColorFilterOptions,
-  getSelectedColors
+  buildStatusText
 } from './modules/url-state.js';
 import { drawBoxZoomRect } from './modules/canvas-renderer.js';
 import {
@@ -224,10 +222,6 @@ function setPlotMode(plotMode, redraw = true) {
   state.plotMode = plotMode;
   state.orderedPoints = buildOrderedPoints(state.points, state.colorCount, plotMode);
   syncPlotModeUI();
-
-  if (state.current) {
-    state.current.plotMode = plotMode;
-  }
 
   if (redraw && state.points.length > 0) {
     requestDraw(drawWrapped);
@@ -554,9 +548,7 @@ function plot({ url = 'push', selectedColors = [] } = {}) {
       gcdColorsN: gcd(c, n),
       gcdColorsOrder: gcd(c, order),
       omegaInverse: modInverse(w, n),
-      computeTime,
-      selectedColors: Array.from(selectedColorGroups),
-      plotMode: state.plotMode
+      computeTime
     };
 
     state.current = newState;
@@ -707,8 +699,6 @@ function recolorCurrentPlot({ save = true, selectedColors = [] } = {}) {
   savedState.gcdColorsOrder = gcd(newC, savedState.order);
 
   generateColorPreviews(newC, state.points, colorPalette, selectedColors);
-  savedState.selectedColors = Array.from(selectedColorGroups);
-  savedState.plotMode = state.plotMode;
   if (save) saveView();
   statusText.textContent = buildStatusText(savedState);
   requestDraw(drawWrapped);
@@ -718,34 +708,6 @@ function resetAxis() {
   state.panX = 0;
   state.panY = 0;
   state.zoomFactor = 1;
-  requestDraw(drawWrapped);
-}
-
-function autoscale() {
-  if (state.points.length === 0) return;
-
-  let minReal = Infinity, maxReal = -Infinity;
-  let minImag = Infinity, maxImag = -Infinity;
-
-  for (const p of state.points) {
-    minReal = Math.min(minReal, p.real);
-    maxReal = Math.max(maxReal, p.real);
-    minImag = Math.min(minImag, p.imag);
-    maxImag = Math.max(maxImag, p.imag);
-  }
-
-  const rangeReal = maxReal - minReal || 1;
-  const rangeImag = maxImag - minImag || 1;
-  const maxRange = Math.max(rangeReal, rangeImag);
-
-  const canvasWidth = state.canvasW;
-  const canvasHeight = state.canvasH;
-  const zoomFactor = Math.min(canvasWidth, canvasHeight) / (maxRange * 2.5);
-
-  state.zoomFactor = Math.max(0.1, Math.min(10, zoomFactor));
-  state.panX = canvasWidth / 2 - ((minReal + maxReal) / 2) * state.zoomFactor;
-  state.panY = canvasHeight / 2 + ((minImag + maxImag) / 2) * state.zoomFactor;
-
   requestDraw(drawWrapped);
 }
 

@@ -1,6 +1,6 @@
 import { state } from './state.js';
 import { zoomAt, resetViewport } from './viewport.js';
-import { draw, getCanvasElement } from './canvas-renderer.js';
+import { getCanvasElement } from './canvas-renderer.js';
 
 export function attachMouseEvents(draw) {
   const canvas = getCanvasElement();

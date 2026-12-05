@@ -1,8 +1,5 @@
 import { MAX_N } from './config.js';
-import { gcd, modInverse, countDistinctPoints } from './math-utils.js';
-import { buildPalette } from './color-utils.js';
-import { computeAsync } from './worker-manager.js';
-import { updateColorFilterOptions, getSelectedColors as urlGetSelectedColors } from './url-state.js';
+import { gcd } from './math-utils.js';
 
 // Validate n, w, c parameters before computing
 // Rules: w and n coprime (required for primitive root), colors divides n (residue-class coloring)
@@ -71,46 +68,4 @@ export function validateRecolorInput(newC, n, statusText) {
   }
 
   return true;
-}
-
-export function computePlot(n, w, c, state, colorFilter, statusText, buildStatusTextFn, saveStateFn, requestDraw, updateUrlFn) {
-  const t0 = performance.now();
-  statusText.textContent = 'Computing...';
-
-  computeAsync(n, w, ({ reals, imags, residues, order }) => {
-    const computeTime = performance.now() - t0;
-    const pts = Array.from({ length: n }, (_, k) => ({
-      k,
-      real: reals[k],
-      imag: imags[k]
-    }));
-
-    state.colorCount = c;
-    state.points = pts;
-    const colorPalette = buildPalette(c);
-
-    updateColorFilterOptions(colorFilter, c);
-
-    const newState = {
-      n, w, c,
-      points: pts,
-      residues,
-      order,
-      distinctCount: countDistinctPoints(pts),
-      gcdOmegaN: gcd(n, w),
-      gcdOmegaMinusOne: gcd(w - 1, n),
-      gcdColorsN: gcd(c, n),
-      gcdColorsOrder: gcd(c, order),
-      omegaInverse: modInverse(w, n),
-      computeTime,
-      selectedColors: urlGetSelectedColors(colorFilter)
-    };
-
-    saveStateFn(newState);
-    updateUrlFn(n, w, c);
-    statusText.textContent = buildStatusTextFn(newState);
-    requestDraw();
-
-    return colorPalette;
-  });
 }
