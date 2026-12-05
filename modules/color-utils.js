@@ -48,32 +48,21 @@ export function buildContrastingClassOrder(colorCount) {
   return order;
 }
 
-// Map point index to color class via modular arithmetic
-export function getColorClass(point, colorModulus) {
-  return ((point.k % colorModulus) + colorModulus) % colorModulus;
+// Color class of point k: k mod the color modulus, never negative.
+export function getColorClass(k, colorModulus) {
+  return ((k % colorModulus) + colorModulus) % colorModulus;
 }
 
-// Drawing order of the points: as given in 'number' mode; in 'colorClass' mode
-// grouped by color class, in buildContrastingClassOrder's order of classes.
-export function buildOrderedPoints(points, colorCount, plotMode) {
-  if (plotMode !== 'colorClass' || points.length === 0) {
-    return points;
-  }
+// Drawing order of points 0..n-1, as their indices k: null in 'number' mode
+// (by k); in 'colorClass' mode a Uint32Array grouping them by color class, the
+// classes in buildContrastingClassOrder's order, each class by increasing k.
+export function buildDrawOrder(n, colorCount, plotMode) {
+  if (plotMode !== 'colorClass' || n === 0) return null;
 
-  const buckets = Array.from({ length: colorCount }, () => []);
-  for (const point of points) {
-    buckets[getColorClass(point, colorCount)].push(point);
-  }
-
-  const orderedPoints = new Array(points.length);
-  let orderedIndex = 0;
-
+  const order = new Uint32Array(n);
+  let i = 0;
   for (const classIndex of buildContrastingClassOrder(colorCount)) {
-    const bucket = buckets[classIndex];
-    for (const point of bucket) {
-      orderedPoints[orderedIndex++] = point;
-    }
+    for (let k = classIndex; k < n; k += colorCount) order[i++] = k;
   }
-
-  return orderedPoints;
+  return order;
 }

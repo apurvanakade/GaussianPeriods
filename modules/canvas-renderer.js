@@ -108,7 +108,9 @@ export function draw(ctx, state) {
 
   // Where the complex plane's origin is and its scale (plot-layout.js, as for
   // the hover index)
-  const { centerX, centerY, scale } = plotTransform(plot.points, viewport);
+  const { reals, imags } = plot;
+  const n = reals.length;
+  const { centerX, centerY, scale } = plotTransform(reals, imags, viewport);
 
   // Draw crosshairs (adjust for visible viewport)
   const visL = (0 - viewport.panX) / viewport.zoomFactor;
@@ -125,13 +127,13 @@ export function draw(ctx, state) {
   ctx.lineTo(centerX, visB);
   ctx.stroke();
 
-  if (plot.points.length === 0) {
+  if (n === 0) {
     ctx.restore();
     return;
   }
 
-  // The points to draw, in order: the first maxK of pointsToDraw
-  const { points: pointsToDraw, count: maxK } = drawnPoints(state);
+  // The points to draw, in order: the first maxK of the drawing order
+  const { order, count: maxK } = drawnPoints(state);
 
   const radius = Math.max(1, Math.min(8, scale / 25));
 
@@ -140,14 +142,14 @@ export function draw(ctx, state) {
 
   // A point is a circle, or a one-pixel square in a big plot (much faster
   // for many points). Both keep their screen size at any zoom.
-  const drawPoint = plot.points.length > BIG_PLOT_POINTS
+  const drawPoint = n > BIG_PLOT_POINTS
     ? pixelDrawer(ctx, 1 / viewport.zoomFactor)
     : circleDrawer(ctx, radius / viewport.zoomFactor);
   let lastCol = -1;
 
-  for (let k = 0; k < maxK; k++) {
-    const p = pointsToDraw[k];
-    const col = getColorClass(p, plot.colorCount);
+  for (let i = 0; i < maxK; i++) {
+    const k = order ? order[i] : i;
+    const col = getColorClass(k, plot.colorCount);
     if (!isColorShown(selectedColors, col)) continue;
 
     if (col !== lastCol) {
@@ -155,14 +157,14 @@ export function draw(ctx, state) {
       lastCol = col;
     }
 
-    drawPoint(centerX + p.real * scale, centerY - p.imag * scale);
+    drawPoint(centerX + reals[k] * scale, centerY - imags[k] * scale);
   }
 
   // Highlight tracked k point with a glowing ring
-  if (plot.trackedK !== null && plot.trackedK >= 0 && plot.trackedK < plot.points.length) {
-    const trackedPoint = plot.points[plot.trackedK];
-    const wx = centerX + trackedPoint.real * scale;
-    const wy = centerY - trackedPoint.imag * scale;
+  const { trackedK } = plot;
+  if (trackedK !== null && trackedK >= 0 && trackedK < n) {
+    const wx = centerX + reals[trackedK] * scale;
+    const wy = centerY - imags[trackedK] * scale;
 
     ctx.strokeStyle = theme.trackedRing;
     ctx.lineWidth = 3 / viewport.zoomFactor;

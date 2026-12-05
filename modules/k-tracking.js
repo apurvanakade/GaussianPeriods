@@ -1,7 +1,7 @@
 // Owns "Track k": the k input and slider, which ring one point of the plot
 // (state.plot.trackedK) and show its coordinates in the status text.
 
-import { state } from './state.js';
+import { state, pointCount } from './state.js';
 import { evaluateExpression } from './expression.js';
 
 const K_INPUT_DEBOUNCE_MS = 200;
@@ -9,9 +9,17 @@ const K_INPUT_DEBOUNCE_MS = 200;
 let ui;      // the k input, slider and status text, found by initKTracking
 let redraw;  // schedules a redraw of the canvas
 
-// Status line for point number k.
-export function describePoint(k, point) {
-  return `k=${k}: Re ≈ ${point.real.toFixed(6)}, Im ≈ ${point.imag.toFixed(6)}`;
+// Status line for point number k, real + i imag.
+export function describePoint(k, real, imag) {
+  return `k=${k}: Re ≈ ${real.toFixed(6)}, Im ≈ ${imag.toFixed(6)}`;
+}
+
+// Ring point k and show it in the status text.
+function showTrackedK(k) {
+  const { plot } = state;
+  plot.trackedK = k;
+  ui.statusText.textContent = describePoint(k, plot.reals[k], plot.imags[k]);
+  redraw();
 }
 
 // Attach the k input and slider; redraw schedules a redraw of the canvas.
@@ -47,12 +55,7 @@ export function initKTracking({ redraw: requestRedraw }) {
     const k = parseInt(kSlider.value);
     kInput.value = k;
     kSliderValue.textContent = k;
-    if (plot.points.length === 0) return;
-    if (k >= 0 && k < plot.points.length) {
-      plot.trackedK = k;
-      ui.statusText.textContent = describePoint(k, plot.points[k]);
-      redraw();
-    }
+    if (k >= 0 && k < pointCount(plot)) showTrackedK(k);
   });
 }
 
@@ -70,7 +73,8 @@ export function resetKTracking(n) {
 function trackKPoint() {
   const { plot } = state;
   const { statusText } = ui;
-  if (plot.points.length === 0) {
+  const n = pointCount(plot);
+  if (n === 0) {
     statusText.textContent = 'No points to track. Plot first.';
     return;
   }
@@ -92,14 +96,12 @@ function trackKPoint() {
     return;
   }
 
-  if (!Number.isInteger(k) || k < 0 || k >= plot.points.length) {
-    statusText.textContent = `k must be an integer from 0 to ${plot.points.length - 1}`;
+  if (!Number.isInteger(k) || k < 0 || k >= n) {
+    statusText.textContent = `k must be an integer from 0 to ${n - 1}`;
     plot.trackedK = null;
     redraw();
     return;
   }
 
-  plot.trackedK = k;
-  statusText.textContent = describePoint(k, plot.points[k]);
-  redraw();
+  showTrackedK(k);
 }

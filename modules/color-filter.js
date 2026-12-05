@@ -4,7 +4,6 @@
 // The selection is state.selection; each change of it is a history entry.
 
 import { state, setSelectedColors } from './state.js';
-import { getColorClass } from './color-utils.js';
 import { saveView } from './history.js';
 import { canvasTheme } from './canvas-theme.js';
 
@@ -52,7 +51,8 @@ export function initColorFilter({ redraw: requestRedraw }) {
 // indices (indices outside 0..colorCount-1 are dropped). Does not touch the
 // URL: the caller writes it.
 export function generateColorPreviews(selectedColors = []) {
-  const { colorCount, points, palette } = state.plot;
+  const { colorCount, reals, imags, palette } = state.plot;
+  const n = reals.length;
   strip.innerHTML = '';
   setSelectedColors(state, selectedColors);
 
@@ -74,12 +74,12 @@ export function generateColorPreviews(selectedColors = []) {
     ctx.fillStyle = canvasTheme().background;
     ctx.fillRect(0, 0, previewSize * canvasScale, previewSize * canvasScale);
 
+    // The points of color class colorIdx are k = colorIdx, colorIdx + colorCount, ...
     let maxAbs = 0;
-    const colorPoints = points.filter(p => getColorClass(p, colorCount) === colorIdx);
 
-    if (colorPoints.length > 0) {
-      for (const p of colorPoints) {
-        const a = Math.hypot(p.real, p.imag);
+    if (colorIdx < n) {
+      for (let k = colorIdx; k < n; k += colorCount) {
+        const a = Math.hypot(reals[k], imags[k]);
         if (a > maxAbs) maxAbs = a;
       }
       if (maxAbs === 0) maxAbs = 1;
@@ -90,9 +90,9 @@ export function generateColorPreviews(selectedColors = []) {
       const radius = Math.max(1.5, Math.min(4, scale / 25));
 
       ctx.fillStyle = palette[colorIdx];
-      for (const p of colorPoints) {
-        const wx = centerX + p.real * scale;
-        const wy = centerY - p.imag * scale;
+      for (let k = colorIdx; k < n; k += colorCount) {
+        const wx = centerX + reals[k] * scale;
+        const wy = centerY - imags[k] * scale;
         ctx.beginPath();
         ctx.arc(wx, wy, radius, 0, 2 * Math.PI);
         ctx.fill();

@@ -3,7 +3,7 @@
 // double-click Play to rewind, the k/n counter and the speed slider).
 // Its state is state.animation.
 
-import { state, resetAnimationState, cancelAnimationLoop } from './state.js';
+import { state, resetAnimationState, cancelAnimationLoop, pointCount } from './state.js';
 import { ANIMATION_POINTS_PER_SECOND } from './config.js';
 
 let ui;      // the animation's controls, found by initAnimation
@@ -63,9 +63,9 @@ function animationFrame(timestamp) {
   const elapsed = timestamp - animation.startTime;
   const newK = animationKAt(elapsed, ANIMATION_POINTS_PER_SECOND, animation.speed);
 
-  if (newK >= plot.points.length) {
+  if (newK >= pointCount(plot)) {
     resetAnimationState(state);
-    animation.k = plot.points.length; // finished: the next Play starts over
+    animation.k = pointCount(plot); // finished: the next Play starts over
     setAnimationUI(false);
     redraw();
     return;
@@ -73,7 +73,7 @@ function animationFrame(timestamp) {
 
   animation.k = newK;
   animation.lastFrameTime = timestamp;
-  ui.counter.textContent = `${newK}/${plot.points.length}`;
+  ui.counter.textContent = `${newK}/${pointCount(plot)}`;
   redraw();
   animation.frameId = requestAnimationFrame(animationFrame);
 }
@@ -81,13 +81,13 @@ function animationFrame(timestamp) {
 // Start/resume animation
 function startAnimation() {
   const { animation, plot } = state;
-  if (plot.points.length === 0) {
+  if (pointCount(plot) === 0) {
     ui.statusText.textContent = 'Plot points first.';
     return;
   }
 
   // If animation finished, reset to beginning
-  if (animation.k >= plot.points.length) {
+  if (animation.k >= pointCount(plot)) {
     resetAnimationState(state);
   } else {
     // Resume from pause - just reset start time, keep the elapsed time

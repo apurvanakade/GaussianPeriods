@@ -2,12 +2,15 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { buildCsv, downloadFilename } from '../modules/export.js';
 
-const pts = [
-  { k: 0, real: 1, imag: 0 },
-  { k: 1, real: -0.5, imag: 0.8660254037844386 },
-  { k: 2, real: -0.5, imag: -0.8660254037844386 },
-  { k: 3, real: 0.25, imag: 1 / 3 }
-];
+// A plot of 4 points with colorCount colors, drawn by k unless drawOrder is given.
+function plot(colorCount, drawOrder = null) {
+  return {
+    reals: Float64Array.of(1, -0.5, -0.5, 0.25),
+    imags: Float64Array.of(0, 0.8660254037844386, -0.8660254037844386, 1 / 3),
+    drawOrder,
+    colorCount
+  };
+}
 
 test('downloadFilename names the file after n, w and c', () => {
   assert.equal(downloadFilename({ n: 13, w: 3, c: 4 }, 'png'), 'gaussian-period-n13-w3-c4.png');
@@ -19,7 +22,7 @@ test('downloadFilename falls back to a generic name with no plot', () => {
 });
 
 test('buildCsv: header, then one quoted row per point with 10 decimals', () => {
-  const lines = buildCsv(pts, 2, new Set()).split('\n');
+  const lines = buildCsv(plot(2), new Set()).split('\n');
   assert.deepEqual(lines, [
     '"k","Real Part","Imaginary Part","Color"',
     '"0","1.0000000000","0.0000000000","0"',
@@ -30,17 +33,18 @@ test('buildCsv: header, then one quoted row per point with 10 decimals', () => {
 });
 
 test('buildCsv keeps only the selected color classes', () => {
-  const lines = buildCsv(pts, 2, new Set([1])).split('\n');
+  const lines = buildCsv(plot(2), new Set([1])).split('\n');
   assert.deepEqual(lines.slice(1).map(l => l.split(',')[0]), ['"1"', '"3"']);
-  assert.equal(buildCsv(pts, 4, new Set([0, 2])).split('\n').length, 3);
+  assert.equal(buildCsv(plot(4), new Set([0, 2])).split('\n').length, 3);
 });
 
-test('buildCsv keeps the order of the points it is given', () => {
-  const reordered = [pts[2], pts[0], pts[3], pts[1]];
-  const ks = buildCsv(reordered, 2, new Set()).split('\n').slice(1).map(l => l.split(',')[0]);
-  assert.deepEqual(ks, ['"2"', '"0"', '"3"', '"1"']);
+test('buildCsv follows the drawing order', () => {
+  const lines = buildCsv(plot(2, Uint32Array.of(2, 0, 3, 1)), new Set()).split('\n').slice(1);
+  assert.deepEqual(lines.map(l => l.split(',')[0]), ['"2"', '"0"', '"3"', '"1"']);
+  assert.equal(lines[0], '"2","-0.5000000000","-0.8660254038","0"');
 });
 
 test('buildCsv with no points is the header alone', () => {
-  assert.equal(buildCsv([], 3, new Set()), '"k","Real Part","Imaginary Part","Color"');
+  const empty = { reals: new Float64Array(0), imags: new Float64Array(0), drawOrder: null, colorCount: 3 };
+  assert.equal(buildCsv(empty, new Set()), '"k","Real Part","Imaginary Part","Color"');
 });

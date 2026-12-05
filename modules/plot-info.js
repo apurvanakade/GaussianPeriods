@@ -5,12 +5,13 @@
 import { gcd, modInverse, countDistinctPoints } from './math-utils.js';
 
 // Metadata of a plot for the status panel, downloads and recoloring (not the
-// points). order is ord_n(w) from the worker; computeTime is in ms.
-export function buildPlotInfo({ n, w, c, order, points, computeTime }) {
+// points). order is ord_n(w) and reals, imags the points, from the worker;
+// computeTime is in ms.
+export function buildPlotInfo({ n, w, c, order, reals, imags, computeTime }) {
   return {
     n, w, c,
     order,
-    distinctCount: countDistinctPoints(points),
+    distinctCount: countDistinctPoints(reals, imags),
     gcdOmegaN: gcd(n, w),
     gcdOmegaMinusOne: gcd(w - 1, n),
     gcdColorsN: gcd(c, n),

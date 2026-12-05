@@ -6,16 +6,16 @@
 // and the viewport's zoom and pan then put it at canvas pixel
 //   sx = wx * zoomFactor + panX,  sy = wy * zoomFactor + panY.
 
-// centerX, centerY and scale for the points on a canvas of the viewport's size:
-// the point farthest from 0 lands at 0.42 of the canvas's smaller side from
-// its center.
-export function plotTransform(points, viewport) {
+// centerX, centerY and scale for the points reals[k] + i imags[k] on a canvas
+// of the viewport's size: the point farthest from 0 lands at 0.42 of the
+// canvas's smaller side from its center.
+export function plotTransform(reals, imags, viewport) {
   const width = viewport.canvasW;
   const height = viewport.canvasH;
 
   let maxAbs = 0;
-  for (const p of points) {
-    const a = Math.hypot(p.real, p.imag);
+  for (let k = 0; k < reals.length; k++) {
+    const a = Math.hypot(reals[k], imags[k]);
     if (a > maxAbs) maxAbs = a;
   }
   if (maxAbs === 0) maxAbs = 1;
@@ -27,14 +27,15 @@ export function plotTransform(points, viewport) {
   };
 }
 
-// The points in drawing order, and how many of them are drawn: all of them,
-// or the first animation.k while the animation is playing or paused. Of
-// those, only the selected color classes are shown (isColorShown).
+// The drawing order and how many points of it are drawn: all of them, or the
+// first animation.k while the animation is playing or paused. The i-th point
+// drawn is k = order[i], or k = i when order is null ('number' mode). Of those,
+// only the selected color classes are shown (isColorShown).
 export function drawnPoints(state) {
   const { plot, animation } = state;
-  const points = plot.orderedPoints.length ? plot.orderedPoints : plot.points;
-  const count = animation.k > 0 ? animation.k : points.length;
-  return { points, count };
+  const order = plot.drawOrder;
+  const count = animation.k > 0 ? animation.k : plot.reals.length;
+  return { order, count };
 }
 
 // Whether points of color class col are shown: every class when none is selected.

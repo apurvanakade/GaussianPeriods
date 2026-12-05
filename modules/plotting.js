@@ -4,7 +4,7 @@
 // status text, and showing a history entry's view on Back/Forward.
 // The plot's data is state.plot; its metadata and status text are plot-info.js's.
 
-import { state, resetPlotState, setColorCount } from './state.js';
+import { state, resetPlotState, setColorCount, pointCount } from './state.js';
 import { evaluateExpression } from './expression.js';
 import { validateInput, validateRecolorInput } from './validation.js';
 import { resetViewport } from './viewport.js';
@@ -102,20 +102,14 @@ export function plot({ url = 'push', selectedColors = [] } = {}) {
 
     const { reals, imags, order } = result;
     const computeTime = performance.now() - t0;
-    const points = Array.from({ length: n }, (_, k) => ({
-      k,
-      real: reals[k],
-      imag: imags[k]
-    }));
-
-    resetPlotState(state, points, c);
+    resetPlotState(state, { reals, imags }, c);
     resetKTracking(n);
     setAnimationUI(false);
 
     // Build the strip first: it settles the selection that goes into the URL.
     generateColorPreviews(selectedColors);
 
-    const info = buildPlotInfo({ n, w, c, order, points, computeTime });
+    const info = buildPlotInfo({ n, w, c, order, reals, imags, computeTime });
     state.plot.current = info;
     if (url !== 'none') saveView({ replace: url === 'replace' });
     statusText.textContent = buildStatusText(info);
@@ -128,7 +122,7 @@ export function plot({ url = 'push', selectedColors = [] } = {}) {
 // selectedColors: color indices to select on the new strip.
 function recolorCurrentPlot({ save = true, selectedColors = [] } = {}) {
   const { plot } = state;
-  if (plot.points.length === 0 || !plot.current) return;
+  if (pointCount(plot) === 0 || !plot.current) return;
 
   const raw = ui.cInput.value.trim();
   if (!raw) return;
