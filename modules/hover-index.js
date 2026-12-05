@@ -100,7 +100,9 @@ export function findHoverPoint(state, mouseX, mouseY) {
   const row0 = Math.max(0, Math.floor((im - r - minIm) * inv) - 1);
   const row1 = Math.min(rows - 1, Math.floor((im + r - minIm) * inv) + 1);
 
-  let best = null, bestDist = Infinity, bestRank = Infinity;
+  const allShown = selection.colors.size === 0; // as isColorShown, without the color
+  let bestK = -1, bestSx = NaN, bestSy = NaN, bestDist = Infinity, bestRank = Infinity;
+  let bestD2Bound = Infinity;
 
   for (let row = row0; row <= row1; row++) {
     for (let col = col0; col <= col1; col++) {
@@ -109,22 +111,46 @@ export function findHoverPoint(state, mouseX, mouseY) {
         const i = ranks[j];
         if (i >= count) break; // not drawn yet, nor the rest of the cell
         const k = order ? order[i] : i;
-        const color = getColorClass(k, colorCount);
-        if (!isColorShown(selection.colors, color)) continue;
+        if (!allShown && !isColorShown(selection.colors, getColorClass(k, colorCount))) continue;
 
-        const real = reals[k];
-        const imag = imags[k];
-        const sx = (centerX + real * scale) * zoomFactor + panX;
-        const sy = (centerY - imag * scale) * zoomFactor + panY;
-        const d = Math.hypot(mouseX - sx, mouseY - sy);
+        const sx = (centerX + reals[k] * scale) * zoomFactor + panX;
+        const sy = (centerY - imags[k] * scale) * zoomFactor + panY;
+        // A point at the best one's place (plots often repeat a point many
+        // times) is as near: it wins only if drawn first.
+        if (sx === bestSx && sy === bestSy) {
+          if (i < bestRank) {
+            bestRank = i;
+            bestK = k;
+          }
+          continue;
+        }
+        // Farther than the radius along one axis is farther than the radius.
+        const dx = mouseX - sx, dy = mouseY - sy;
+        if (dx > radius || dx < -radius || dy > radius || dy < -radius) continue;
+        // A squared distance this much above the best one's is farther
+        // whatever the rounding, so Math.hypot (slower) can't tie or beat it.
+        const d2 = dx * dx + dy * dy;
+        if (d2 > bestD2Bound) continue;
+        const d = Math.hypot(dx, dy);
         if (d < bestDist || (d === bestDist && i < bestRank)) {
+          bestD2Bound = d2 * (1 + 1e-9);
           bestDist = d;
           bestRank = i;
-          best = { sx, sy, k, color, real, imag };
+          bestK = k;
+          bestSx = sx;
+          bestSy = sy;
         }
       }
     }
   }
 
-  return bestDist <= radius ? best : null;
+  if (bestDist > radius) return null;
+  return {
+    sx: bestSx,
+    sy: bestSy,
+    k: bestK,
+    color: getColorClass(bestK, colorCount),
+    real: reals[bestK],
+    imag: imags[bestK]
+  };
 }
