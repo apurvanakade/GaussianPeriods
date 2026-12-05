@@ -7,7 +7,9 @@ export function getParamsFromUrl() {
     if (selectedColorsStr === '-1') {
       selectedColors = []; // Empty set means show all
     } else {
-      selectedColors = selectedColorsStr.split(',').map(Number);
+      // Keep whole, non-negative, distinct indices; the caller drops any >= the color count.
+      const indices = selectedColorsStr.split(',').map(s => (s.trim() === '' ? NaN : Number(s)));
+      selectedColors = [...new Set(indices.filter(i => Number.isInteger(i) && i >= 0))];
     }
   }
 
@@ -19,7 +21,9 @@ export function getParamsFromUrl() {
   };
 }
 
-export function updateUrl(n, w, c, replace = false, selectedColors = []) {
+// Write the plot's parameters to the URL. mode 'push' adds a history entry (or
+// rewrites the current one if the URL would not change); 'replace' rewrites it.
+export function updateUrl(n, w, c, selectedColors = [], mode = 'push') {
   const url = new URL(window.location.href);
   url.searchParams.set('n', n);
   url.searchParams.set('w', w);
@@ -34,7 +38,7 @@ export function updateUrl(n, w, c, replace = false, selectedColors = []) {
 
   const state = { n, w, c, selectedColors };
 
-  if (replace) {
+  if (mode === 'replace' || url.href === window.location.href) {
     window.history.replaceState(state, '', url);
   } else {
     window.history.pushState(state, '', url);

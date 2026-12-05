@@ -255,11 +255,13 @@ function safeEvaluate(expr, displayName) {
   }
 }
 
-let urlSelectedColorsToApply = [];
-
-function generateColorPreviews(colorCount, points, colorPalette) {
+// Build the color strip and select the given color indices (indices outside
+// 0..colorCount-1 are dropped). Does not touch the URL: the caller writes it.
+function generateColorPreviews(colorCount, points, colorPalette, selectedColors = []) {
   colorPreviewsWrapper.innerHTML = '';
-  selectedColorGroups.clear();
+  selectedColorGroups = new Set(
+    selectedColors.filter(i => Number.isInteger(i) && i >= 0 && i < colorCount)
+  );
 
   const previewSize = 80;
   const canvasScale = 2;
@@ -334,11 +336,8 @@ function generateColorPreviews(colorCount, points, colorPalette) {
   endDivider.className = 'color-preview-divider';
   colorPreviewsWrapper.appendChild(endDivider);
 
-  // Apply selected colors from URL if available
-  if (urlSelectedColorsToApply.length > 0) {
-    selectedColorGroups = new Set(urlSelectedColorsToApply);
-    updateColorPreviewUI();
-    urlSelectedColorsToApply = [];
+  if (selectedColorGroups.size > 0) {
+    updateColorPreviewUI({ syncUrl: false });
   }
 }
 
@@ -390,7 +389,9 @@ function navigateColorGroups(direction) {
   }
 }
 
-function updateColorPreviewUI() {
+// syncUrl: rewrite the current history entry's selected=. Off while plot() or a
+// recolor builds the strip, since they write the URL themselves afterwards.
+function updateColorPreviewUI({ syncUrl = true } = {}) {
   const items = colorPreviewsWrapper.querySelectorAll('.color-preview-item');
   items.forEach((item, idx) => {
     if (selectedColorGroups.has(idx)) {
@@ -407,9 +408,9 @@ function updateColorPreviewUI() {
   });
 
   // Update URL with selected colors
-  if (state.current) {
+  if (syncUrl && state.current) {
     const { n, w, c } = state.current;
-    updateUrl(n, w, c, true, Array.from(selectedColorGroups));
+    updateUrl(n, w, c, Array.from(selectedColorGroups), 'replace');
   }
 }
 
@@ -471,8 +472,11 @@ function downloadCSV() {
   URL.revokeObjectURL(url);
 }
 
-// Compute Gaussian period points asynchronously, save result, and render
-function plot() {
+// Compute Gaussian period points asynchronously, save result, and render.
+// history: 'push' adds a browser history entry, 'replace' rewrites the current
+// one (first load), 'none' leaves history alone (Back/Forward).
+// selectedColors: color indices to select once the plot is drawn.
+function plot({ history = 'push', selectedColors = [] } = {}) {
   // A recolor still waiting on its debounce would overwrite this plot's status message.
   clearTimeout(state.recolorTimer);
 
@@ -522,6 +526,9 @@ function plot() {
     pauseButton.style.display = 'none';
     animationCounter.style.display = 'none';
 
+    // Build the strip first: it settles the selection that goes into the URL.
+    generateColorPreviews(c, pts, colorPalette, selectedColors);
+
     // Metadata for the status panel, downloads and recoloring (not the points)
     const newState = {
       n, w, c,
@@ -538,9 +545,10 @@ function plot() {
     };
 
     state.current = newState;
-    updateUrl(n, w, c, false, Array.from(selectedColorGroups));
+    if (history !== 'none') {
+      updateUrl(n, w, c, newState.selectedColors, history);
+    }
     statusText.textContent = buildStatusText(newState);
-    generateColorPreviews(c, pts, colorPalette);
     requestDraw(drawWrapped);
   });
 }
@@ -689,10 +697,10 @@ function recolorCurrentPlot() {
   savedState.gcdColorsN = gcd(newC, savedState.n);
   savedState.gcdColorsOrder = gcd(newC, savedState.order);
 
+  generateColorPreviews(newC, state.points, colorPalette);
   savedState.selectedColors = Array.from(selectedColorGroups);
   savedState.plotMode = state.plotMode;
-  generateColorPreviews(newC, state.points, colorPalette);
-  updateUrl(savedState.n, savedState.w, newC, true, Array.from(selectedColorGroups));
+  updateUrl(savedState.n, savedState.w, newC, savedState.selectedColors, 'replace');
   statusText.textContent = buildStatusText(savedState);
   requestDraw(drawWrapped);
 }
@@ -762,7 +770,7 @@ function toggleFullscreen() {
 }
 
 function setupEventListeners() {
-  plotButton.addEventListener('click', plot);
+  plotButton.addEventListener('click', () => plot());
   presetGalleryToggle.addEventListener('click', () => {
     setPresetGalleryOpen(presetGalleryPanel.hidden);
   });
@@ -977,9 +985,11 @@ function setupEventListeners() {
     tooltip.style.display = 'none';
   });
 
+  // Back/Forward: re-plot the entry's parameters and colors without touching history
   window.addEventListener('popstate', () => {
     loadParamsFromUrl(nInput, wInput, cInput);
-    plot();
+    const { selectedColors } = getParamsFromUrl();
+    plot({ history: 'none', selectedColors });
   });
 
   attachMouseEvents(drawWrapped);
@@ -997,19 +1007,7 @@ function initialize() {
   setPlotMode(state.plotMode, false);
   initPresetGallery();
   setupEventListeners();
-
-  const initialN = safeEvaluate(nInput.value, 'n');
-  const initialW = safeEvaluate(wInput.value, 'w');
-  const initialC = safeEvaluate(cInput.value, 'colors');
-
-  if (initialN !== null && initialW !== null && initialC !== null) {
-    updateUrl(initialN, initialW, initialC, true, urlSelectedColors);
-  }
-
-  if (urlSelectedColors.length > 0) {
-    urlSelectedColorsToApply = urlSelectedColors;
-  }
-  plot();
+  plot({ history: 'replace', selectedColors: urlSelectedColors });
 }
 
 initialize();
