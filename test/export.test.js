@@ -2,7 +2,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { buildCsv, downloadFilename, pngCanvas } from '../modules/export.js';
 import { createState } from '../modules/state.js';
-import { buildPalette, LIGHT_EXPORT_PALETTE_VALUE } from '../modules/color-utils.js';
+import {
+  buildDrawOrder,
+  buildPalette,
+  LIGHT_EXPORT_PALETTE_VALUE
+} from '../modules/color-utils.js';
 
 // A plot of 4 points with colorCount colors, drawn by k unless drawOrder is given.
 function plot(colorCount, drawOrder = null) {
@@ -175,4 +179,21 @@ test('pngCanvas: the light PNG draws only the selected color classes', () => {
     theme: lightTheme
   });
   assert.deepEqual(sets(ctx.calls, 'fillStyle'), ['#fff', lightPalette[1]]);
+});
+
+test('pngCanvas: the light PNG follows the drawing order, grid lines off, no tracked k', () => {
+  const ctx = recordingContext();
+  const appState = exportState();
+  appState.plot.drawOrder = buildDrawOrder(4, 2, 'colorClass'); // k = 0, 2, 1, 3
+  appState.plot.trackedK = null;
+  appState.viewport.showGridlines = false;
+  pngCanvas(true, {
+    canvas: { width: 600, height: 400 },
+    createCanvas: () => ({ getContext: () => ctx }),
+    state: appState,
+    theme: lightTheme
+  });
+  assert.deepEqual(sets(ctx.calls, 'strokeStyle'), [lightTheme.axes]);
+  assert.deepEqual(sets(ctx.calls, 'fillStyle'), ['#fff', lightPalette[0], lightPalette[1]]);
+  assert.equal(ctx.calls.filter((call) => call[0] === 'arc').length, 4);
 });
