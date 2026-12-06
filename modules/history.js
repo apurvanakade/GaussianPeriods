@@ -1,4 +1,4 @@
-// Owns the visualizer's browser history: each view (n, omega, colors and the
+// Owns the visualizer's browser history: each view (n, ω, colors and the
 // selected colors) is one history entry, so Back returns to the view before
 // it. The URL format itself is url-state.js's.
 

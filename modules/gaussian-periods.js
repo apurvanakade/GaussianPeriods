@@ -9,12 +9,12 @@ import { gcd } from './math-utils.js';
 // computeGaussianPeriods needs gcd(n, w) = 1.
 export function gaussianPeriodInputError(n, w) {
   if (!Number.isSafeInteger(n) || n < 2 || n > MAX_N || !Number.isSafeInteger(w) || w < 1) {
-    return `N must be an integer from 2 to ${MAX_N.toLocaleString()} and omega a positive integer.`;
+    return `N must be an integer from 2 to ${MAX_N.toLocaleString()} and ω a positive integer.`;
   }
   // Without this, the powers of w never return to 1 and the loop below never ends.
   const d = gcd(n, w);
   if (d !== 1) {
-    return `N and omega must be coprime. gcd(${n}, ${w}) = ${d}.`;
+    return `N and ω must be coprime. gcd(${n}, ${w}) = ${d}.`;
   }
   return null;
 }

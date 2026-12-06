@@ -1,4 +1,4 @@
-// Owns making the plot on screen from the n / omega / colors inputs: reading
+// Owns making the plot on screen from the n / ω / colors inputs: reading
 // and validating them, computing the points in the worker behind the loading
 // overlay, recoloring in place when only colors changes, the summary in the
 // status text, and showing a history entry's view on Back/Forward.
@@ -51,7 +51,7 @@ export function initPlotting({ redraw: requestRedraw }) {
   onHistoryNavigate(showHistoryEntry);
 }
 
-// Whether el is one of the n / omega / colors inputs.
+// Whether el is one of the n / ω / colors inputs.
 export function isParameterInput(el) {
   return el === ui.nInput || el === ui.wInput || el === ui.cInput;
 }
@@ -81,7 +81,7 @@ export function plot({ url = 'push', selectedColors = [] } = {}) {
   clearTimeout(state.interaction.recolorTimer);
 
   const n = safeEvaluate(ui.nInput.value, 'N');
-  const w = safeEvaluate(ui.wInput.value, 'omega');
+  const w = safeEvaluate(ui.wInput.value, 'ω');
   const c = safeEvaluate(ui.cInput.value, 'colors');
 
   if (n === null || w === null || c === null) return;
@@ -161,7 +161,7 @@ function showHistoryEntry() {
   }
 }
 
-// Put n, omega and colors in their inputs.
+// Put n, ω and colors in their inputs.
 function setInputs({ n, w, c }) {
   ui.nInput.value = n;
   ui.wInput.value = w;
@@ -176,7 +176,7 @@ function setLoadingState(isLoading, params = {}) {
   ui.plotButton.disabled = isLoading;
 
   if (params.n !== undefined) ui.loadingN.textContent = `N = ${params.n}`;
-  if (params.w !== undefined) ui.loadingW.textContent = `omega = ${params.w}`;
+  if (params.w !== undefined) ui.loadingW.textContent = `ω = ${params.w}`;
   if (params.c !== undefined) ui.loadingC.textContent = `colors = ${params.c}`;
 }
 

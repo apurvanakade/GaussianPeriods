@@ -10,7 +10,7 @@ export const MAX_N = 20_000_000;
 // A computation still running after this long is stopped.
 export const COMPUTE_TIMEOUT_MS = 30_000;
 
-// The view shown when the URL leaves out n, omega or colors (strings, as read
+// The view shown when the URL leaves out n, ω or colors (strings, as read
 // from the URL).
 export const DEFAULT_VIEW = { n: '91205', w: '39626', c: '5' };
 

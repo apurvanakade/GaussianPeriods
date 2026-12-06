@@ -38,7 +38,7 @@ export function liveTileOrder(presets, random = Math.random) {
 // The preset in the visualizer's field names. Non-breaking spaces (\u00a0)
 // around each `=` keep a wrapped label from breaking inside a field.
 export function presetLabel({ n, w, c }) {
-  return `N\u00a0=\u00a0${n}, omega\u00a0=\u00a0${w}, colors\u00a0=\u00a0${c}`;
+  return `N\u00a0=\u00a0${n}, ω\u00a0=\u00a0${w}, colors\u00a0=\u00a0${c}`;
 }
 
 // The visualizer showing this preset.

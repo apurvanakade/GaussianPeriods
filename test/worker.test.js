@@ -42,7 +42,7 @@ test('worker posts { computed: true }, then the points, residues, order, distinc
   assert.deepEqual(transfer, [message.reals.buffer, message.imags.buffer, message.residues.buffer]);
 });
 
-test('worker factors N, omega and omega - 1, including omega = 1 and a large prime omega', () => {
+test('worker factors N, ω and ω - 1, including ω = 1 and a large prime ω', () => {
   assert.deepEqual(send({ n: 91205, w: 39626 })[1].message.factors, {
     n: [
       [5, 1],
@@ -75,7 +75,7 @@ test('worker posts an error message for invalid input', () => {
   assert.deepEqual(send({ n: MAX_N + 1, w: 3 }), [
     {
       message: {
-        error: `N must be an integer from 2 to ${MAX_N.toLocaleString()} and omega a positive integer.`
+        error: `N must be an integer from 2 to ${MAX_N.toLocaleString()} and ω a positive integer.`
       },
       transfer: undefined
     }
@@ -85,7 +85,7 @@ test('worker posts an error message for invalid input', () => {
 test('worker posts an error instead of looping forever when n and w are not coprime', () => {
   assert.deepEqual(send({ n: 4, w: 2 }), [
     {
-      message: { error: 'N and omega must be coprime. gcd(4, 2) = 2.' },
+      message: { error: 'N and ω must be coprime. gcd(4, 2) = 2.' },
       transfer: undefined
     }
   ]);

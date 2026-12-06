@@ -176,14 +176,14 @@ test('gaussianPeriodInputError accepts valid input', () => {
 });
 
 test('gaussianPeriodInputError rejects n and w that are not coprime', () => {
-  assert.equal(gaussianPeriodInputError(4, 2), 'N and omega must be coprime. gcd(4, 2) = 2.');
-  assert.equal(gaussianPeriodInputError(12, 8), 'N and omega must be coprime. gcd(12, 8) = 4.');
-  assert.equal(gaussianPeriodInputError(13, 13), 'N and omega must be coprime. gcd(13, 13) = 13.');
-  assert.equal(gaussianPeriodInputError(13, 26), 'N and omega must be coprime. gcd(13, 26) = 13.');
+  assert.equal(gaussianPeriodInputError(4, 2), 'N and ω must be coprime. gcd(4, 2) = 2.');
+  assert.equal(gaussianPeriodInputError(12, 8), 'N and ω must be coprime. gcd(12, 8) = 4.');
+  assert.equal(gaussianPeriodInputError(13, 13), 'N and ω must be coprime. gcd(13, 13) = 13.');
+  assert.equal(gaussianPeriodInputError(13, 26), 'N and ω must be coprime. gcd(13, 26) = 13.');
 });
 
 test('gaussianPeriodInputError rejects bad input with the worker message', () => {
-  const message = `N must be an integer from 2 to ${MAX_N.toLocaleString()} and omega a positive integer.`;
+  const message = `N must be an integer from 2 to ${MAX_N.toLocaleString()} and ω a positive integer.`;
   for (const [n, w] of [
     [1, 1],
     [MAX_N + 1, 3],
