@@ -89,10 +89,7 @@ function buildCards() {
     card.dataset.w = preset.w;
     card.dataset.c = preset.c;
     card.setAttribute('aria-pressed', 'false');
-    card.setAttribute(
-      'aria-label',
-      `Render N ${preset.n}, omega ${preset.w}, with ${preset.c} colors`
-    );
+    card.setAttribute('aria-label', `Render N ${preset.n}, ω ${preset.w}, with ${preset.c} colors`);
 
     const imageWrap = document.createElement('span');
     imageWrap.className = 'preset-card-image';
@@ -120,7 +117,7 @@ function buildCards() {
 
     const meta = document.createElement('span');
     meta.className = 'preset-card-meta';
-    meta.textContent = `omega=${preset.w}  /  colors=${preset.c}`;
+    meta.textContent = `ω=${preset.w}  /  colors=${preset.c}`;
 
     copy.append(title, meta);
     card.append(imageWrap, copy);

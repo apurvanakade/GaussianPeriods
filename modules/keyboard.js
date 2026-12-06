@@ -1,7 +1,7 @@
 // Owns the visualizer's keyboard shortcuts:
 // - Escape: close the preset gallery, else leave fullscreen, else show every color
 // - Left/Right: step the color selection (not in text fields, sliders or selects)
-// - Enter in the n / omega / colors inputs: plot
+// - Enter in the n / ω / colors inputs: plot
 
 import { state } from './state.js';
 import { isPresetGalleryOpen, closePresetGallery } from './preset-gallery.js';

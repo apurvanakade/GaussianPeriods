@@ -1,4 +1,4 @@
-// Checks the visualizer's inputs before anything is computed: n, omega and
+// Checks the visualizer's inputs before anything is computed: n, ω and
 // colors for a new plot, and a new color count for the plot on screen. Each
 // check writes the reason for a rejection to the status element it is given.
 
@@ -9,12 +9,12 @@ import { gcd } from './math-utils.js';
 // Rules: w and n coprime, colors a proper divisor of n (point k has color k mod colors)
 export function validateInput(n, w, c, statusText) {
   if (!Number.isInteger(n) || !Number.isInteger(w) || !Number.isInteger(c)) {
-    statusText.textContent = 'N, omega and colors must be integers.';
+    statusText.textContent = 'N, ω and colors must be integers.';
     return false;
   }
 
   if (n < 2 || w < 1 || c < 1) {
-    statusText.textContent = 'Use N >= 2, omega >= 1 and colors >= 1.';
+    statusText.textContent = 'Use N >= 2, ω >= 1 and colors >= 1.';
     return false;
   }
 
@@ -24,12 +24,12 @@ export function validateInput(n, w, c, statusText) {
   }
 
   if (!Number.isSafeInteger(w)) {
-    statusText.textContent = 'omega is too large to handle exactly; reduce it mod N first.';
+    statusText.textContent = 'ω is too large to handle exactly; reduce it mod N first.';
     return false;
   }
 
   if (gcd(n, w) !== 1) {
-    statusText.textContent = `N and omega must be coprime. gcd(${n}, ${w}) = ${gcd(n, w)}.`;
+    statusText.textContent = `N and ω must be coprime. gcd(${n}, ${w}) = ${gcd(n, w)}.`;
     return false;
   }
 

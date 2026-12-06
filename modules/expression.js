@@ -1,4 +1,4 @@
-// Evaluates the arithmetic typed into the n / omega / colors / k inputs:
+// Evaluates the arithmetic typed into the n / ω / colors / k inputs:
 // numbers (12, 1.5, 1e6), + - * / % ^, unary + and -, and parentheses.
 // ^ binds tighter than unary minus and is right-associative, so -2^2 = -4 and 2^3^2 = 512.
 // % is the mathematical modulus: the result has the sign of the divisor.

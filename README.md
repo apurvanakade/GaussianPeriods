@@ -11,12 +11,12 @@ The goal is simple: make a fairly abstract number-theory object feel concrete, e
 
 ## What You Can Do
 
-- Plot Gaussian periods from your own `n`, `omega`, and `colors` values
+- Plot Gaussian periods from your own `n`, `ω`, and `colors` values
 - Pan, zoom, box-zoom, and reset the view
 - Hover over points to inspect coordinates
 - Track a specific `k`: switch tracking on, type `k`, and its point is ringed and its coordinates shown
 - Animate the plot point-by-point with adjustable speed: play, pause, stop, or drag the progress bar to any point
-- Read the summary: the prime factorizations of `N`, `omega` and `omega - 1`, the order of `omega`, and `gcd(N, omega - 1)`
+- Read the summary: the prime factorizations of `N`, `ω` and `ω - 1`, the order of `ω`, and `gcd(N, ω - 1)`
 - Filter the view by color groups using the preview strip
 - Download the current plot as a PNG, as shown or on a white background for printing
 - Download the computed data as a CSV
@@ -63,7 +63,7 @@ This project does not need a build step.
 1. Serve the folder with a local server (for example `python3 -m http.server`), then open `index.html` to browse the gallery, or `visualizer.html` directly.
 2. Enter values for:
    - `n`
-   - `omega`
+   - `ω`
    - `colors`
 3. Click `Plot`.
 
@@ -74,8 +74,8 @@ To run the tests, lint and formatter, see [CONTRIBUTING.md](CONTRIBUTING.md).
 ## Input Notes
 
 - `n` should be an integer with `2 <= n <= 20,000,000` (larger plots need more memory than a browser tab has)
-- `omega` should be an integer with `omega >= 1`
-- `omega` must be coprime to `n`
+- `ω` should be an integer with `ω >= 1`
+- `ω` must be coprime to `n`
 - `colors` must be a positive proper divisor of `n`
 
 If an input is invalid, the visualizer explains the issue in the summary panel.
@@ -87,7 +87,7 @@ If an input is invalid, the visualizer explains the issue in the summary panel.
 - Double-click: reset view
 - Right-click: zoom out
 - Hover: inspect a nearby point
-- Enter (in n / omega / colors): plot
+- Enter (in n / ω / colors): plot
 - Left/right arrows: move through selected color groups
 
 ## A Few Nice Touches

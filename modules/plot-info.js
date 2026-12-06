@@ -1,5 +1,5 @@
-// Metadata of the plot on screen (state.plot.current): n, omega, colors, the
-// order of omega, and the prime factorizations, gcd and inverse of omega
+// Metadata of the plot on screen (state.plot.current): n, ω, colors, the
+// order of ω, and the prime factorizations, gcd and inverse of ω
 // shown in the status panel, and the status panel's text. Pure functions;
 // plotting.js keeps it current. The factorizations come from the worker:
 // nothing here factors on the main thread.
@@ -34,17 +34,17 @@ export function buildPlotInfo({ n, w, c, order, distinctCount, factors }) {
   };
 }
 
-// The status panel's text for plot metadata from buildPlotInfo. gcd(N, omega)
+// The status panel's text for plot metadata from buildPlotInfo. gcd(N, ω)
 // is not listed: a plot needs it to be 1 (validation.js). Nothing listed
 // depends on the color count.
 export function buildStatusText(info) {
   return [
     `N = ${info.factorsN}`,
-    `omega = ${info.factorsOmega}`,
-    `omega - 1 = ${info.factorsOmegaMinusOne}`,
-    `ord_N(omega): ${info.order}`,
+    `ω = ${info.factorsOmega}`,
+    `ω - 1 = ${info.factorsOmegaMinusOne}`,
+    `ord_N(ω): ${info.order}`,
     `distinct visible: ${info.distinctCount} / ${info.n}`,
-    `gcd(N, omega - 1): ${info.gcdOmegaMinusOne}`,
-    `omega inverse mod N: ${info.omegaInverse}`
+    `gcd(N, ω - 1): ${info.gcdOmegaMinusOne}`,
+    `ω inverse mod N: ${info.omegaInverse}`
   ].join('\n');
 }

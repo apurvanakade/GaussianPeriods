@@ -9,7 +9,7 @@ function factorsOf(n, w) {
   return { n: factorize(n), omega: factorize(w), omegaMinusOne: factorize(w - 1) };
 }
 
-// The worker's result for the n = 13, omega = 3 plot (order 3).
+// The worker's result for the n = 13, ω = 3 plot (order 3).
 function plot13() {
   const { reals, imags, order } = computeGaussianPeriods(13, 3);
   return { order, distinctCount: countDistinctPoints(reals, imags), factors: factorsOf(13, 3) };
@@ -57,7 +57,7 @@ test('buildPlotInfo computes the status panel numbers', () => {
   });
 });
 
-test('buildPlotInfo: factorizations and the gcd with omega - 1', () => {
+test('buildPlotInfo: factorizations and the gcd with ω - 1', () => {
   const info = buildPlotInfo({ n: 12, w: 7, c: 4, order: 2, ...origin, factors: factorsOf(12, 7) });
   assert.equal(info.factorsN, '2^2 · 3');
   assert.equal(info.factorsOmegaMinusOne, '2 · 3');
@@ -65,7 +65,7 @@ test('buildPlotInfo: factorizations and the gcd with omega - 1', () => {
   assert.equal(info.omegaInverse, 7); // 7 * 7 = 49 = 1 mod 12
 });
 
-test('buildPlotInfo: omega = 1 has omega - 1 = 0', () => {
+test('buildPlotInfo: ω = 1 has ω - 1 = 0', () => {
   const info = buildPlotInfo({ n: 12, w: 1, c: 1, order: 1, ...origin, factors: factorsOf(12, 1) });
   assert.equal(info.factorsOmega, '1');
   assert.equal(info.factorsOmegaMinusOne, '0');
@@ -85,12 +85,12 @@ test('buildStatusText lists the metadata, one line each', () => {
     buildStatusText(info),
     [
       'N = 5 · 17 · 29 · 37',
-      'omega = 2 · 19813',
-      'omega - 1 = 5^3 · 317',
-      'ord_N(omega): 4',
+      'ω = 2 · 19813',
+      'ω - 1 = 5^3 · 317',
+      'ord_N(ω): 4',
       'distinct visible: 22801 / 91205',
-      'gcd(N, omega - 1): 5',
-      'omega inverse mod N: ' + info.omegaInverse
+      'gcd(N, ω - 1): 5',
+      'ω inverse mod N: ' + info.omegaInverse
     ].join('\n')
   );
 });

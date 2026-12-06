@@ -33,7 +33,7 @@ test('validateInput rejects non-integers', () => {
   ]) {
     const s = status();
     assert.equal(validateInput(n, w, c, s), false);
-    assert.equal(s.textContent, 'N, omega and colors must be integers.');
+    assert.equal(s.textContent, 'N, ω and colors must be integers.');
   }
 });
 
@@ -46,7 +46,7 @@ test('validateInput rejects values below the minimums', () => {
   ]) {
     const s = status();
     assert.equal(validateInput(n, w, c, s), false);
-    assert.equal(s.textContent, 'Use N >= 2, omega >= 1 and colors >= 1.');
+    assert.equal(s.textContent, 'Use N >= 2, ω >= 1 and colors >= 1.');
   }
 });
 
@@ -60,13 +60,13 @@ test('validateInput rejects n above MAX_N', () => {
 test('validateInput rejects w beyond the safe integer range', () => {
   const s = status();
   assert.equal(validateInput(13, 2 ** 60, 1, s), false);
-  assert.equal(s.textContent, 'omega is too large to handle exactly; reduce it mod N first.');
+  assert.equal(s.textContent, 'ω is too large to handle exactly; reduce it mod N first.');
 });
 
 test('validateInput rejects n and w that are not coprime', () => {
   const s = status();
   assert.equal(validateInput(12, 8, 1, s), false);
-  assert.equal(s.textContent, 'N and omega must be coprime. gcd(12, 8) = 4.');
+  assert.equal(s.textContent, 'N and ω must be coprime. gcd(12, 8) = 4.');
 });
 
 test('validateInput rejects a color count that does not divide n', () => {

@@ -80,7 +80,7 @@ main {
   outline-offset: -2px;
 }
 
-/* A tile's N, omega and colors, shown on hover or focus. It wraps on a tile
+/* A tile's N, ω and colors, shown on hover or focus. It wraps on a tile
    too narrow for one line. */
 .tile-label {
   position: absolute;

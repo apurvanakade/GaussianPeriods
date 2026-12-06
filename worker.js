@@ -3,9 +3,9 @@ import { countDistinctPoints, factorize } from './modules/math-utils.js';
 
 // Posts { computed: true } once the points are computed, then the points,
 // their residues and order, and the status panel's count of distinct points
-// and prime factorizations of N, omega and omega - 1 (factorize's [prime,
+// and prime factorizations of N, ω and ω - 1 (factorize's [prime,
 // exponent] pairs), worked out here, off the main thread: trial division of a
-// large omega takes most of a second.
+// large ω takes most of a second.
 self.onmessage = function ({ data: { n, w } }) {
   const error = gaussianPeriodInputError(n, w);
   if (error) {
