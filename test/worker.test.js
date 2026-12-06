@@ -38,7 +38,7 @@ test('worker posts an error message for invalid input', () => {
   assert.deepEqual(send({ n: MAX_N + 1, w: 3 }), [
     {
       message: {
-        error: `n must be an integer from 2 to ${MAX_N.toLocaleString()} and omega a positive integer.`
+        error: `N must be an integer from 2 to ${MAX_N.toLocaleString()} and omega a positive integer.`
       },
       transfer: undefined
     }
@@ -48,7 +48,7 @@ test('worker posts an error message for invalid input', () => {
 test('worker posts an error instead of looping forever when n and w are not coprime', () => {
   assert.deepEqual(send({ n: 4, w: 2 }), [
     {
-      message: { error: 'n and omega must be coprime. gcd(4, 2) = 2.' },
+      message: { error: 'N and omega must be coprime. gcd(4, 2) = 2.' },
       transfer: undefined
     }
   ]);

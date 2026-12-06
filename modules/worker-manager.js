@@ -46,7 +46,7 @@ export function computeAsync(n, w, callback) {
   job.timer = setTimeout(() => {
     finish(
       null,
-      new Error(`Computation timeout exceeded (${COMPUTE_TIMEOUT_MS / 1000}s). Try a different n.`)
+      new Error(`Computation timeout exceeded (${COMPUTE_TIMEOUT_MS / 1000}s). Try a different N.`)
     );
   }, COMPUTE_TIMEOUT_MS);
 

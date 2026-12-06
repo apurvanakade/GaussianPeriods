@@ -80,8 +80,8 @@ export function plot({ url = 'push', selectedColors = [] } = {}) {
   // A recolor still waiting on its debounce would overwrite this plot's status message.
   clearTimeout(state.interaction.recolorTimer);
 
-  const n = safeEvaluate(ui.nInput.value, 'n');
-  const w = safeEvaluate(ui.wInput.value, 'w');
+  const n = safeEvaluate(ui.nInput.value, 'N');
+  const w = safeEvaluate(ui.wInput.value, 'omega');
   const c = safeEvaluate(ui.cInput.value, 'colors');
 
   if (n === null || w === null || c === null) return;
@@ -175,7 +175,7 @@ function setLoadingState(isLoading, params = {}) {
   ui.loadingOverlay.setAttribute('aria-hidden', isLoading ? 'false' : 'true');
   ui.plotButton.disabled = isLoading;
 
-  if (params.n !== undefined) ui.loadingN.textContent = `n = ${params.n}`;
+  if (params.n !== undefined) ui.loadingN.textContent = `N = ${params.n}`;
   if (params.w !== undefined) ui.loadingW.textContent = `omega = ${params.w}`;
   if (params.c !== undefined) ui.loadingC.textContent = `colors = ${params.c}`;
 }

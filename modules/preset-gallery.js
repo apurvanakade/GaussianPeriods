@@ -122,7 +122,7 @@ function buildCards() {
 
     const title = document.createElement('span');
     title.className = 'preset-card-title';
-    title.textContent = `n=${preset.n}`;
+    title.textContent = `N=${preset.n}`;
 
     const meta = document.createElement('span');
     meta.className = 'preset-card-meta';
