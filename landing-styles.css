@@ -383,6 +383,11 @@ body.landing-page {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html,
+  html .examples-carousel {
+    scroll-behavior: auto;
+  }
+
   .hero-content,
   .hero-gallery,
   .hero-gallery-card {

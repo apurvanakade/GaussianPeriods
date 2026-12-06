@@ -33,10 +33,10 @@ For larger computations, the visualizer now shows a loading placeholder instead 
   The main interactive plotting interface.
 
 - `landing.js` / `landing-styles.css`  
-  Entry point and styling for the landing page. `landing.js` builds the gallery from the presets in `modules/config.js` and starts the demos in `modules/landing/`, one module per animation (the background, the unit circle, the grouped roots, the computation and the coloring demos), plus the equations, the gallery cards and the gallery carousel.
+  Entry point and styling for the landing page. `landing.js` builds the gallery from the presets in `modules/config.js` and starts the demos in `modules/landing/`, one module per animation (the background, the unit circle, the grouped roots, the computation and the coloring demos, the last four sharing `demo-canvas.js`), plus the equations, the gallery cards and the gallery carousel.
 
 - `roots-of-unity.html`, `character-grouping.html`, `minimal-polynomial.html` / `topic-page.js` / `topic-content.js`  
-  The topic pages: `topic-page.js` renders each page from its entry in `topic-content.js`.
+  The topic pages: `topic-page.js` renders each page from its entry in `topic-content.js` and draws its background.
 
 - `visualizer.js` / `styles.css`  
   Entry point and styling for the visualizer. `visualizer.js` only connects the modules.
@@ -45,7 +45,7 @@ For larger computations, the visualizer now shows a loading placeholder instead 
   Runs the Gaussian period computation off the main thread.
 
 - `modules/`  
-  The modules. `modules/landing/` holds the landing page's (see `landing.js` above); the rest are the visualizer's, each owning one part of it: plotting from the inputs (`plotting.js`), input checks (`validation.js`), the plot's metadata and status text (`plot-info.js`), the color strip (`color-filter.js`), the animation, k tracking, zoom controls, pan and zoom gestures on the canvas (`canvas-gestures.js`), display options, the preset gallery, downloads (`export.js`), keyboard shortcuts, the tooltip and the point under the pointer (`hover-index.js`), browser history and the URL format (`url-state.js`), drawing (`canvas-renderer.js`, with `plot-layout.js` placing the points and `canvas-theme.js` reading its colors from `styles.css`), state, the Gaussian period computation, math helpers, viewport logic, and the limits, defaults and presets (`config.js`). `visualizer.js` finds the canvas and hands it to the modules that need it; no module touches the page when it is imported.
+  The modules. `modules/landing/` holds the landing page's (see `landing.js` above). The landing and topic pages' animations share `animation-loop.js`, which runs an animation only while its canvas is on screen and the tab is visible, and draws one still frame instead when the reader prefers reduced motion, and `canvas-resolution.js`, which sizes a canvas for the screen's pixel density. The rest are the visualizer's, each owning one part of it: plotting from the inputs (`plotting.js`), input checks (`validation.js`), the plot's metadata and status text (`plot-info.js`), the color strip (`color-filter.js`), the animation, k tracking, zoom controls, pan and zoom gestures on the canvas (`canvas-gestures.js`), display options, the preset gallery, downloads (`export.js`), keyboard shortcuts, the tooltip and the point under the pointer (`hover-index.js`), browser history and the URL format (`url-state.js`), drawing (`canvas-renderer.js`, with `plot-layout.js` placing the points and `canvas-theme.js` reading its colors from `styles.css`), state, the Gaussian period computation, math helpers, viewport logic, and the limits, defaults and presets (`config.js`). `visualizer.js` finds the canvas and hands it to the modules that need it; no module touches the page when it is imported.
 
 - `test/` / `package.json`  
   Unit tests for the pure functions, run with `npm test` (Node's built-in `node --test`; Node 24, no dependencies to install).

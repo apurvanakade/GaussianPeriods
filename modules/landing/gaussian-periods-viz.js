@@ -1,12 +1,13 @@
 // Visualization: Grouped roots with Gaussian periods
-export class GaussianPeriodsViz {
+import { DemoCanvas } from './demo-canvas.js';
+
+export class GaussianPeriodsViz extends DemoCanvas {
   constructor(canvas, n = 12, omega = 2) {
-    this.canvas = canvas;
-    this.ctx = canvas.getContext('2d');
+    super(canvas);
     this.n = n;
     this.omega = omega;
     this.time = 0;
-    this.animate();
+    this.start();
   }
 
   getGroupColor(groupIdx, totalGroups) {
@@ -14,10 +15,14 @@ export class GaussianPeriodsViz {
     return `rgb(${brightness}, ${brightness}, ${brightness})`;
   }
 
-  animate() {
+  step() {
     this.time += 0.01;
-    const width = this.canvas.width;
-    const height = this.canvas.height;
+    this.draw();
+  }
+
+  draw() {
+    const width = this.width;
+    const height = this.height;
     const centerX = width / 2;
     const centerY = height / 2;
     const radius = Math.min(width, height) * 0.35;
@@ -88,7 +93,5 @@ export class GaussianPeriodsViz {
         this.ctx.fill();
       });
     });
-
-    requestAnimationFrame(() => this.animate());
   }
 }

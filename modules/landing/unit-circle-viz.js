@@ -1,17 +1,22 @@
 // Visualization: Unit circle with roots of unity
-export class UnitCircleViz {
+import { DemoCanvas } from './demo-canvas.js';
+
+export class UnitCircleViz extends DemoCanvas {
   constructor(canvas, n = 12) {
-    this.canvas = canvas;
-    this.ctx = canvas.getContext('2d');
+    super(canvas);
     this.n = n;
     this.time = 0;
-    this.animate();
+    this.start();
   }
 
-  animate() {
+  step() {
     this.time += 0.01;
-    const width = this.canvas.width;
-    const height = this.canvas.height;
+    this.draw();
+  }
+
+  draw() {
+    const width = this.width;
+    const height = this.height;
     const centerX = width / 2;
     const centerY = height / 2;
     const radius = Math.min(width, height) * 0.35;
@@ -64,7 +69,5 @@ export class UnitCircleViz {
     this.ctx.beginPath();
     this.ctx.arc(centerX, centerY, 2.5, 0, Math.PI * 2);
     this.ctx.fill();
-
-    requestAnimationFrame(() => this.animate());
   }
 }

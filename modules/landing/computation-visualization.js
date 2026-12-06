@@ -1,16 +1,18 @@
 // Computation Visualization - Shows step-by-step computation
-export class ComputationVisualization {
+import { DemoCanvas } from './demo-canvas.js';
+
+export class ComputationVisualization extends DemoCanvas {
   constructor(canvas, formulaElement, n = 12, omega = 7) {
-    this.canvas = canvas;
+    super(canvas);
     this.formulaElement = formulaElement;
-    this.ctx = canvas.getContext('2d');
+    this.formulaHtml = null; // the formula last written
     this.n = n;
     this.omega = omega;
     this.frameCount = 0;
     this.pointDuration = 120; // frames per point
     this.computeResidues();
     this.computePoints();
-    this.animate();
+    this.start();
   }
 
   computeResidues() {
@@ -71,23 +73,27 @@ export class ComputationVisualization {
     html += `<div style="color: #0f0; font-weight: 500;">η<sub>${pointData.k}</sub> = ${pointData.real.toFixed(2)} + ${pointData.imag.toFixed(2)}i</div>`;
     html += `</div>`;
 
-    this.formulaElement.innerHTML = html;
+    // Rewrite the formula only when it changes (once per point, not per frame).
+    if (html !== this.formulaHtml) {
+      this.formulaHtml = html;
+      this.formulaElement.innerHTML = html;
+    }
   }
 
-  animate() {
-    if (this.canvas.width === 0 || this.canvas.height === 0) {
-      this.canvas.width = this.canvas.offsetWidth;
-      this.canvas.height = this.canvas.offsetHeight;
-    }
+  step() {
+    this.draw();
+    this.frameCount++;
+  }
 
-    const width = this.canvas.width;
-    const height = this.canvas.height;
+  // With reduced motion: the last frame of the last point, every result shown.
+  showStill() {
+    this.frameCount = this.pointDuration * this.n - 1;
+  }
 
-    if (width === 0 || height === 0) {
-      this.frameCount++;
-      requestAnimationFrame(() => this.animate());
-      return;
-    }
+  draw() {
+    const width = this.width;
+    const height = this.height;
+    if (width === 0 || height === 0) return;
 
     const centerX = width / 2;
     const centerY = height / 2;
@@ -201,7 +207,5 @@ export class ComputationVisualization {
     }
 
     this.ctx.globalAlpha = 1;
-    this.frameCount++;
-    requestAnimationFrame(() => this.animate());
   }
 }

@@ -1,5 +1,8 @@
 // The gallery carousel: one page of preset cards at a time, with the
-// previous/next buttons, a dot per page and the arrow keys.
+// previous/next buttons, a dot per page and the arrow keys. It scrolls
+// smoothly, or at once with reduced motion.
+
+import { reducedMotionQuery } from '../animation-loop.js';
 
 export function initExamplesCarousel() {
   const carousel = document.querySelector('.examples-carousel');
@@ -14,6 +17,7 @@ export function initExamplesCarousel() {
   const dots = [];
   let activePage = 0;
   let scrollFrame = null;
+  const reducedMotion = reducedMotionQuery();
 
   const getPageWidth = () => carousel.clientWidth || pages[0].clientWidth || 1;
 
@@ -21,7 +25,7 @@ export function initExamplesCarousel() {
     const clampedIndex = Math.max(0, Math.min(pageIndex, pages.length - 1));
     carousel.scrollTo({
       left: clampedIndex * getPageWidth(),
-      behavior: 'smooth'
+      behavior: reducedMotion.matches ? 'auto' : 'smooth'
     });
   };
 
