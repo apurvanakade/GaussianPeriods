@@ -1,11 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import {
-  buildPlotInfo,
-  setPlotInfoColorCount,
-  buildStatusText,
-  formatFactorization
-} from '../modules/plot-info.js';
+import { buildPlotInfo, buildStatusText, formatFactorization } from '../modules/plot-info.js';
 import { computeGaussianPeriods } from '../modules/gaussian-periods.js';
 import { countDistinctPoints } from '../modules/math-utils.js';
 
@@ -39,19 +34,15 @@ test('buildPlotInfo computes the status panel numbers', () => {
     factorsOmega: '3 (prime)',
     factorsOmegaMinusOne: '2 (prime)',
     gcdOmegaMinusOne: 1,
-    gcdColorsN: 1,
-    gcdColorsOrder: 1,
     omegaInverse: 9 // 3 * 9 = 27 = 1 mod 13
   });
 });
 
-test('buildPlotInfo: factorizations and gcds with omega - 1, colors and the order', () => {
+test('buildPlotInfo: factorizations and the gcd with omega - 1', () => {
   const info = buildPlotInfo({ n: 12, w: 7, c: 4, order: 2, ...origin });
   assert.equal(info.factorsN, '2^2 · 3');
   assert.equal(info.factorsOmegaMinusOne, '2 · 3');
   assert.equal(info.gcdOmegaMinusOne, 6);
-  assert.equal(info.gcdColorsN, 4);
-  assert.equal(info.gcdColorsOrder, 2);
   assert.equal(info.omegaInverse, 7); // 7 * 7 = 49 = 1 mod 12
 });
 
@@ -60,13 +51,6 @@ test('buildPlotInfo: omega = 1 has omega - 1 = 0', () => {
   assert.equal(info.factorsOmega, '1');
   assert.equal(info.factorsOmegaMinusOne, '0');
   assert.equal(info.gcdOmegaMinusOne, 12);
-});
-
-test('setPlotInfoColorCount updates c and its gcds, and nothing else', () => {
-  const info = buildPlotInfo({ n: 12, w: 5, c: 2, order: 2, ...origin });
-  const before = { ...info };
-  setPlotInfoColorCount(info, 3);
-  assert.deepEqual(info, { ...before, c: 3, gcdColorsN: 3, gcdColorsOrder: 1 });
 });
 
 test('buildStatusText lists the metadata, one line each', () => {
@@ -80,8 +64,6 @@ test('buildStatusText lists the metadata, one line each', () => {
       'ord_N(omega): 4',
       'distinct visible: 22801 / 91205',
       'gcd(N, omega - 1): 5',
-      'gcd(colors, N): 5',
-      'gcd(colors, ord_N(omega)): 1',
       'omega inverse mod N: ' + info.omegaInverse
     ].join('\n')
   );

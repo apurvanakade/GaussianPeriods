@@ -10,7 +10,7 @@ import { validateInput, validateRecolorInput } from './validation.js';
 import { resetViewport } from './viewport.js';
 import { computeAsync, terminateWorker } from './worker-manager.js';
 import { getParamsFromUrl } from './url-state.js';
-import { buildPlotInfo, setPlotInfoColorCount, buildStatusText } from './plot-info.js';
+import { buildPlotInfo, buildStatusText } from './plot-info.js';
 import { saveView, onHistoryNavigate } from './history.js';
 import { generateColorPreviews } from './color-filter.js';
 import { syncPresetSelection } from './preset-gallery.js';
@@ -133,7 +133,7 @@ function recolorCurrentPlot({ save = true, selectedColors = [] } = {}) {
   if (!validateRecolorInput(newC, info.n, ui.statusText)) return;
 
   setColorCount(state, newC);
-  setPlotInfoColorCount(info, newC);
+  info.c = newC;
 
   generateColorPreviews(selectedColors);
   if (save) saveView();

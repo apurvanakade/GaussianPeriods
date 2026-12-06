@@ -1,5 +1,5 @@
 // Metadata of the plot on screen (state.plot.current): n, omega, colors, the
-// order of omega, and the prime factorizations, gcds and inverse of omega
+// order of omega, and the prime factorizations, gcd and inverse of omega
 // shown in the status panel, and the status panel's text. Pure functions;
 // plotting.js keeps it current.
 
@@ -28,21 +28,13 @@ export function buildPlotInfo({ n, w, c, order, distinctCount }) {
     factorsOmega: formatFactorization(w),
     factorsOmegaMinusOne: formatFactorization(w - 1),
     gcdOmegaMinusOne: gcd(w - 1, n),
-    gcdColorsN: gcd(c, n),
-    gcdColorsOrder: gcd(c, order),
     omegaInverse: modInverse(w, n)
   };
 }
 
-// Update plot metadata from buildPlotInfo for a new color count c.
-export function setPlotInfoColorCount(info, c) {
-  info.c = c;
-  info.gcdColorsN = gcd(c, info.n);
-  info.gcdColorsOrder = gcd(c, info.order);
-}
-
 // The status panel's text for plot metadata from buildPlotInfo. gcd(N, omega)
-// is not listed: a plot needs it to be 1 (validation.js).
+// is not listed: a plot needs it to be 1 (validation.js). Nothing listed
+// depends on the color count.
 export function buildStatusText(info) {
   return [
     `N = ${info.factorsN}`,
@@ -51,8 +43,6 @@ export function buildStatusText(info) {
     `ord_N(omega): ${info.order}`,
     `distinct visible: ${info.distinctCount} / ${info.n}`,
     `gcd(N, omega - 1): ${info.gcdOmegaMinusOne}`,
-    `gcd(colors, N): ${info.gcdColorsN}`,
-    `gcd(colors, ord_N(omega)): ${info.gcdColorsOrder}`,
     `omega inverse mod N: ${info.omegaInverse}`
   ].join('\n');
 }
