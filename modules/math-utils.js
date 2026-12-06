@@ -19,6 +19,23 @@ export function modInverse(w, n) {
   return oldR === 1 ? ((oldS % n) + n) % n : null;
 }
 
+// The prime factorization of a safe integer m by trial division: [prime,
+// exponent] pairs, primes increasing. Empty for m < 2.
+export function factorize(m) {
+  const factors = [];
+  for (let p = 2; p * p <= m; p += p === 2 ? 1 : 2) {
+    if (m % p !== 0) continue;
+    let exponent = 0;
+    do {
+      m /= p;
+      exponent++;
+    } while (m % p === 0);
+    factors.push([p, exponent]);
+  }
+  if (m > 1) factors.push([m, 1]);
+  return factors;
+}
+
 // The number of distinct points reals[k] + i imags[k] to 6 decimal places: of
 // distinct strings `${reals[k].toFixed(6)},${imags[k].toFixed(6)}`, counted
 // without building them. Each coordinate becomes the integer fixedKey gives,

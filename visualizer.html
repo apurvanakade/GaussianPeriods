@@ -44,22 +44,7 @@
             </div>
           </div>
         </div>
-        <div
-          id="animationCounter"
-          style="
-            position: absolute;
-            top: 1rem;
-            left: 1rem;
-            font-size: 0.85rem;
-            color: #fff;
-            font-family: Georgia, 'Times New Roman', serif;
-            background: rgba(0, 0, 0, 0.6);
-            padding: 0.4rem 0.6rem;
-            border-radius: 4px;
-            border: 1px solid #444;
-          "
-          hidden
-        ></div>
+        <div id="animationCounter" hidden></div>
         <div id="tooltip"></div>
         <div class="canvas-toolbar">
           <button class="toolbar-btn" id="downloadPngBtn" title="Download plot as PNG">
@@ -222,21 +207,36 @@
 
           <button id="plotButton">Plot</button>
 
-          <label>Track k<input id="kInput" type="text" placeholder="Enter k value" /></label>
-
-          <label>
-            <div class="label-with-info">
-              Track k (slider)
-              <span id="kSliderValue">(enter n first)</span>
+          <div class="track-k">
+            <div class="track-k-row">
+              <label class="switch"><input id="trackToggle" type="checkbox" />Track k</label>
+              <input id="kInput" type="text" value="0" aria-label="k to track" disabled />
             </div>
-            <div class="slider-container">
-              <input id="kSlider" type="range" min="0" max="0" step="1" value="0" disabled />
-            </div>
-          </label>
+            <p id="trackedPoint" class="tracked-point" role="status" hidden></p>
+          </div>
 
           <div class="playback-controls">
-            <button id="playButton" type="button">▶ Play</button>
-            <button id="pauseButton" type="button" hidden>⏸ Pause</button>
+            <div class="playback-buttons">
+              <button id="playButton" type="button">▶ Play</button>
+              <button id="stopButton" type="button" disabled>■ Stop</button>
+            </div>
+            <label>
+              <div class="label-with-info">
+                Progress
+                <span id="progressValue"></span>
+              </div>
+              <div class="slider-container">
+                <input
+                  id="progressSlider"
+                  type="range"
+                  min="1"
+                  max="1"
+                  step="1"
+                  value="1"
+                  disabled
+                />
+              </div>
+            </label>
             <label>
               Speed
               <div class="slider-container">

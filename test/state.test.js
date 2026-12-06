@@ -17,10 +17,11 @@ const pts = (n) => ({
   imags: new Float64Array(n)
 });
 
-// A paused animation partway through its run.
-function pausedPartway(state) {
+// An animation partway through its run, its progress bar being dragged.
+function seekingPartway(state) {
   Object.assign(state.animation, {
-    isPlaying: false,
+    isPlaying: true,
+    seeking: true,
     k: 5,
     startTime: 100,
     elapsedTime: 400,
@@ -58,13 +59,14 @@ test('cancelAnimationLoop cancels the pending frame once', (t) => {
 
 test('resetAnimationState rewinds to the start and keeps the speed', () => {
   const state = createState();
-  pausedPartway(state);
+  seekingPartway(state);
   state.animation.speed = 3;
   resetAnimationState(state);
   assert.deepEqual(
     { ...state.animation },
     {
       isPlaying: false,
+      seeking: false,
       k: 0,
       speed: 3,
       startTime: null,
@@ -77,7 +79,7 @@ test('resetAnimationState rewinds to the start and keeps the speed', () => {
 
 test("resetPlotState sets the points and colors, and forgets the old plot's k and animation", () => {
   const state = createState();
-  pausedPartway(state);
+  seekingPartway(state);
   state.plot.trackedK = 3;
   const points = pts(6);
   resetPlotState(state, points, 4);

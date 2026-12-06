@@ -14,8 +14,9 @@ The goal is simple: make a fairly abstract number-theory object feel concrete, e
 - Plot Gaussian periods from your own `n`, `omega`, and `colors` values
 - Pan, zoom, box-zoom, and reset the view
 - Hover over points to inspect coordinates
-- Track a specific `k` with both an input box and a slider
-- Animate the plot point-by-point with adjustable speed
+- Track a specific `k`: switch tracking on, type `k`, and its point is ringed and its coordinates shown
+- Animate the plot point-by-point with adjustable speed: play, pause, stop, or drag the progress bar to any point
+- Read the summary: the prime factorizations of `N`, `omega` and `omega - 1`, the order of `omega`, and related gcds
 - Filter the view by color groups using the preview strip
 - Download the current plot as a PNG, as shown or on a white background for printing
 - Download the computed data as a CSV

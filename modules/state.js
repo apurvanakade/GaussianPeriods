@@ -18,7 +18,7 @@ export function createState() {
     plot: {
       reals: new Float64Array(0),
       imags: new Float64Array(0),
-      current: null, // metadata of the plot on screen: n, w, c, order, distinctCount, gcds, omegaInverse, computeTime (no points); null before the first plot
+      current: null, // metadata of the plot on screen: n, w, c, order, distinctCount, factorizations, gcds, omegaInverse (no points); null before the first plot
       colorCount: 3, // number of color classes (c)
       palette: [], // CSS color of each color class; buildPalette(colorCount)
       trackedK: null // k highlighted with a ring, or null
@@ -76,6 +76,7 @@ export function createState() {
     // Animation that draws the points one k at a time.
     animation: {
       isPlaying: false,
+      seeking: false, // the progress bar is being dragged during play: the loop waits for its release
       k: 0, // number of points shown; 0 shows them all (stopped)
       speed: 1, // multiplier of config.js's ANIMATION_POINTS_PER_SECOND, from the speed slider
       startTime: null, // rAF timestamp the current run counts from; null until its first frame
@@ -102,6 +103,7 @@ export function resetAnimationState(state) {
   cancelAnimationLoop(state);
   const { animation } = state;
   animation.isPlaying = false;
+  animation.seeking = false;
   animation.k = 0;
   animation.startTime = null;
   animation.elapsedTime = 0;

@@ -14,7 +14,7 @@ import { buildPlotInfo, setPlotInfoColorCount, buildStatusText } from './plot-in
 import { saveView, onHistoryNavigate } from './history.js';
 import { generateColorPreviews } from './color-filter.js';
 import { syncPresetSelection } from './preset-gallery.js';
-import { setAnimationUI } from './animation.js';
+import { syncAnimationUI } from './animation.js';
 import { resetKTracking } from './k-tracking.js';
 
 const RECOLOR_DEBOUNCE_MS = 300;
@@ -88,7 +88,6 @@ export function plot({ url = 'push', selectedColors = [] } = {}) {
   if (!validateInput(n, w, c, statusText)) return;
   syncPresetSelection(n, w, c);
 
-  const t0 = performance.now();
   statusText.textContent = 'Computing...';
   setLoadingState(true, { n, w, c });
 
@@ -100,16 +99,15 @@ export function plot({ url = 'push', selectedColors = [] } = {}) {
       return;
     }
 
-    const { reals, imags, order, distinctCount, computedAt } = result;
-    const computeTime = computedAt - t0;
+    const { reals, imags, order, distinctCount } = result;
     resetPlotState(state, { reals, imags }, c);
-    resetKTracking(n);
-    setAnimationUI(false);
+    resetKTracking();
+    syncAnimationUI();
 
     // Build the strip first: it settles the selection that goes into the URL.
     generateColorPreviews(selectedColors);
 
-    const info = buildPlotInfo({ n, w, c, order, distinctCount, computeTime });
+    const info = buildPlotInfo({ n, w, c, order, distinctCount });
     state.plot.current = info;
     if (url !== 'none') saveView({ replace: url === 'replace' });
     statusText.textContent = buildStatusText(info);
