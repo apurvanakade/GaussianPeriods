@@ -26,8 +26,8 @@ function browserEnv() {
 }
 
 // The reduced-motion media query, for code that only needs to check it.
-export function reducedMotionQuery(matchMedia = (query) => globalThis.matchMedia(query)) {
-  return matchMedia(REDUCED_MOTION_QUERY);
+export function reducedMotionQuery() {
+  return globalThis.matchMedia(REDUCED_MOTION_QUERY);
 }
 
 // target: the element whose visibility gates the loop.
@@ -42,16 +42,19 @@ export function createAnimationLoop({ target, frame, still, immediate = true, en
   let intersecting = true; // until the observer's first report
   let pageVisible = document.visibilityState !== 'hidden';
   let handle = null;
-  let lastTimestamp = null; // of the last frame run
+  let destroyed = false;
+  // The time of the last frame run (or still drawn): a loop that starts
+  // paused or still resumes from its start time.
+  let lastTimestamp = env.now();
+  let time = lastTimestamp;
   let pausedTime = 0;
   let resuming = false;
-  let time = 0;
 
-  const shouldRun = () => intersecting && pageVisible && !motion.matches;
+  const shouldRun = () => !destroyed && intersecting && pageVisible && !motion.matches;
 
   const tick = (timestamp) => {
     handle = null;
-    if (resuming && lastTimestamp !== null) {
+    if (resuming) {
       pausedTime += Math.max(0, timestamp - lastTimestamp - FRAME_MS);
     }
     resuming = false;
@@ -96,8 +99,6 @@ export function createAnimationLoop({ target, frame, still, immediate = true, en
   if (motion.matches) {
     still(time);
   } else if (immediate && shouldRun()) {
-    lastTimestamp = env.now();
-    time = lastTimestamp;
     frame(time);
   }
   update();
@@ -110,6 +111,7 @@ export function createAnimationLoop({ target, frame, still, immediate = true, en
     // Total time spent paused, for animations driven by another clock.
     get pausedTime() { return pausedTime; },
     destroy() {
+      destroyed = true;
       if (handle !== null) env.cancelAnimationFrame(handle);
       handle = null;
       observer?.disconnect();

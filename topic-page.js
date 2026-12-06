@@ -14,6 +14,7 @@ class CosmicBackground {
     this.ctx = canvas.getContext("2d");
     this.particles = [];
     this.loop = null;
+    this.clock = null; // the pulse clock of the last frame
     this.resize();
     this.initParticles();
     // Runs while the tab is visible; with reduced motion it draws the
@@ -51,11 +52,13 @@ class CosmicBackground {
     }
   }
 
-  // Draws the particles, first moving them one step if move is set. They
-  // pulse with the clock, less the time the loop spent paused.
+  // Draws the particles, first moving them one step if move is set (a new
+  // frame) and as they were if not. They pulse with the clock, less the time
+  // the loop spent paused.
   draw(move) {
     this.ctx.clearRect(0, 0, this.width, this.height);
-    const now = Date.now() - (this.loop ? this.loop.pausedTime : 0);
+    if (move || this.clock === null) this.clock = Date.now() - (this.loop ? this.loop.pausedTime : 0);
+    const now = this.clock;
 
     this.particles.forEach((particle) => {
       if (move) {

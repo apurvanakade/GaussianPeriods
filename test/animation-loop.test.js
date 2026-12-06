@@ -190,6 +190,53 @@ test('follows the reduced-motion preference as it changes', () => {
   assert.ok(Math.abs(r.frames[1] - (1016 + 1000 / 60)) < 1e-9, 'resumes without a jump');
 });
 
+test('a loop that starts with reduced motion resumes from its start time when it is turned off', () => {
+  const fake = fakeEnv({ reduced: true });
+  const r = recorder();
+  createAnimationLoop({ target: {}, ...r, immediate: false, env: fake.env });
+  assert.deepEqual(r.stills, [1000], 'the still is drawn at the start time');
+  fake.wait(60000);
+  fake.setReduced(false);
+  fake.frame(16);
+  assert.ok(Math.abs(r.frames[0] - (1000 + 1000 / 60)) < 1e-9, `first frame at ${r.frames[0]}`);
+});
+
+test('a loop that starts on a hidden page resumes from its start time', () => {
+  const fake = fakeEnv({ hidden: true });
+  const r = recorder();
+  createAnimationLoop({ target: {}, ...r, immediate: false, env: fake.env });
+  fake.wait(60000);
+  fake.setHidden(false);
+  fake.frame(16);
+  assert.ok(Math.abs(r.frames[0] - (1000 + 1000 / 60)) < 1e-9, `first frame at ${r.frames[0]}`);
+});
+
+test('reduced motion turned on while paused off screen still draws the still frame', () => {
+  const fake = fakeEnv();
+  const r = recorder();
+  createAnimationLoop({ target: {}, ...r, env: fake.env });
+  fake.setIntersecting(false);
+  fake.setReduced(true);
+  assert.equal(r.stills.length, 1);
+  fake.setIntersecting(true);
+  assert.equal(fake.pending, 0, 'coming back on screen does not start it');
+});
+
+test('falls back to MediaQueryList.addListener', () => {
+  const fake = fakeEnv();
+  const listeners = new Set();
+  const legacy = { matches: false, addListener: (fn) => listeners.add(fn), removeListener: (fn) => listeners.delete(fn) };
+  const r = recorder();
+  const loop = createAnimationLoop({ target: {}, ...r, env: { ...fake.env, matchMedia: () => legacy } });
+  assert.equal(listeners.size, 1);
+  legacy.matches = true;
+  for (const fn of listeners) fn();
+  assert.equal(loop.running, false);
+  assert.equal(r.stills.length, 1);
+  loop.destroy();
+  assert.equal(listeners.size, 0);
+});
+
 test('without IntersectionObserver it only follows visibility and motion', () => {
   const fake = fakeEnv({ observer: false });
   const r = recorder();
@@ -197,6 +244,18 @@ test('without IntersectionObserver it only follows visibility and motion', () =>
   assert.equal(loop.running, true);
   fake.setHidden(true);
   assert.equal(loop.running, false);
+});
+
+test('destroy from inside a frame stops the loop', () => {
+  const fake = fakeEnv();
+  let loop = null;
+  let frames = 0;
+  loop = createAnimationLoop({ target: {}, frame: () => { frames++; if (frames === 2) loop.destroy(); }, still: () => {}, env: fake.env });
+  fake.frame();
+  fake.frame();
+  fake.frame();
+  assert.equal(frames, 2);
+  assert.equal(fake.pending, 0);
 });
 
 test('destroy stops the loop and removes its listeners', () => {

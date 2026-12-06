@@ -383,6 +383,7 @@ body.landing-page {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  /* html .examples-carousel outranks the later .examples-carousel rule. */
   html,
   html .examples-carousel {
     scroll-behavior: auto;
