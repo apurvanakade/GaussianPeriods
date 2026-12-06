@@ -18,11 +18,15 @@ export function initCanvasGestures({ canvas, state, draw, redraw }) {
   attachPinch(deps);
 }
 
+// While box-zoom mode is on, a left drag draws the box (zoom-controls.js) and
+// does not pan. zoom-controls.js stops the event in the capture phase, but
+// browsers that run a target's listeners in registration order would still
+// call this mousedown and start a pan nothing ends; so check the mode here too.
 function attachPan({ canvas, viewport, interaction, redraw }) {
-  const { drag } = interaction;
+  const { drag, boxZoom } = interaction;
 
   canvas.addEventListener('mousedown', (e) => {
-    if (e.button !== 0) return;
+    if (e.button !== 0 || boxZoom.active) return;
     drag.active = true;
     drag.startX = e.clientX;
     drag.startY = e.clientY;
@@ -99,20 +103,27 @@ function attachRightClick({ canvas, viewport, draw }) {
   });
 }
 
+// Two fingers zoom by the change in their distance since the last touch
+// event, about their midpoint: spreading them to twice the distance doubles
+// the zoom, and fingers held still leave it unchanged.
 function attachPinch({ canvas, viewport, interaction, draw }) {
   const { pinch } = interaction;
+
+  // Record the touches' distance and midpoint (canvas pixels) in pinch.
+  function measure(e) {
+    const [t0, t1] = e.touches;
+    const rect = canvas.getBoundingClientRect();
+    pinch.dist = Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY);
+    pinch.centerX = (t0.clientX + t1.clientX) / 2 - rect.left;
+    pinch.centerY = (t0.clientY + t1.clientY) / 2 - rect.top;
+  }
 
   canvas.addEventListener(
     'touchstart',
     (e) => {
       if (e.touches.length === 2) {
         e.preventDefault();
-        const t0 = e.touches[0],
-          t1 = e.touches[1];
-        pinch.dist = Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY);
-        const rect = canvas.getBoundingClientRect();
-        pinch.centerX = (t0.clientX + t1.clientX) / 2 - rect.left;
-        pinch.centerY = (t0.clientY + t1.clientY) / 2 - rect.top;
+        measure(e);
       }
     },
     { passive: false }
@@ -123,17 +134,12 @@ function attachPinch({ canvas, viewport, interaction, draw }) {
     (e) => {
       if (e.touches.length === 2 && pinch.dist !== null) {
         e.preventDefault();
-        const t0 = e.touches[0],
-          t1 = e.touches[1];
-        const dist = Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY);
-        const ratio = dist / pinch.dist;
-        pinch.dist = dist;
-
-        const rect = canvas.getBoundingClientRect();
-        pinch.centerX = (t0.clientX + t1.clientX) / 2 - rect.left;
-        pinch.centerY = (t0.clientY + t1.clientY) / 2 - rect.top;
-
-        zoomAt(viewport, pinch.centerX, pinch.centerY, viewport.zoomFactor * ratio * 2.0);
+        const lastDist = pinch.dist;
+        measure(e);
+        // Two touches at one point have no distance to scale by.
+        if (lastDist === 0 || pinch.dist === lastDist) return;
+        const ratio = pinch.dist / lastDist;
+        zoomAt(viewport, pinch.centerX, pinch.centerY, viewport.zoomFactor * ratio);
         draw();
       }
     },
