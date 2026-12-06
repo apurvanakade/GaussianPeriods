@@ -1,3 +1,10 @@
+// The topic pages' entry point (roots-of-unity.html and the other topic pages):
+// renders the page for body[data-topic] from topic-content.js and starts the
+// background. A module script runs after the deferred KaTeX scripts, so
+// renderMathInElement is defined by then.
+
+import { TOPIC_PAGE_CONTENT } from "./topic-content.js";
+
 class CosmicBackground {
   constructor(canvas) {
     this.canvas = canvas;
@@ -131,7 +138,7 @@ function createReferenceGrid(references) {
 }
 
 function createRelatedGrid(topicKey) {
-  const relatedTopics = Object.entries(window.TOPIC_PAGE_CONTENT)
+  const relatedTopics = Object.entries(TOPIC_PAGE_CONTENT)
     .filter(([key]) => key !== topicKey)
     .map(([key, topic]) => {
       const fileName = `${key}.html`;
@@ -160,7 +167,7 @@ function createRelatedGrid(topicKey) {
 }
 
 function renderTopicPage(topicKey) {
-  const topic = window.TOPIC_PAGE_CONTENT[topicKey];
+  const topic = TOPIC_PAGE_CONTENT[topicKey];
   const mountPoint = document.getElementById("topicPage");
 
   if (!topic || !mountPoint) {

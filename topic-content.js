@@ -1,4 +1,6 @@
-window.TOPIC_PAGE_CONTENT = {
+// The topic pages' content, keyed by each page's data-topic (its file name).
+
+export const TOPIC_PAGE_CONTENT = {
   "roots-of-unity": {
     title: "Roots of Unity",
     eyebrow: "Mathematical Foundation",
