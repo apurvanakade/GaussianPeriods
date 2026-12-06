@@ -124,8 +124,9 @@ main {
   grid-auto-rows: var(--cell);
   grid-auto-flow: dense;
   gap: var(--mosaic-gap);
-  /* Cuts the tiles' lines off at the wall's edge. */
+  /* Cuts the tiles' lines off at the wall's edge; one line ends the wall. */
   overflow: clip;
+  border-bottom: var(--mosaic-gap) solid var(--mosaic-line);
   /* index.html#examples (the visualizer's Gallery link) lands below the navbar. */
   scroll-margin-top: var(--nav-height);
 }
