@@ -15,6 +15,12 @@
   --canvas-tracked-ring: #ffff00;
   --canvas-box-zoom-stroke: rgba(255, 255, 255, 0.5);
   --canvas-box-zoom-fill: rgba(255, 255, 255, 0.1);
+  /* The light PNG download, for printing (export.js draws it on a canvas of
+     its own; the plot on screen stays dark). */
+  --canvas-export-light-bg: #fff;
+  --canvas-export-light-axes: rgba(0, 0, 0, 0.35);
+  --canvas-export-light-grid: rgba(0, 0, 0, 0.12);
+  --canvas-export-light-tracked-ring: #000;
 }
 
 body {

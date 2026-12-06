@@ -18,7 +18,7 @@ The goal is simple: make a fairly abstract number-theory object feel concrete, e
 - Track a specific `k` with both an input box and a slider
 - Animate the plot point-by-point with adjustable speed
 - Filter the view by color groups using the preview strip
-- Download the current plot as a PNG
+- Download the current plot as a PNG, as shown or on a white background for printing
 - Download the computed data as a CSV
 - Share a state through URL parameters
 

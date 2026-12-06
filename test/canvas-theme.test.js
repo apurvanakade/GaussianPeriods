@@ -1,7 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { CANVAS_THEME_PROPERTIES, readCanvasTheme } from '../modules/canvas-theme.js';
+import {
+  CANVAS_THEME_PROPERTIES,
+  LIGHT_EXPORT_THEME_PROPERTIES,
+  readCanvasTheme
+} from '../modules/canvas-theme.js';
 
 const css = readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
 
@@ -39,5 +43,36 @@ test('styles.css defines every canvas property on :root', () => {
 test('styles.css sets the canvas properties only on :root, so both themes share them', () => {
   for (const property of Object.values(CANVAS_THEME_PROPERTIES)) {
     assert.equal(css.split(`${property}:`).length - 1, 1, property);
+  }
+});
+
+// The value styles.css gives a custom property on :root.
+function rootValue(name) {
+  const start = css.indexOf('\n:root {');
+  const rules = css.slice(start, css.indexOf('}', start));
+  const match = rules.match(new RegExp(`${name}:([^;]*);`));
+  assert.ok(match, name);
+  return match[1];
+}
+
+test('the light export colors: white background, dark axes, grid and ring', () => {
+  assert.deepEqual(readCanvasTheme(rootValue, LIGHT_EXPORT_THEME_PROPERTIES), {
+    background: '#fff',
+    axes: 'rgba(0, 0, 0, 0.35)',
+    grid: 'rgba(0, 0, 0, 0.12)',
+    trackedRing: '#000'
+  });
+});
+
+test('styles.css sets the light export properties once, on :root', () => {
+  for (const property of Object.values(LIGHT_EXPORT_THEME_PROPERTIES)) {
+    assert.equal(css.split(`${property}:`).length - 1, 1, property);
+  }
+});
+
+test('the light export colors are all different properties from the canvas colors', () => {
+  const canvas = new Set(Object.values(CANVAS_THEME_PROPERTIES));
+  for (const property of Object.values(LIGHT_EXPORT_THEME_PROPERTIES)) {
+    assert.ok(!canvas.has(property), property);
   }
 });
