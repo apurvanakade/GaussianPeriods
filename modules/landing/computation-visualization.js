@@ -63,7 +63,7 @@ export class ComputationVisualization extends DemoCanvas {
     html += `<div style="color: #aaa; margin-bottom: 1rem;">where r ∈ {${this.residues.join(', ')}}</div>`;
     html += `<div style="color: #fff; font-weight: 500;">Terms:</div>`;
 
-    pointData.terms.forEach((term, i) => {
+    pointData.terms.forEach((term) => {
       html += `<div style="color: #bbb; font-size: 0.9rem; margin: 0.3rem 0;">`;
       html += `ζ<sub>12</sub><sup>${term.idx}</sup> = ${term.real.toFixed(2)} + ${term.imag.toFixed(2)}i`;
       html += `</div>`;
@@ -154,9 +154,6 @@ export class ComputationVisualization extends DemoCanvas {
       Math.ceil((frameInPoint / termsRevealDuration) * pointData.terms.length)
     );
 
-    let cumulativeReal = 0;
-    let cumulativeImag = 0;
-
     for (let i = 0; i < termsToShow; i++) {
       const term = pointData.terms[i];
       const color = colors[i % colors.length];
@@ -179,9 +176,6 @@ export class ComputationVisualization extends DemoCanvas {
       this.ctx.beginPath();
       this.ctx.arc(termX, termY, 4, 0, Math.PI * 2);
       this.ctx.fill();
-
-      cumulativeReal += term.real;
-      cumulativeImag += term.imag;
     }
 
     // Draw cumulative sum (result) for current point

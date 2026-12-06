@@ -6,7 +6,7 @@
     try {
       const storedTheme = window.localStorage.getItem(storageKey);
       return storedTheme === "light" || storedTheme === "dark" ? storedTheme : "dark";
-    } catch (error) {
+    } catch {
       return "dark";
     }
   }
@@ -28,7 +28,7 @@
     if (persist) {
       try {
         window.localStorage.setItem(storageKey, theme);
-      } catch (error) {
+      } catch {
         // The theme still works when storage is unavailable.
       }
     }

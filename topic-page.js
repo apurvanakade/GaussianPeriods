@@ -2,6 +2,7 @@
 // renders the page for body[data-topic] from topic-content.js and starts the
 // background. A module script runs after the deferred KaTeX scripts, so
 // renderMathInElement is defined by then.
+/* global renderMathInElement */
 
 import { TOPIC_PAGE_CONTENT } from "./topic-content.js";
 import { createAnimationLoop } from "./modules/animation-loop.js";

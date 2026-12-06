@@ -14,7 +14,7 @@ await import('../worker.js');
 // The messages the worker posts for data.
 function send(data) {
   posted.length = 0;
-  self.onmessage({ data });
+  globalThis.self.onmessage({ data });
   return [...posted];
 }
 
