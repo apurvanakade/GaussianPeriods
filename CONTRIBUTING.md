@@ -10,7 +10,7 @@ Serve the folder with any static server, for example:
 python3 -m http.server 8000
 ```
 
-Then open <http://localhost:8000/> (landing page) or <http://localhost:8000/visualizer.html>.
+Then open <http://localhost:8000/> (landing page), <http://localhost:8000/visualizer.html>, or a topic page (`roots-of-unity.html`, `character-grouping.html`, `minimal-polynomial.html`).
 
 Opening the HTML files straight from disk (`file://`) does not work: browsers refuse to load ES modules and module workers from `file://` URLs.
 
@@ -22,23 +22,26 @@ You need Node 24. Install the development tools once:
 npm ci
 ```
 
-| Command                | What it does                                      |
-| ---------------------- | ------------------------------------------------- |
-| `npm test`             | Unit tests (`node --test`, files in `test/`)      |
-| `npm run lint`         | ESLint, including `no-unused-vars`                |
-| `npm run format:check` | Checks that every file is formatted with Prettier |
-| `npm run format`       | Formats every file with Prettier                  |
+| Command                | What it does                                         |
+| ---------------------- | ---------------------------------------------------- |
+| `npm test`             | Unit tests (`node --test`, files in `test/`)         |
+| `npm run lint`         | ESLint, including `no-unused-vars`                   |
+| `npm run format:check` | Checks the files' formatting (see `.prettierignore`) |
+| `npm run format`       | Formats the files with Prettier                      |
 
 CI runs `lint`, `format:check` and `test` on every push and pull request. Run them before you open a pull request.
 
 `npm test` needs no installed packages, so it works without `npm ci`.
 
+Tests are `test/<module>.test.js`, using `node:test` and `node:assert/strict`. Run one file with `node --test test/<module>.test.js`.
+
 ## Conventions
 
-- Code that can run without a page (the computation, the math helpers, input checks, plot metadata) lives in its own module under `modules/` and has unit tests.
-- No module touches the page when it is imported. `visualizer.js`, `landing.js` and `topic-page.js` find the page's elements and hand them to the modules.
+- Code that can run without a page (the computation, the math helpers, input checks, plot metadata) lives in its own module under `modules/` and should have unit tests.
+- No module touches the page when it is imported. `visualizer.js`, `landing.js` and `topic-page.js` find the page's elements and hand them to the modules. `theme.js` is a classic script in `<head>` that applies the saved theme before the page renders.
+- `worker.js` runs `modules/gaussian-periods.js`, `modules/math-utils.js` and `modules/config.js` in a module worker, so those may use only globals that browsers, workers and Node share (no `window` or `document`). If `worker.js` gains an import, add the module to `workerModules` in `eslint.config.js`.
 - Limits, defaults and the gallery presets live in `modules/config.js`. The landing page's gallery is built from those presets.
-- Canvas colors are CSS custom properties in `styles.css`, read by `modules/canvas-theme.js`.
+- The visualizer's canvas colors (background, axes, grid, tracked ring, box zoom) are CSS custom properties in `styles.css`, read by `modules/canvas-theme.js`. Point colors come from `buildPalette` in `modules/color-utils.js`.
 
 ## Git blame
 
