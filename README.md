@@ -33,7 +33,10 @@ For larger computations, the visualizer now shows a loading placeholder instead 
   The main interactive plotting interface.
 
 - `landing.js` / `landing-styles.css`  
-  Logic and styling for the homepage experience.
+  Entry point and styling for the landing page. `landing.js` builds the gallery from the presets in `modules/config.js` and starts the demos in `modules/landing/`, one module per animation (the background, the unit circle, the grouped roots, the computation and the coloring demos), plus the equations, the gallery cards and the gallery carousel.
+
+- `roots-of-unity.html`, `character-grouping.html`, `minimal-polynomial.html` / `topic-page.js` / `topic-content.js`  
+  The topic pages: `topic-page.js` renders each page from its entry in `topic-content.js`.
 
 - `visualizer.js` / `styles.css`  
   Entry point and styling for the visualizer. `visualizer.js` only connects the modules.
@@ -54,14 +57,14 @@ For larger computations, the visualizer now shows a loading placeholder instead 
 
 This project does not need a build step.
 
-1. Open `index.html` to browse the landing page, or open `visualizer.html` directly.
+1. Serve the folder with a local server (for example `python3 -m http.server`), then open `index.html` to browse the landing page, or `visualizer.html` directly.
 2. Enter values for:
    - `n`
    - `omega`
    - `colors`
 3. Click `Plot`.
 
-If you want the browser to behave more consistently with modules and local assets, it is still a good idea to serve the folder through a simple local server.
+The pages load ES modules, which browsers do not load from `file://` URLs, so opening the HTML files directly from disk does not work.
 
 ## Input Notes
 

@@ -30,8 +30,9 @@ export const BIG_PLOT_HOVER_RADIUS = 5;
 // Points the animation adds per second at speed 1.
 export const ANIMATION_POINTS_PER_SECOND = 100;
 
-// The preset gallery, in display order. The landing page's gallery
-// (index.html) lists the same presets; test/presets.test.js keeps them equal.
+// The preset gallery, in display order: the visualizer's preset gallery and
+// the landing page's gallery (modules/landing/gallery.js) both show this list.
+// Each preset needs its image, images/gaussian-period-n<n>-w<w>-c<c>.png.
 export const GALLERY_PRESETS = [
   { n: 16383, w: 2, c: 3 },
   { n: 19565, w: 171, c: 5 },
