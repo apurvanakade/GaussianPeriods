@@ -91,7 +91,7 @@ function buildCards() {
     card.setAttribute('aria-pressed', 'false');
     card.setAttribute(
       'aria-label',
-      `Render n ${preset.n}, omega ${preset.w}, with ${preset.c} colors`
+      `Render N ${preset.n}, omega ${preset.w}, with ${preset.c} colors`
     );
 
     const imageWrap = document.createElement('span');

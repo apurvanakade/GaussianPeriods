@@ -54,7 +54,7 @@ For larger computations, the visualizer now shows a loading placeholder instead 
   Draws the mosaic's tile image for each preset into `images/thumbs/`. Run `node scripts/render-thumbnails.mjs` after adding a preset.
 
 - `images/`  
-  The visualizer gallery's images, the home page's tile images (`thumbs/`), favicon/title image, and UI assets.
+  The tile images (`thumbs/`) that the home page's mosaic and the visualizer's Examples panel show, the favicon/title image, and UI assets.
 
 ## Quick Start
 

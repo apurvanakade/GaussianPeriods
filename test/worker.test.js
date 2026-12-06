@@ -18,12 +18,20 @@ function send(data) {
   return [...posted];
 }
 
-test('worker posts { computed: true }, then the points, residues, order and distinct count, transferring the buffers', () => {
+test('worker posts { computed: true }, then the points, residues, order, distinct count and factorizations, transferring the buffers', () => {
   const messages = send({ n: 13, w: 3 });
   assert.equal(messages.length, 2);
   assert.deepEqual(messages[0], { message: { computed: true }, transfer: undefined });
   const { message, transfer } = messages[1];
-  assert.deepEqual(Object.keys(message), ['reals', 'imags', 'residues', 'order', 'distinctCount']);
+  assert.deepEqual(Object.keys(message), [
+    'reals',
+    'imags',
+    'residues',
+    'order',
+    'distinctCount',
+    'factors'
+  ]);
+  assert.deepEqual(message.factors, { n: [[13, 1]], omega: [[3, 1]], omegaMinusOne: [[2, 1]] });
   assert.equal(message.distinctCount, 5); // the period at k = 0 and the 4 coset periods
   assert.ok(message.reals instanceof Float64Array);
   assert.ok(message.imags instanceof Float64Array);
@@ -32,6 +40,35 @@ test('worker posts { computed: true }, then the points, residues, order and dist
   assert.equal(message.order, 3);
   assert.equal(message.reals.length, 13);
   assert.deepEqual(transfer, [message.reals.buffer, message.imags.buffer, message.residues.buffer]);
+});
+
+test('worker factors N, omega and omega - 1, including omega = 1 and a large prime omega', () => {
+  assert.deepEqual(send({ n: 91205, w: 39626 })[1].message.factors, {
+    n: [
+      [5, 1],
+      [17, 1],
+      [29, 1],
+      [37, 1]
+    ],
+    omega: [
+      [2, 1],
+      [19813, 1]
+    ],
+    omegaMinusOne: [
+      [5, 3],
+      [317, 1]
+    ]
+  });
+  assert.deepEqual(send({ n: 12, w: 1 })[1].message.factors, {
+    n: [
+      [2, 2],
+      [3, 1]
+    ],
+    omega: [],
+    omegaMinusOne: []
+  });
+  const prime = 9007199254740881; // the largest prime below 2^53
+  assert.deepEqual(send({ n: 13, w: prime })[1].message.factors.omega, [[prime, 1]]);
 });
 
 test('worker posts an error message for invalid input', () => {

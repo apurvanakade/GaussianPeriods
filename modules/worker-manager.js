@@ -13,8 +13,8 @@ function stopCurrent() {
 // Calls callback(result) or callback(null, error) once, unless a later call
 // to computeAsync or terminateWorker supersedes this computation first.
 // result is the worker's. The timeout covers computing the points (the
-// worker says when they are computed); counting the distinct ones after it
-// takes linear time.
+// worker says when they are computed), not counting the distinct ones and
+// factoring N, omega and omega - 1 after it.
 export function computeAsync(n, w, callback) {
   stopCurrent();
 

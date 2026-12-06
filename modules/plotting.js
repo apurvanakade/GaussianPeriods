@@ -99,7 +99,7 @@ export function plot({ url = 'push', selectedColors = [] } = {}) {
       return;
     }
 
-    const { reals, imags, order, distinctCount } = result;
+    const { reals, imags, order, distinctCount, factors } = result;
     resetPlotState(state, { reals, imags }, c);
     resetKTracking();
     syncAnimationUI();
@@ -107,7 +107,7 @@ export function plot({ url = 'push', selectedColors = [] } = {}) {
     // Build the strip first: it settles the selection that goes into the URL.
     generateColorPreviews(selectedColors);
 
-    const info = buildPlotInfo({ n, w, c, order, distinctCount });
+    const info = buildPlotInfo({ n, w, c, order, distinctCount, factors });
     state.plot.current = info;
     if (url !== 'none') saveView({ replace: url === 'replace' });
     statusText.textContent = buildStatusText(info);
