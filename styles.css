@@ -335,6 +335,15 @@ body.visualizer-fullscreen .navbar {
   pointer-events: all;
 }
 
+/* Keyboard focus on a toolbar button shows the toolbar as hover does. Only
+   :focus-visible, so a button clicked with the mouse does not keep the toolbar
+   shown after the pointer leaves. A rule of its own, so a browser without
+   :has() drops only this rule. */
+.canvas-toolbar:has(:focus-visible) {
+  opacity: 1;
+  pointer-events: all;
+}
+
 .canvas-wrap.is-loading .canvas-toolbar,
 .canvas-wrap.is-loading #tooltip,
 .canvas-wrap.is-loading #animationCounter {
@@ -394,7 +403,7 @@ body.visualizer-fullscreen .navbar {
   border-color: #fff;
 }
 
-.preset-gallery-toggle:focus-visible,
+.toolbar-btn:focus-visible,
 .preset-gallery-close:focus-visible,
 .preset-card:focus-visible {
   outline: 2px solid #fff;
