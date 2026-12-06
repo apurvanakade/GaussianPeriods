@@ -377,7 +377,8 @@ body.visualizer-fullscreen .navbar {
 
 /* Just below the toolbar, however many rows it has wrapped onto:
    preset-gallery.js keeps --toolbar-bottom (the toolbar's bottom edge in the
-   canvas) up to date. The fallback is a toolbar of one row. */
+   canvas) up to date. The fallback is a toolbar of one row: 1rem from the
+   top, 50px tall (a 32px button, 0.5rem padding and a 1px border each side). */
 .preset-gallery {
   position: absolute;
   top: calc(var(--toolbar-bottom, calc(1rem + 50px)) + 0.625rem);
