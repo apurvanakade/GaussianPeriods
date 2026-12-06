@@ -47,29 +47,6 @@
         <div id="animationCounter" hidden></div>
         <div id="tooltip"></div>
         <div class="canvas-toolbar">
-          <button class="toolbar-btn" id="downloadPngBtn" title="Download plot as PNG">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-              <path
-                d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"
-              />
-            </svg>
-          </button>
-          <button
-            class="toolbar-btn"
-            id="downloadLightPngBtn"
-            title="Download plot as PNG for printing (white background)"
-          >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path
-                d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z"
-              />
-            </svg>
-          </button>
-          <button class="toolbar-btn" id="downloadCsvBtn" title="Download data as CSV">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18h14v2H5z" />
-            </svg>
-          </button>
           <button class="toolbar-btn" id="resetAxisBtn" title="Reset axes">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
               <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z" />
@@ -117,31 +94,6 @@
               <line x1="15" y1="3" x2="15" y2="21"></line>
               <line x1="3" y1="9" x2="21" y2="9"></line>
               <line x1="3" y1="15" x2="21" y2="15"></line>
-            </svg>
-          </button>
-          <button
-            class="toolbar-btn preset-gallery-toggle"
-            id="presetGalleryToggle"
-            type="button"
-            title="Gallery examples"
-            aria-label="Open gallery examples"
-            aria-expanded="false"
-            aria-haspopup="dialog"
-            aria-controls="presetGalleryPanel"
-          >
-            <svg
-              width="17"
-              height="17"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.6"
-              aria-hidden="true"
-            >
-              <rect x="3" y="3" width="7" height="7"></rect>
-              <rect x="14" y="3" width="7" height="7"></rect>
-              <rect x="3" y="14" width="7" height="7"></rect>
-              <rect x="14" y="14" width="7" height="7"></rect>
             </svg>
           </button>
           <button class="toolbar-btn" id="fullscreenBtn" title="Toggle fullscreen">
@@ -203,9 +155,20 @@
 
           <label>omega<input id="wInput" type="text" min="1" /></label>
 
-          <label>colors<input id="cInput" type="text" min="1" /></label>
+          <div class="plot-row">
+            <label>colors<input id="cInput" type="text" min="1" /></label>
+            <button id="plotButton">Plot</button>
+          </div>
 
-          <button id="plotButton">Plot</button>
+          <button
+            id="presetGalleryToggle"
+            type="button"
+            aria-expanded="false"
+            aria-haspopup="dialog"
+            aria-controls="presetGalleryPanel"
+          >
+            Examples
+          </button>
 
           <div class="track-k">
             <div class="track-k-row">
@@ -244,6 +207,25 @@
                 <span id="speedValue">1.0x</span>
               </div>
             </label>
+          </div>
+        </div>
+
+        <div class="downloads">
+          <span class="downloads-label">Download</span>
+          <div class="downloads-buttons">
+            <button id="downloadPngBtn" type="button" title="Download the plot as a PNG">
+              PNG
+            </button>
+            <button
+              id="downloadLightPngBtn"
+              type="button"
+              title="Download the plot as a PNG on a white background, for printing"
+            >
+              Print PNG
+            </button>
+            <button id="downloadCsvBtn" type="button" title="Download the points as a CSV">
+              CSV
+            </button>
           </div>
         </div>
 

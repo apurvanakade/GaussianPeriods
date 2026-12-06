@@ -1,6 +1,7 @@
 // Owns the preset gallery: the panel of cards for config.js's presets over
-// the canvas (opening and closing it, marking the card of the plot on
-// screen), and handing a picked card to the caller.
+// the canvas (opened and closed by the Examples button in the controls,
+// marking the card of the plot on screen), and handing a picked card to the
+// caller.
 
 import { GALLERY_PRESETS } from './config.js';
 
@@ -17,18 +18,10 @@ export function initPresetGallery({ onPick }) {
     panel: document.getElementById('presetGalleryPanel'),
     close: document.getElementById('presetGalleryClose'),
     grid: document.getElementById('presetGalleryGrid'),
-    canvasWrap: document.querySelector('.canvas-wrap'),
-    toolbar: document.querySelector('.canvas-toolbar')
+    canvasWrap: document.querySelector('.canvas-wrap')
   };
 
   buildCards();
-
-  // The panel opens just below the toolbar, which wraps onto more rows when
-  // the canvas is narrow (styles.css reads --toolbar-bottom).
-  new ResizeObserver(() => {
-    const bottom = ui.toolbar.offsetTop + ui.toolbar.offsetHeight;
-    ui.canvasWrap.style.setProperty('--toolbar-bottom', `${bottom}px`);
-  }).observe(ui.toolbar);
 
   ui.toggle.addEventListener('click', () => {
     setPresetGalleryOpen(ui.panel.hidden);
