@@ -31,6 +31,9 @@ For larger computations, the visualizer now shows a loading placeholder instead 
 - `visualizer.html`  
   The main interactive plotting interface.
 
+- `site.css`  
+  Styling every page shares: the reset, the page's base colors and type, and the navbar, in both themes. Each page loads it before its own stylesheet.
+
 - `home.js` / `home.css`  
   Entry point and styling for the home page. `home.js` builds the mosaic's tiles from the presets in `modules/config.js` and starts the live tile, both in `modules/home/`.
 

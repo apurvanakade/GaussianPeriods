@@ -1,12 +1,7 @@
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
+/* The visualizer (visualizer.html). site.css, loaded first, has the reset, the
+   page's base styles and the navbar. */
 
 :root {
-  --visualizer-nav-height: 4.5rem;
-
   /* The plot canvas and the color strip's previews, in both themes
      (modules/canvas-theme.js reads these). */
   --canvas-bg: #000;
@@ -23,113 +18,13 @@
   --canvas-export-light-tracked-ring: #000;
 }
 
-body {
-  font-family: Georgia, 'Times New Roman', serif;
-  font-weight: 400;
-  background: #000;
-  color: #fff;
-  line-height: 1.6;
-}
-
-.navbar {
-  position: fixed;
-  top: 0;
-  width: 100%;
-  padding: 1rem 0;
-  background: rgba(0, 0, 0, 0.95);
-  border-bottom: 1px solid #333;
-  z-index: 1000;
-}
-
-.nav-container {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 2rem;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.nav-actions {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-}
-
-.logo {
-  color: #fff;
-  font-size: 1.3rem;
-  font-weight: 400;
-  letter-spacing: 0.15em;
-  text-decoration: none;
-}
-
-.nav-link {
-  padding: 0.4rem 1rem;
-  border: 1px solid #666;
-  border-radius: 4px;
-  color: #fff;
-  font-size: 0.95rem;
-  text-decoration: none;
-  transition:
-    color 0.2s ease,
-    border-color 0.2s ease;
-}
-
-.nav-link:hover {
-  color: #ccc;
-  border-color: #999;
-}
-
-.theme-toggle {
-  width: auto;
-  padding: 0.4rem 0.85rem;
-  border: 1px solid #888;
-  border-radius: 4px;
-  background: #111;
-  color: #fff;
-  font-family: Georgia, 'Times New Roman', serif;
-  font-size: 0.82rem;
-  line-height: 1.4;
-  letter-spacing: 0.04em;
-  cursor: pointer;
-  transition:
-    color 0.2s ease,
-    border-color 0.2s ease,
-    background 0.2s ease;
-}
-
-.theme-toggle:hover,
-.theme-toggle:active {
-  color: #aaa;
-  border-color: #444;
-  background: transparent;
-}
-
-.theme-toggle:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 3px;
-}
-
-.nav-actions .nav-link,
-.nav-actions .theme-toggle {
-  width: 7rem;
-  height: 2.35rem;
-  padding: 0.4rem 0.65rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.9rem;
-  line-height: 1.2;
-}
-
 body.visualizer-fullscreen .navbar {
   display: none;
 }
 
 .app {
-  height: calc(100vh - var(--visualizer-nav-height));
-  margin-top: var(--visualizer-nav-height);
+  height: calc(100vh - var(--nav-height));
+  margin-top: var(--nav-height);
   display: flex;
   flex-direction: row;
   gap: 2rem;
@@ -735,27 +630,6 @@ canvas {
   border-color: #555;
 }
 
-h1,
-.home-link {
-  margin: 0 0 0.5rem;
-  font-size: 1.6rem;
-  font-weight: 400;
-  letter-spacing: 0.08em;
-  text-align: center;
-  color: #fff;
-}
-
-.home-link {
-  display: block;
-  text-decoration: none;
-  cursor: pointer;
-  transition: color 0.2s ease;
-}
-
-.home-link:hover {
-  color: #ccc;
-}
-
 .grid {
   display: grid;
   grid-template-columns: 1fr;
@@ -1093,7 +967,7 @@ input[type='range']::-moz-range-thumb:hover {
   .app {
     flex-direction: column;
     height: auto;
-    min-height: calc(100vh - var(--visualizer-nav-height));
+    min-height: calc(100vh - var(--nav-height));
   }
 
   .controls {
@@ -1116,13 +990,13 @@ input[type='range']::-moz-range-thumb:hover {
 
   .preset-gallery-panel {
     position: fixed;
-    inset: calc(var(--visualizer-nav-height) + 1rem) 1rem 1rem;
+    inset: calc(var(--nav-height) + 1rem) 1rem 1rem;
     width: auto;
     max-height: none;
   }
 
   .preset-gallery-grid {
-    max-height: calc(100vh - var(--visualizer-nav-height) - 6.4rem);
+    max-height: calc(100vh - var(--nav-height) - 6.4rem);
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
@@ -1132,55 +1006,6 @@ input[type='range']::-moz-range-thumb:hover {
 
   .app.fullscreen .preset-gallery-grid {
     max-height: calc(100vh - 6.4rem);
-  }
-}
-
-@media (max-width: 560px) {
-  :root {
-    --visualizer-nav-height: 6.5rem;
-  }
-
-  .navbar {
-    padding: 0.7rem 0;
-  }
-
-  .nav-container {
-    padding: 0 1rem;
-    flex-direction: column;
-    gap: 0.55rem;
-  }
-
-  .nav-actions {
-    width: 100%;
-    justify-content: center;
-  }
-
-  .nav-actions .nav-link,
-  .nav-actions .theme-toggle {
-    width: min(7rem, calc((100vw - 4rem) / 3));
-  }
-}
-
-@media (max-width: 480px) {
-  :root {
-    --visualizer-nav-height: 5.5rem;
-  }
-
-  .logo {
-    font-size: 0.9rem;
-    letter-spacing: 0.06em;
-  }
-
-  .nav-actions {
-    gap: 0.4rem;
-  }
-
-  .nav-actions .nav-link,
-  .nav-actions .theme-toggle {
-    width: 5.4rem;
-    height: 2rem;
-    padding: 0.3rem 0.4rem;
-    font-size: 0.72rem;
   }
 }
 
@@ -1197,43 +1022,6 @@ input[type='range']::-moz-range-thumb:hover {
 }
 
 /* Light theme keeps the plot itself dark so its color scale remains legible. */
-html[data-theme='light'] body {
-  background: #f4f1e8;
-  color: #1c1a17;
-}
-
-html[data-theme='light'] .navbar {
-  background: rgba(244, 241, 232, 0.96);
-  border-bottom-color: #d5d0c4;
-}
-
-html[data-theme='light'] .logo {
-  color: #1c1a17;
-}
-
-html[data-theme='light'] .nav-link {
-  color: #27241f;
-  border-color: #aaa397;
-}
-
-html[data-theme='light'] .nav-link:hover {
-  color: #000;
-  border-color: #6e685e;
-}
-
-html[data-theme='light'] .theme-toggle {
-  color: #161411;
-  border-color: #777064;
-  background: #e8e3d8;
-}
-
-html[data-theme='light'] .theme-toggle:hover,
-html[data-theme='light'] .theme-toggle:active {
-  color: #5d574e;
-  border-color: #bcb5a8;
-  background: transparent;
-}
-
 html[data-theme='light'] .canvas-wrap {
   border-color: #aaa397;
   box-shadow: 0 18px 45px rgba(68, 61, 48, 0.12);
@@ -1251,14 +1039,6 @@ html[data-theme='light'] .controls {
 
 html[data-theme='light'] .controls:hover {
   border-color: #aaa397;
-}
-
-html[data-theme='light'] .home-link {
-  color: #1c1a17;
-}
-
-html[data-theme='light'] .home-link:hover {
-  color: #605a50;
 }
 
 html[data-theme='light'] label,
