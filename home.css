@@ -1,0 +1,441 @@
+/* The home page (index.html): the navbar, then a wall of plots, the mosaic.
+   The plots stay on black in the light theme too, as in the visualizer. */
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --nav-height: 4.5rem;
+  /* The mosaic's columns and the gap between its tiles. */
+  --mosaic-columns: 6;
+  --mosaic-gap: 2px;
+  /* The lines between the tiles: the mosaic's background, seen in its gaps. */
+  --mosaic-line: #1f1f1f;
+  --tile-bg: #000;
+  --tile-text: #fff;
+}
+
+body {
+  background: #000;
+  color: #fff;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+/* Navigation (as on the visualizer) */
+.navbar {
+  position: fixed;
+  top: 0;
+  width: 100%;
+  padding: 1rem 0;
+  background: rgba(0, 0, 0, 0.95);
+  border-bottom: 1px solid #333;
+  z-index: 1000;
+}
+
+.nav-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.logo {
+  color: #fff;
+  font-size: 1.3rem;
+  font-weight: 400;
+  letter-spacing: 0.15em;
+  text-decoration: none;
+}
+
+.nav-link,
+.theme-toggle {
+  width: 7rem;
+  height: 2.35rem;
+  padding: 0.4rem 0.65rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #666;
+  border-radius: 4px;
+  color: #fff;
+  font-family: inherit;
+  font-size: 0.9rem;
+  line-height: 1.2;
+  text-decoration: none;
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+
+.nav-link:hover {
+  color: #ccc;
+  border-color: #999;
+}
+
+.nav-link[aria-current='page'] {
+  border-color: #fff;
+}
+
+.theme-toggle {
+  border-color: #888;
+  background: #111;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.theme-toggle:hover,
+.theme-toggle:active {
+  color: #aaa;
+  border-color: #444;
+  background: transparent;
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+/* The mosaic: square cells, sized from the page's width. A tile takes one
+   cell, a large tile two by two, the live tile the top left corner. */
+main {
+  padding-top: var(--nav-height);
+  container-type: inline-size;
+}
+
+.mosaic {
+  --cell: calc((100cqw - (var(--mosaic-columns) - 1) * var(--mosaic-gap)) / var(--mosaic-columns));
+  display: grid;
+  grid-template-columns: repeat(var(--mosaic-columns), var(--cell));
+  grid-auto-rows: var(--cell);
+  grid-auto-flow: dense;
+  gap: var(--mosaic-gap);
+  background: var(--mosaic-line);
+}
+
+.tile {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  background: var(--tile-bg);
+  color: var(--tile-text);
+}
+
+.tile-large {
+  grid-column: span 2;
+  grid-row: span 2;
+}
+
+.tile img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+  opacity: 0.88;
+  transition:
+    opacity 0.25s ease,
+    transform 0.4s ease;
+}
+
+.tile:hover img,
+.tile:focus-visible img {
+  opacity: 1;
+  transform: scale(1.05);
+}
+
+.tile:focus-visible {
+  outline-offset: -2px;
+}
+
+/* A tile's n, omega and c, shown on hover or focus. */
+.tile-label {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 1.4rem 0.7rem 0.5rem;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.85));
+  font-size: 0.78rem;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.tile:hover .tile-label,
+.tile:focus-visible .tile-label {
+  opacity: 1;
+}
+
+/* The live tile: the page's title beside a plot that draws itself. */
+.live-tile {
+  grid-column: span 4;
+  grid-row: span 3;
+  display: grid;
+  /* The figure is a square as tall as the tile; the text takes the rest. */
+  grid-template-columns: minmax(0, 1fr) calc(3 * var(--cell) + 2 * var(--mosaic-gap));
+  background: var(--tile-bg);
+  color: var(--tile-text);
+  overflow: hidden;
+}
+
+.live-text {
+  padding: 1.5rem 0 1.5rem 1.75rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.live-text h1 {
+  font-size: clamp(1.7rem, 2.6cqw, 2.6rem);
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: 0.08em;
+}
+
+.live-text p {
+  color: #bbb;
+  font-size: 1rem;
+}
+
+.live-open {
+  margin-top: 0.5rem;
+  padding: 0.6rem 1.1rem;
+  border: 1px solid #fff;
+  border-radius: 4px;
+  color: #fff;
+  font-size: 0.9rem;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+
+.live-open:hover {
+  background: #fff;
+  color: #000;
+}
+
+.live-figure {
+  position: relative;
+  min-height: 0;
+}
+
+.live-figure img,
+.live-figure canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* The image shows until the canvas starts drawing, and instead of it with
+   reduced motion. The canvas fades out between plots (live-plot.js's FADE_MS). */
+.live-figure img {
+  object-fit: contain;
+  transition: opacity 0.7s ease;
+}
+
+.live-tile.is-live .live-figure img {
+  opacity: 0;
+}
+
+.live-figure canvas {
+  opacity: 0;
+  transition: opacity 0.7s ease;
+}
+
+.live-caption {
+  position: absolute;
+  right: 1rem;
+  bottom: 0.7rem;
+  color: #999;
+  font-size: 0.78rem;
+  letter-spacing: 0.03em;
+  text-decoration: none;
+}
+
+.live-caption:hover {
+  color: #fff;
+}
+
+.footer {
+  padding: 1.5rem 2rem;
+  color: #888;
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+/* Wide screens: more columns, so the live tile still fits above the fold. */
+@media (min-width: 1700px) {
+  :root {
+    --mosaic-columns: 8;
+  }
+}
+
+/* Narrow screens: the live tile spans the page, its text above its plot. */
+@media (max-width: 1000px) {
+  :root {
+    --mosaic-columns: 4;
+  }
+
+  .live-tile {
+    grid-row: span 4;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .live-text {
+    padding: 1.5rem 1.5rem 0;
+    gap: 0.5rem;
+  }
+
+  .live-open {
+    margin-top: 0.25rem;
+  }
+}
+
+@media (max-width: 640px) {
+  :root {
+    --mosaic-columns: 2;
+  }
+
+  .live-tile {
+    grid-column: span 2;
+    grid-row: span 3;
+  }
+}
+
+@media (max-width: 560px) {
+  :root {
+    --nav-height: 6.5rem;
+  }
+
+  .navbar {
+    padding: 0.7rem 0;
+  }
+
+  .nav-container {
+    padding: 0 1rem;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+
+  .nav-actions {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .nav-link,
+  .theme-toggle {
+    width: min(7rem, calc((100vw - 4rem) / 3));
+  }
+}
+
+@media (max-width: 480px) {
+  :root {
+    --nav-height: 5.5rem;
+  }
+
+  .logo {
+    font-size: 0.9rem;
+    letter-spacing: 0.06em;
+  }
+
+  .nav-actions {
+    gap: 0.4rem;
+  }
+}
+
+/* Touch screens have no hover: the labels always show. */
+@media (hover: none) {
+  .tile img {
+    opacity: 1;
+  }
+
+  .tile-label {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile img,
+  .tile-label,
+  .live-figure img,
+  .live-figure canvas {
+    transition: none;
+  }
+
+  .tile:hover img,
+  .tile:focus-visible img {
+    transform: none;
+  }
+}
+
+/* Light theme: the page around the plots turns light; the tiles stay black. */
+html[data-theme='light'] {
+  --mosaic-line: #f4f1e8;
+}
+
+html[data-theme='light'] body {
+  background: #f4f1e8;
+  color: #1c1a17;
+}
+
+html[data-theme='light'] .navbar {
+  background: rgba(244, 241, 232, 0.96);
+  border-bottom-color: #d5d0c4;
+}
+
+html[data-theme='light'] .logo {
+  color: #1c1a17;
+}
+
+html[data-theme='light'] .nav-link {
+  color: #27241f;
+  border-color: #aaa397;
+}
+
+html[data-theme='light'] .nav-link:hover {
+  color: #000;
+  border-color: #6e685e;
+}
+
+html[data-theme='light'] .nav-link[aria-current='page'] {
+  border-color: #1c1a17;
+}
+
+html[data-theme='light'] .theme-toggle {
+  color: #161411;
+  border-color: #777064;
+  background: #e8e3d8;
+}
+
+html[data-theme='light'] .theme-toggle:hover,
+html[data-theme='light'] .theme-toggle:active {
+  color: #5d574e;
+  border-color: #bcb5a8;
+  background: transparent;
+}
+
+html[data-theme='light'] .footer {
+  color: #6e685e;
+}

@@ -38,8 +38,8 @@ export default [
     languageOptions: { sourceType: 'module', globals: globals['shared-node-browser'] }
   },
   {
-    // Unit tests (node --test) and this config run in Node.
-    files: ['test/**/*.js', 'eslint.config.js'],
+    // Unit tests (node --test), the scripts and this config run in Node.
+    files: ['test/**/*.js', 'scripts/**/*.mjs', 'eslint.config.js'],
     languageOptions: { sourceType: 'module', globals: globals.node }
   }
 ];

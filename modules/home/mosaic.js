@@ -49,9 +49,15 @@ export function thumbnailPath({ n, w, c }) {
   return `images/thumbs/gaussian-period-n${n}-w${w}-c${c}.png`;
 }
 
+// The share of the small tiles the large ones are spread over. The small tiles
+// after that end the wall, filling the cells the large ones left empty, so its
+// last row comes out full or nearly so.
+const LARGE_SPREAD = 0.75;
+
 // The tiles in display order, as { preset, large }. The small tiles keep the
 // presets' order; the large ones (also in the presets' order) are spread
-// evenly among them, so the wall never bunches them together.
+// evenly among the first LARGE_SPREAD of them, so the wall never bunches them
+// together.
 export function mosaicTiles(presets, largeKeys = LARGE_TILES) {
   const isLarge = (preset) => largeKeys.includes(presetKey(preset));
   const large = presets.filter(isLarge);
@@ -61,8 +67,11 @@ export function mosaicTiles(presets, largeKeys = LARGE_TILES) {
   let nextLarge = 0;
   small.forEach((preset, i) => {
     // The j-th large tile goes before the small tile at j / large.length of
-    // the way through them.
-    while (nextLarge < large.length && nextLarge * small.length <= i * large.length) {
+    // the way through the share they are spread over.
+    while (
+      nextLarge < large.length &&
+      nextLarge * small.length * LARGE_SPREAD <= i * large.length
+    ) {
       tiles.push({ preset: large[nextLarge++], large: true });
     }
     tiles.push({ preset, large: false });

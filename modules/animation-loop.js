@@ -1,7 +1,7 @@
 // Runs a canvas animation only while someone can see it: the canvas is on
 // screen (IntersectionObserver), the tab is visible (visibilitychange) and the
 // reader hasn't asked for less motion (prefers-reduced-motion). Used by the
-// landing and topic pages' animations.
+// home page's live tile.
 //
 // The loop calls frame(time) once per animation frame while it runs. time is
 // the requestAnimationFrame timestamp less the time spent paused, so

@@ -10,7 +10,7 @@ Serve the folder with any static server, for example:
 python3 -m http.server 8000
 ```
 
-Then open <http://localhost:8000/> (landing page), <http://localhost:8000/visualizer.html>, or a topic page (`roots-of-unity.html`, `character-grouping.html`, `minimal-polynomial.html`).
+Then open <http://localhost:8000/> (the home page) or <http://localhost:8000/visualizer.html>.
 
 Opening the HTML files straight from disk (`file://`) does not work: browsers refuse to load ES modules and module workers from `file://` URLs.
 
@@ -38,9 +38,9 @@ Tests are `test/<module>.test.js`, using `node:test` and `node:assert/strict`. R
 ## Conventions
 
 - Code that can run without a page (the computation, the math helpers, input checks, plot metadata) lives in its own module under `modules/` and should have unit tests.
-- No module touches the page when it is imported. `visualizer.js`, `landing.js` and `topic-page.js` find the page's elements and hand them to the modules. `theme.js` is a classic script in `<head>` that applies the saved theme before the page renders.
+- No module touches the page when it is imported. `visualizer.js` and `home.js` find the page's elements and hand them to the modules. `theme.js` is a classic script in `<head>` that applies the saved theme before the page renders.
 - `worker.js` runs `modules/gaussian-periods.js`, `modules/math-utils.js` and `modules/config.js` in a module worker, so those may use only globals that browsers, workers and Node share (no `window` or `document`). If `worker.js` gains an import, add the module to `workerModules` in `eslint.config.js`.
-- Limits, defaults and the gallery presets live in `modules/config.js`. The landing page's gallery is built from those presets.
+- Limits, defaults and the gallery presets live in `modules/config.js`. The home page's mosaic is built from those presets. A new preset needs its image for the visualizer's gallery (`images/gaussian-period-n<n>-w<w>-c<c>.png`) and its tile image: run `node scripts/render-thumbnails.mjs`, which draws the missing ones into `images/thumbs/`.
 - The visualizer's canvas colors (background, axes, grid, tracked ring, box zoom) are CSS custom properties in `styles.css`, read by `modules/canvas-theme.js`. Point colors come from `buildPalette` in `modules/color-utils.js`. The light PNG download (for printing) has its own colors, the `--canvas-export-light-*` properties, and draws the points with `buildPalette` at `LIGHT_EXPORT_PALETTE_VALUE` (the same hues, darker).
 
 ## Git blame
