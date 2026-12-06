@@ -12,7 +12,7 @@
   /* The mosaic's columns and the gap between its tiles. */
   --mosaic-columns: 6;
   --mosaic-gap: 2px;
-  /* The lines between the tiles: the mosaic's background, seen in its gaps. */
+  /* The lines between the tiles. */
   --mosaic-line: #1f1f1f;
   --tile-bg: #000;
   --tile-text: #fff;
@@ -124,9 +124,17 @@ main {
   grid-auto-rows: var(--cell);
   grid-auto-flow: dense;
   gap: var(--mosaic-gap);
-  background: var(--mosaic-line);
+  /* Cuts the tiles' lines off at the wall's edge; one line ends the wall. */
+  overflow: clip;
+  border-bottom: var(--mosaic-gap) solid var(--mosaic-line);
   /* index.html#examples (the visualizer's Gallery link) lands below the navbar. */
   scroll-margin-top: var(--nav-height);
+}
+
+/* The lines between the tiles: each tile's shadow, as wide as the gap. A cell
+   left empty at the wall's end shows the page behind it. */
+.mosaic > * {
+  box-shadow: 0 0 0 var(--mosaic-gap) var(--mosaic-line);
 }
 
 .tile {
@@ -209,11 +217,6 @@ main {
   font-weight: 400;
   line-height: 1.15;
   letter-spacing: 0.08em;
-}
-
-.live-text p {
-  color: #bbb;
-  font-size: 1rem;
 }
 
 .live-open {

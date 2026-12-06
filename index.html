@@ -33,26 +33,13 @@
         <section class="live-tile">
           <div class="live-text">
             <h1>Gaussian Periods</h1>
-            <p>Sums of roots of unity, plotted.</p>
-            <a id="liveOpen" class="live-open" href="visualizer.html?n=1000000&amp;w=45807&amp;c=8"
-              >Open in visualizer</a
-            >
+            <a id="liveOpen" class="live-open" href="visualizer.html">Open in visualizer</a>
           </div>
           <div class="live-figure">
-            <img
-              id="liveImage"
-              src="images/thumbs/gaussian-period-n1000000-w45807-c8.png"
-              alt=""
-              width="640"
-              height="640"
-            />
+            <!-- home.js picks the preset shown, at random: it adds its image and
+                 fills in and shows the caption. -->
             <canvas id="liveCanvas" aria-hidden="true"></canvas>
-            <a
-              id="liveCaption"
-              class="live-caption"
-              href="visualizer.html?n=1000000&amp;w=45807&amp;c=8"
-              >n = 1000000, ω = 45807, c = 8</a
-            >
+            <a id="liveCaption" class="live-caption" href="visualizer.html" hidden></a>
           </div>
         </section>
       </div>
