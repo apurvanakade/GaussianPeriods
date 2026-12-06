@@ -33,7 +33,7 @@ CI runs `lint`, `format:check` and `test` on every push and pull request. Run th
 
 `npm test` needs no installed packages, so it works without `npm ci`.
 
-Tests are `test/<module>.test.js`, using `node:test` and `node:assert/strict`. Run one file with `node --test test/<module>.test.js`.
+Tests are `test/<module>.test.js` (and `test/pages.test.js` for the pages' shared markup), using `node:test` and `node:assert/strict`. Run one file with `node --test test/<module>.test.js`.
 
 ## Conventions
 
