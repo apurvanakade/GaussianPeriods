@@ -311,10 +311,12 @@ body.visualizer-fullscreen .navbar {
   position: absolute;
   top: 1rem;
   right: 1rem;
+  /* Buttons that do not fit in one row wrap onto more rows, right-aligned. */
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 0.5rem;
   max-width: calc(100% - 2rem);
-  overflow-x: auto;
   background: rgba(0, 0, 0, 0.8);
   border: 1px solid #444;
   border-radius: 4px;
@@ -322,12 +324,7 @@ body.visualizer-fullscreen .navbar {
   opacity: 0;
   transition: opacity 0.2s ease;
   pointer-events: none;
-  scrollbar-width: none;
   z-index: 100;
-}
-
-.canvas-toolbar::-webkit-scrollbar {
-  display: none;
 }
 
 .canvas-wrap:hover .canvas-toolbar {
@@ -378,9 +375,12 @@ body.visualizer-fullscreen .navbar {
   border-color: #fff;
 }
 
+/* Just below the toolbar, however many rows it has wrapped onto:
+   preset-gallery.js keeps --toolbar-bottom (the toolbar's bottom edge in the
+   canvas) up to date. The fallback is a toolbar of one row. */
 .preset-gallery {
   position: absolute;
-  top: 4.75rem;
+  top: calc(var(--toolbar-bottom, calc(1rem + 50px)) + 0.625rem);
   left: 1rem;
   right: 1rem;
   z-index: 110;

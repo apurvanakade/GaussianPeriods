@@ -17,10 +17,18 @@ export function initPresetGallery({ onPick }) {
     panel: document.getElementById('presetGalleryPanel'),
     close: document.getElementById('presetGalleryClose'),
     grid: document.getElementById('presetGalleryGrid'),
-    canvasWrap: document.querySelector('.canvas-wrap')
+    canvasWrap: document.querySelector('.canvas-wrap'),
+    toolbar: document.querySelector('.canvas-toolbar')
   };
 
   buildCards();
+
+  // The panel opens just below the toolbar, which wraps onto more rows when
+  // the canvas is narrow (styles.css reads --toolbar-bottom).
+  new ResizeObserver(() => {
+    const bottom = ui.toolbar.offsetTop + ui.toolbar.offsetHeight;
+    ui.canvasWrap.style.setProperty('--toolbar-bottom', `${bottom}px`);
+  }).observe(ui.toolbar);
 
   ui.toggle.addEventListener('click', () => {
     setPresetGalleryOpen(ui.panel.hidden);
