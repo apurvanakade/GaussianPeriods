@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { GALLERY_PRESETS } from '../modules/config.js';
 import { galleryCarouselHtml, PRESETS_PER_PAGE } from '../modules/landing/gallery.js';
 
@@ -35,6 +35,12 @@ test('the landing gallery shows every preset in order, PRESETS_PER_PAGE to a pag
     src: `images/gaussian-period-n${n}-w${w}-c${c}.png`,
     alt: `n=${n}, ω=${w}, c=${c}`
   })));
+});
+
+test('index.html has the empty carousel that landing.js fills, and loads landing.js as a module', () => {
+  const html = readFileSync(new URL('index.html', root), 'utf8');
+  assert.match(html, /<div class="examples-carousel"[^>]*><\/div>/);
+  assert.match(html, /<script type="module" src="landing\.js"><\/script>/);
 });
 
 test('a partial last page holds the remaining presets', () => {
