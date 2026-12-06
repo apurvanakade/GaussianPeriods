@@ -75,7 +75,7 @@ export class ColoringVisualization extends DemoCanvas {
     }
     if (maxAbs === 0) maxAbs = 1;
 
-    const scale = 0.35 * Math.min(width, height) / maxAbs;
+    const scale = (0.35 * Math.min(width, height)) / maxAbs;
     const pointRadius = 6;
 
     // Determine which points should be visible

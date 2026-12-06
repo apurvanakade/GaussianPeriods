@@ -1,0 +1,5 @@
+# Binary or generated files, and files whose exact bytes matter.
+images/
+package-lock.json
+CNAME
+LICENSE

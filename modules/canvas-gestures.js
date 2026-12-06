@@ -21,7 +21,7 @@ export function initCanvasGestures({ canvas, state, draw, redraw }) {
 function attachPan({ canvas, viewport, interaction, redraw }) {
   const { drag } = interaction;
 
-  canvas.addEventListener('mousedown', e => {
+  canvas.addEventListener('mousedown', (e) => {
     if (e.button !== 0) return;
     drag.active = true;
     drag.startX = e.clientX;
@@ -31,7 +31,7 @@ function attachPan({ canvas, viewport, interaction, redraw }) {
     canvas.style.cursor = 'grabbing';
   });
 
-  window.addEventListener('mousemove', e => {
+  window.addEventListener('mousemove', (e) => {
     if (!drag.active) return;
     viewport.panX = drag.startPanX + (e.clientX - drag.startX);
     viewport.panY = drag.startPanY + (e.clientY - drag.startY);
@@ -61,7 +61,7 @@ function attachWheel({ canvas, viewport, interaction, draw }) {
 
   canvas.addEventListener(
     'wheel',
-    e => {
+    (e) => {
       e.preventDefault();
       const rect = canvas.getBoundingClientRect();
       wheel.mouseX = e.clientX - rect.left;
@@ -70,9 +70,7 @@ function attachWheel({ canvas, viewport, interaction, draw }) {
       const lineH = 16;
       const pageH = viewport.canvasH || 600;
       const raw =
-        e.deltaMode === 2 ? e.deltaY * pageH :
-        e.deltaMode === 1 ? e.deltaY * lineH :
-        e.deltaY;
+        e.deltaMode === 2 ? e.deltaY * pageH : e.deltaMode === 1 ? e.deltaY * lineH : e.deltaY;
 
       wheel.delta += raw;
 
@@ -93,7 +91,7 @@ function attachDoubleClick({ canvas, viewport, draw }) {
 }
 
 function attachRightClick({ canvas, viewport, draw }) {
-  canvas.addEventListener('contextmenu', e => {
+  canvas.addEventListener('contextmenu', (e) => {
     e.preventDefault();
     const rect = canvas.getBoundingClientRect();
     zoomAt(viewport, e.clientX - rect.left, e.clientY - rect.top, viewport.zoomFactor / 1.2);
@@ -106,17 +104,15 @@ function attachPinch({ canvas, viewport, interaction, draw }) {
 
   canvas.addEventListener(
     'touchstart',
-    e => {
+    (e) => {
       if (e.touches.length === 2) {
         e.preventDefault();
-        const t0 = e.touches[0], t1 = e.touches[1];
-        pinch.dist = Math.hypot(
-          t1.clientX - t0.clientX,
-          t1.clientY - t0.clientY
-        );
+        const t0 = e.touches[0],
+          t1 = e.touches[1];
+        pinch.dist = Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY);
         const rect = canvas.getBoundingClientRect();
-        pinch.centerX = ((t0.clientX + t1.clientX) / 2) - rect.left;
-        pinch.centerY = ((t0.clientY + t1.clientY) / 2) - rect.top;
+        pinch.centerX = (t0.clientX + t1.clientX) / 2 - rect.left;
+        pinch.centerY = (t0.clientY + t1.clientY) / 2 - rect.top;
       }
     },
     { passive: false }
@@ -124,17 +120,18 @@ function attachPinch({ canvas, viewport, interaction, draw }) {
 
   canvas.addEventListener(
     'touchmove',
-    e => {
+    (e) => {
       if (e.touches.length === 2 && pinch.dist !== null) {
         e.preventDefault();
-        const t0 = e.touches[0], t1 = e.touches[1];
+        const t0 = e.touches[0],
+          t1 = e.touches[1];
         const dist = Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY);
         const ratio = dist / pinch.dist;
         pinch.dist = dist;
 
         const rect = canvas.getBoundingClientRect();
-        pinch.centerX = ((t0.clientX + t1.clientX) / 2) - rect.left;
-        pinch.centerY = ((t0.clientY + t1.clientY) / 2) - rect.top;
+        pinch.centerX = (t0.clientX + t1.clientX) / 2 - rect.left;
+        pinch.centerY = (t0.clientY + t1.clientY) / 2 - rect.top;
 
         zoomAt(viewport, pinch.centerX, pinch.centerY, viewport.zoomFactor * ratio * 2.0);
         draw();

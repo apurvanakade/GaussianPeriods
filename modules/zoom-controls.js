@@ -6,12 +6,12 @@
 import { state } from './state.js';
 import { zoomAt, resetViewport } from './viewport.js';
 
-const ZOOM_STEP = 1.5;    // zoom in/out factor of the + and - buttons
-const MIN_BOX_SIZE = 5;   // CSS pixels; a smaller box is a click, not a zoom
-const BOX_FIT = 0.9;      // the box fills this much of the canvas after zooming
+const ZOOM_STEP = 1.5; // zoom in/out factor of the + and - buttons
+const MIN_BOX_SIZE = 5; // CSS pixels; a smaller box is a click, not a zoom
+const BOX_FIT = 0.9; // the box fills this much of the canvas after zooming
 
 let canvas;
-let redraw;  // schedules a redraw of the canvas
+let redraw; // schedules a redraw of the canvas
 
 // The rectangle { x, y, width, height } with corners a and b ({ x, y } each).
 export function boxFromCorners(a, b) {
@@ -49,7 +49,9 @@ export function initZoomControls({ canvas: plotCanvas, redraw: requestRedraw }) 
     redraw();
   });
   document.getElementById('zoomInBtn').addEventListener('click', () => zoomAtCenter(ZOOM_STEP));
-  document.getElementById('zoomOutBtn').addEventListener('click', () => zoomAtCenter(1 / ZOOM_STEP));
+  document
+    .getElementById('zoomOutBtn')
+    .addEventListener('click', () => zoomAtCenter(1 / ZOOM_STEP));
 
   boxZoomBtn.addEventListener('click', () => {
     boxZoom.active = !boxZoom.active;
@@ -58,20 +60,28 @@ export function initZoomControls({ canvas: plotCanvas, redraw: requestRedraw }) 
   });
 
   // Capture phase, so these run before the pan handlers on the canvas.
-  canvas.addEventListener('mousedown', (e) => {
-    if (!boxZoom.active) return;
-    e.preventDefault();
-    e.stopPropagation();
-    boxZoom.start = canvasPoint(e);
-  }, true);
+  canvas.addEventListener(
+    'mousedown',
+    (e) => {
+      if (!boxZoom.active) return;
+      e.preventDefault();
+      e.stopPropagation();
+      boxZoom.start = canvasPoint(e);
+    },
+    true
+  );
 
-  canvas.addEventListener('mousemove', (e) => {
-    if (!boxZoom.active || !boxZoom.start) return;
-    e.preventDefault();
-    e.stopPropagation();
-    boxZoom.rect = boxFromCorners(boxZoom.start, canvasPoint(e));
-    redraw();
-  }, true);
+  canvas.addEventListener(
+    'mousemove',
+    (e) => {
+      if (!boxZoom.active || !boxZoom.start) return;
+      e.preventDefault();
+      e.stopPropagation();
+      boxZoom.rect = boxFromCorners(boxZoom.start, canvasPoint(e));
+      redraw();
+    },
+    true
+  );
 
   // On window, so a release outside the canvas also ends the selection. Every
   // release clears the start point, including a click with no drag: otherwise

@@ -14,20 +14,40 @@ function fakeEnv({ reduced = false, hidden = false, observer = true } = {}) {
   const env = {
     document: {
       visibilityState: hidden ? 'hidden' : 'visible',
-      addEventListener: (type, fn) => { if (type === 'visibilitychange') docListeners.add(fn); },
-      removeEventListener: (type, fn) => { if (type === 'visibilitychange') docListeners.delete(fn); }
+      addEventListener: (type, fn) => {
+        if (type === 'visibilitychange') docListeners.add(fn);
+      },
+      removeEventListener: (type, fn) => {
+        if (type === 'visibilitychange') docListeners.delete(fn);
+      }
     },
     matchMedia: (query) => {
       assert.equal(query, REDUCED_MOTION_QUERY);
       return motion;
     },
-    IntersectionObserver: observer ? class {
-      constructor(callback) { this.callback = callback; this.targets = []; observers.push(this); }
-      observe(target) { this.targets.push(target); }
-      disconnect() { this.targets = []; }
-    } : undefined,
-    requestAnimationFrame: (cb) => { const id = nextId++; queue.push({ id, cb }); return id; },
-    cancelAnimationFrame: (id) => { queue = queue.filter((e) => e.id !== id); },
+    IntersectionObserver: observer
+      ? class {
+          constructor(callback) {
+            this.callback = callback;
+            this.targets = [];
+            observers.push(this);
+          }
+          observe(target) {
+            this.targets.push(target);
+          }
+          disconnect() {
+            this.targets = [];
+          }
+        }
+      : undefined,
+    requestAnimationFrame: (cb) => {
+      const id = nextId++;
+      queue.push({ id, cb });
+      return id;
+    },
+    cancelAnimationFrame: (id) => {
+      queue = queue.filter((e) => e.id !== id);
+    },
     now: () => now
   };
   const motion = {
@@ -37,7 +57,9 @@ function fakeEnv({ reduced = false, hidden = false, observer = true } = {}) {
   };
   return {
     env,
-    get pending() { return queue.length; },
+    get pending() {
+      return queue.length;
+    },
     // Advances the clock by ms, then runs the frames requested before.
     frame(ms = 1000 / 60) {
       now += ms;
@@ -45,7 +67,9 @@ function fakeEnv({ reduced = false, hidden = false, observer = true } = {}) {
       queue = [];
       for (const { cb } of run) cb(now);
     },
-    wait(ms) { now += ms; },
+    wait(ms) {
+      now += ms;
+    },
     setIntersecting(value) {
       for (const o of observers) if (o.targets.length) o.callback([{ isIntersecting: value }]);
     },
@@ -225,9 +249,17 @@ test('reduced motion turned on while paused off screen still draws the still fra
 test('falls back to MediaQueryList.addListener', () => {
   const fake = fakeEnv();
   const listeners = new Set();
-  const legacy = { matches: false, addListener: (fn) => listeners.add(fn), removeListener: (fn) => listeners.delete(fn) };
+  const legacy = {
+    matches: false,
+    addListener: (fn) => listeners.add(fn),
+    removeListener: (fn) => listeners.delete(fn)
+  };
   const r = recorder();
-  const loop = createAnimationLoop({ target: {}, ...r, env: { ...fake.env, matchMedia: () => legacy } });
+  const loop = createAnimationLoop({
+    target: {},
+    ...r,
+    env: { ...fake.env, matchMedia: () => legacy }
+  });
   assert.equal(listeners.size, 1);
   legacy.matches = true;
   for (const fn of listeners) fn();
@@ -250,7 +282,15 @@ test('destroy from inside a frame stops the loop', () => {
   const fake = fakeEnv();
   let loop = null;
   let frames = 0;
-  loop = createAnimationLoop({ target: {}, frame: () => { frames++; if (frames === 2) loop.destroy(); }, still: () => {}, env: fake.env });
+  loop = createAnimationLoop({
+    target: {},
+    frame: () => {
+      frames++;
+      if (frames === 2) loop.destroy();
+    },
+    still: () => {},
+    env: fake.env
+  });
   fake.frame();
   fake.frame();
   fake.frame();

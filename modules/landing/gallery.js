@@ -22,7 +22,10 @@ function presetCardHtml({ n, w, c }) {
 export function galleryCarouselHtml(presets) {
   const pages = [];
   for (let i = 0; i < presets.length; i += PRESETS_PER_PAGE) {
-    const cards = presets.slice(i, i + PRESETS_PER_PAGE).map(presetCardHtml).join('');
+    const cards = presets
+      .slice(i, i + PRESETS_PER_PAGE)
+      .map(presetCardHtml)
+      .join('');
     pages.push(`
             <div class="examples-page">${cards}
             </div>`);

@@ -38,7 +38,7 @@ export function plotTransform(reals, imags, viewport) {
   return {
     centerX: width / 2,
     centerY: height / 2,
-    scale: 0.42 * Math.min(width, height) / plotMaxAbs(reals, imags)
+    scale: (0.42 * Math.min(width, height)) / plotMaxAbs(reals, imags)
   };
 }
 

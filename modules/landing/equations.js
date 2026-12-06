@@ -1,5 +1,6 @@
 // The landing page's KaTeX equations. Uses the katex global, which index.html
 // loads with a deferred script that runs before landing.js.
+/* global katex */
 
 export function initEquations() {
   // Definition equation

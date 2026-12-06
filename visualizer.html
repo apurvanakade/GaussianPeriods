@@ -1,192 +1,262 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Gaussian Periods Visualizer</title>
-  <link rel="canonical" href="https://gaussianperiods.com/visualizer.html">
-  <link rel="icon" type="image/png" href="images/title.png">
-  <script src="theme.js"></script>
-  <link rel="stylesheet" href="styles.css" />
-</head>
-<body>
-  <nav class="navbar">
-    <div class="nav-container">
-      <a href="index.html" class="logo">Gaussian Periods</a>
-      <div class="nav-actions">
-        <button class="theme-toggle" type="button" data-theme-toggle>Light mode</button>
-        <a href="index.html#examples" class="nav-link">Gallery</a>
-        <a href="visualizer.html" class="nav-link" aria-current="page">Visualizer</a>
-      </div>
-    </div>
-  </nav>
-
-  <main class="app">
-    <section class="canvas-wrap">
-      <canvas id="canvas" width="1000" height="750"></canvas>
-      <div id="loadingOverlay" class="loading-overlay" aria-hidden="true">
-        <div class="loading-panel">
-          <div class="loading-orbit" aria-hidden="true">
-            <span></span>
-            <span></span>
-            <span></span>
-          </div>
-          <p class="loading-kicker">Computing</p>
-          <h2 class="loading-title">Building Gaussian periods</h2>
-          <p class="loading-copy">Computing the plot for the current values. Larger inputs can take a little longer.</p>
-          <div class="loading-meta">
-            <span data-loading-n>n = 91205</span>
-            <span data-loading-w>omega = 39626</span>
-            <span data-loading-c>colors = 5</span>
-          </div>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gaussian Periods Visualizer</title>
+    <link rel="canonical" href="https://gaussianperiods.com/visualizer.html" />
+    <link rel="icon" type="image/png" href="images/title.png" />
+    <script src="theme.js"></script>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <nav class="navbar">
+      <div class="nav-container">
+        <a href="index.html" class="logo">Gaussian Periods</a>
+        <div class="nav-actions">
+          <button class="theme-toggle" type="button" data-theme-toggle>Light mode</button>
+          <a href="index.html#examples" class="nav-link">Gallery</a>
+          <a href="visualizer.html" class="nav-link" aria-current="page">Visualizer</a>
         </div>
       </div>
-      <div id="animationCounter" style="position: absolute; top: 1rem; left: 1rem; font-size: 0.85rem; color: #fff; font-family: Georgia, 'Times New Roman', serif; background: rgba(0,0,0,0.6); padding: 0.4rem 0.6rem; border-radius: 4px; border: 1px solid #444;" hidden></div>
-      <div id="tooltip"></div>
-      <div class="canvas-toolbar">
-        <button class="toolbar-btn" id="downloadPngBtn" title="Download plot as PNG">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/>
-          </svg>
-        </button>
-        <button class="toolbar-btn" id="downloadCsvBtn" title="Download data as CSV">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18h14v2H5z"/>
-          </svg>
-        </button>
-        <button class="toolbar-btn" id="resetAxisBtn" title="Reset axes">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
-          </svg>
-        </button>
-        <button class="toolbar-btn" id="zoomInBtn" title="Zoom in">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/>
-          </svg>
-        </button>
-        <button class="toolbar-btn" id="zoomOutBtn" title="Zoom out">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M19 13H5v-2h14v2z"/>
-          </svg>
-        </button>
-        <button class="toolbar-btn" id="boxZoomBtn" title="Box zoom">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="10" cy="10" r="6"></circle>
-            <path d="m14.5 14.5 4.5 4.5"></path>
-            <rect x="6" y="6" width="8" height="8" stroke-dasharray="2,2"></rect>
-          </svg>
-        </button>
-        <button class="toolbar-btn" id="gridlineBtn" title="Toggle gridlines">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="3" width="18" height="18"></rect>
-            <line x1="9" y1="3" x2="9" y2="21"></line>
-            <line x1="15" y1="3" x2="15" y2="21"></line>
-            <line x1="3" y1="9" x2="21" y2="9"></line>
-            <line x1="3" y1="15" x2="21" y2="15"></line>
-          </svg>
-        </button>
-        <button
-          class="toolbar-btn preset-gallery-toggle"
-          id="presetGalleryToggle"
-          type="button"
-          title="Gallery examples"
-          aria-label="Open gallery examples"
-          aria-expanded="false"
-          aria-haspopup="dialog"
-          aria-controls="presetGalleryPanel">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-            <rect x="3" y="3" width="7" height="7"></rect>
-            <rect x="14" y="3" width="7" height="7"></rect>
-            <rect x="3" y="14" width="7" height="7"></rect>
-            <rect x="14" y="14" width="7" height="7"></rect>
-          </svg>
-        </button>
-        <button class="toolbar-btn" id="fullscreenBtn" title="Toggle fullscreen">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/>
-          </svg>
-        </button>
-      </div>
-      <div class="preset-gallery" id="presetGallery">
-        <section class="preset-gallery-panel" id="presetGalleryPanel" role="dialog" aria-modal="false" aria-labelledby="presetGalleryTitle" hidden>
-          <div class="preset-gallery-header">
-            <div>
-              <p class="preset-gallery-kicker">Ready to render</p>
-              <h2 id="presetGalleryTitle">Gallery examples</h2>
+    </nav>
+
+    <main class="app">
+      <section class="canvas-wrap">
+        <canvas id="canvas" width="1000" height="750"></canvas>
+        <div id="loadingOverlay" class="loading-overlay" aria-hidden="true">
+          <div class="loading-panel">
+            <div class="loading-orbit" aria-hidden="true">
+              <span></span>
+              <span></span>
+              <span></span>
             </div>
-            <button class="preset-gallery-close" id="presetGalleryClose" type="button" aria-label="Close gallery examples">
-              <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
-                <path d="M1 1l10 10M11 1L1 11"></path>
-              </svg>
-            </button>
-          </div>
-          <div class="preset-gallery-grid" id="presetGalleryGrid"></div>
-        </section>
-      </div>
-      <div class="color-previews-container">
-        <div class="color-previews-scroll">
-          <div id="colorPreviewsWrapper" class="color-previews-wrapper"></div>
-        </div>
-        <button id="viewAllButton" class="preview-button view-all-btn">View All</button>
-      </div>
-    </section>
-
-    <section class="controls">
-      <a href="index.html" id="logo" class="home-link">Gaussian Periods Visualizer</a>
-
-      <div class="grid">
-        <label>N<input id="nInput" type="text" min="2"/></label>
-
-        <label>omega<input id="wInput" type="text" min="1"/></label>
-
-        <label>colors<input id="cInput" type="text" min="1"/></label>
-
-        <button id="plotButton">Plot</button>
-        <div class="plot-mode-control" aria-label="Plot mode">
-          <div class="plot-mode-row">
-            <span id="plotModeLabelNumber" class="plot-mode-label active">Plot by Number</span>
-            <button
-              id="plotModeToggle"
-              class="plot-mode-toggle"
-              type="button"
-              role="switch"
-              aria-checked="false"
-              aria-label="Toggle between plotting by number and plotting by color class">
-              <span class="plot-mode-thumb" aria-hidden="true"></span>
-            </button>
-            <span id="plotModeLabelColor" class="plot-mode-label">Plot by Color Class</span>
+            <p class="loading-kicker">Computing</p>
+            <h2 class="loading-title">Building Gaussian periods</h2>
+            <p class="loading-copy">
+              Computing the plot for the current values. Larger inputs can take a little longer.
+            </p>
+            <div class="loading-meta">
+              <span data-loading-n>n = 91205</span>
+              <span data-loading-w>omega = 39626</span>
+              <span data-loading-c>colors = 5</span>
+            </div>
           </div>
         </div>
-
-        <label>Track k<input id="kInput" type="text" placeholder="Enter k value" /></label>
-
-        <label>
-          <div class="label-with-info">
-            Track k (slider)
-            <span id="kSliderValue">(enter n first)</span>
+        <div
+          id="animationCounter"
+          style="
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            font-size: 0.85rem;
+            color: #fff;
+            font-family: Georgia, 'Times New Roman', serif;
+            background: rgba(0, 0, 0, 0.6);
+            padding: 0.4rem 0.6rem;
+            border-radius: 4px;
+            border: 1px solid #444;
+          "
+          hidden
+        ></div>
+        <div id="tooltip"></div>
+        <div class="canvas-toolbar">
+          <button class="toolbar-btn" id="downloadPngBtn" title="Download plot as PNG">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+              <path
+                d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"
+              />
+            </svg>
+          </button>
+          <button class="toolbar-btn" id="downloadCsvBtn" title="Download data as CSV">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18h14v2H5z" />
+            </svg>
+          </button>
+          <button class="toolbar-btn" id="resetAxisBtn" title="Reset axes">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z" />
+            </svg>
+          </button>
+          <button class="toolbar-btn" id="zoomInBtn" title="Zoom in">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z" />
+            </svg>
+          </button>
+          <button class="toolbar-btn" id="zoomOutBtn" title="Zoom out">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M19 13H5v-2h14v2z" />
+            </svg>
+          </button>
+          <button class="toolbar-btn" id="boxZoomBtn" title="Box zoom">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="10" cy="10" r="6"></circle>
+              <path d="m14.5 14.5 4.5 4.5"></path>
+              <rect x="6" y="6" width="8" height="8" stroke-dasharray="2,2"></rect>
+            </svg>
+          </button>
+          <button class="toolbar-btn" id="gridlineBtn" title="Toggle gridlines">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <rect x="3" y="3" width="18" height="18"></rect>
+              <line x1="9" y1="3" x2="9" y2="21"></line>
+              <line x1="15" y1="3" x2="15" y2="21"></line>
+              <line x1="3" y1="9" x2="21" y2="9"></line>
+              <line x1="3" y1="15" x2="21" y2="15"></line>
+            </svg>
+          </button>
+          <button
+            class="toolbar-btn preset-gallery-toggle"
+            id="presetGalleryToggle"
+            type="button"
+            title="Gallery examples"
+            aria-label="Open gallery examples"
+            aria-expanded="false"
+            aria-haspopup="dialog"
+            aria-controls="presetGalleryPanel"
+          >
+            <svg
+              width="17"
+              height="17"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              aria-hidden="true"
+            >
+              <rect x="3" y="3" width="7" height="7"></rect>
+              <rect x="14" y="3" width="7" height="7"></rect>
+              <rect x="3" y="14" width="7" height="7"></rect>
+              <rect x="14" y="14" width="7" height="7"></rect>
+            </svg>
+          </button>
+          <button class="toolbar-btn" id="fullscreenBtn" title="Toggle fullscreen">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+              <path
+                d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"
+              />
+            </svg>
+          </button>
+        </div>
+        <div class="preset-gallery" id="presetGallery">
+          <section
+            class="preset-gallery-panel"
+            id="presetGalleryPanel"
+            role="dialog"
+            aria-modal="false"
+            aria-labelledby="presetGalleryTitle"
+            hidden
+          >
+            <div class="preset-gallery-header">
+              <div>
+                <p class="preset-gallery-kicker">Ready to render</p>
+                <h2 id="presetGalleryTitle">Gallery examples</h2>
+              </div>
+              <button
+                class="preset-gallery-close"
+                id="presetGalleryClose"
+                type="button"
+                aria-label="Close gallery examples"
+              >
+                <svg
+                  width="12"
+                  height="12"
+                  viewBox="0 0 12 12"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  aria-hidden="true"
+                >
+                  <path d="M1 1l10 10M11 1L1 11"></path>
+                </svg>
+              </button>
+            </div>
+            <div class="preset-gallery-grid" id="presetGalleryGrid"></div>
+          </section>
+        </div>
+        <div class="color-previews-container">
+          <div class="color-previews-scroll">
+            <div id="colorPreviewsWrapper" class="color-previews-wrapper"></div>
           </div>
-          <div class="slider-container">
-            <input id="kSlider" type="range" min="0" max="0" step="1" value="0" disabled />
-          </div>
-        </label>
+          <button id="viewAllButton" class="preview-button view-all-btn">View All</button>
+        </div>
+      </section>
 
-        <div class="playback-controls">
-          <button id="playButton" type="button">▶ Play</button>
-          <button id="pauseButton" type="button" hidden>⏸ Pause</button>
+      <section class="controls">
+        <a href="index.html" id="logo" class="home-link">Gaussian Periods Visualizer</a>
+
+        <div class="grid">
+          <label>N<input id="nInput" type="text" min="2" /></label>
+
+          <label>omega<input id="wInput" type="text" min="1" /></label>
+
+          <label>colors<input id="cInput" type="text" min="1" /></label>
+
+          <button id="plotButton">Plot</button>
+          <div class="plot-mode-control" aria-label="Plot mode">
+            <div class="plot-mode-row">
+              <span id="plotModeLabelNumber" class="plot-mode-label active">Plot by Number</span>
+              <button
+                id="plotModeToggle"
+                class="plot-mode-toggle"
+                type="button"
+                role="switch"
+                aria-checked="false"
+                aria-label="Toggle between plotting by number and plotting by color class"
+              >
+                <span class="plot-mode-thumb" aria-hidden="true"></span>
+              </button>
+              <span id="plotModeLabelColor" class="plot-mode-label">Plot by Color Class</span>
+            </div>
+          </div>
+
+          <label>Track k<input id="kInput" type="text" placeholder="Enter k value" /></label>
+
           <label>
-            Speed
+            <div class="label-with-info">
+              Track k (slider)
+              <span id="kSliderValue">(enter n first)</span>
+            </div>
             <div class="slider-container">
-              <input id="speedSlider" type="range" min="0.1" max="50" step="0.1" value="1" />
-              <span id="speedValue">1.0x</span>
+              <input id="kSlider" type="range" min="0" max="0" step="1" value="0" disabled />
             </div>
           </label>
+
+          <div class="playback-controls">
+            <button id="playButton" type="button">▶ Play</button>
+            <button id="pauseButton" type="button" hidden>⏸ Pause</button>
+            <label>
+              Speed
+              <div class="slider-container">
+                <input id="speedSlider" type="range" min="0.1" max="50" step="0.1" value="1" />
+                <span id="speedValue">1.0x</span>
+              </div>
+            </label>
+          </div>
         </div>
-      </div>
 
-      <p id="status" role="status" aria-live="polite">Enter coprime n and w, then plot.</p>
-    </section>
-  </main>
+        <p id="status" role="status" aria-live="polite">Enter coprime n and w, then plot.</p>
+      </section>
+    </main>
 
-  <script type="module" src="visualizer.js"></script>
-</body>
+    <script type="module" src="visualizer.js"></script>
+  </body>
 </html>

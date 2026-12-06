@@ -21,7 +21,11 @@ const pts = (n) => ({
 // A paused animation partway through its run.
 function pausedPartway(state) {
   Object.assign(state.animation, {
-    isPlaying: false, k: 5, startTime: 100, elapsedTime: 400, lastFrameTime: 500
+    isPlaying: false,
+    k: 5,
+    startTime: 100,
+    elapsedTime: 400,
+    lastFrameTime: 500
   });
 }
 
@@ -43,7 +47,9 @@ test('createState returns independent states', () => {
 test('cancelAnimationLoop cancels the pending frame once', (t) => {
   const cancelled = [];
   globalThis.cancelAnimationFrame = (id) => cancelled.push(id);
-  t.after(() => { delete globalThis.cancelAnimationFrame; });
+  t.after(() => {
+    delete globalThis.cancelAnimationFrame;
+  });
   const state = createState();
   state.animation.frameId = 42;
   cancelAnimationLoop(state);
@@ -59,11 +65,19 @@ test('resetAnimationState rewinds to the start and keeps the speed', () => {
   resetAnimationState(state);
   assert.deepEqual(
     { ...state.animation },
-    { isPlaying: false, k: 0, speed: 3, startTime: null, elapsedTime: 0, lastFrameTime: null, frameId: null }
+    {
+      isPlaying: false,
+      k: 0,
+      speed: 3,
+      startTime: null,
+      elapsedTime: 0,
+      lastFrameTime: null,
+      frameId: null
+    }
   );
 });
 
-test('resetPlotState sets the points and colors, and forgets the old plot\'s k and animation', () => {
+test("resetPlotState sets the points and colors, and forgets the old plot's k and animation", () => {
   const state = createState();
   pausedPartway(state);
   state.plot.trackedK = 3;

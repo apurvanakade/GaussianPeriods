@@ -1,256 +1,312 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="google-site-verification" content="QFOzxoKPXxV4hcytWLNdDXDcNv9O5gO0UhXxQTtUtts" />
-  <title>Gaussian Periods - From Arithmetic to Geometry</title>
-  <link rel="canonical" href="https://gaussianperiods.com/">
-  <link rel="icon" type="image/png" href="images/title.png">
-  <script src="theme.js"></script>
-  <link rel="stylesheet" href="landing-styles.css" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css" />
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
-</head>
-<body class="landing-page">
-  <!-- Navigation -->
-  <nav class="navbar">
-    <div class="nav-container">
-      <div class="logo">Gaussian Periods</div>
-      <div class="nav-actions">
-        <a href="#examples" class="nav-link">Gallery</a>
-        <a href="visualizer.html" class="nav-link">Visualizer</a>
-        <button class="theme-toggle" type="button" data-theme-toggle>Light mode</button>
-      </div>
-    </div>
-  </nav>
-
-  <!-- Background canvas for animated visualization -->
-  <canvas id="bgCanvas"></canvas>
-
-  <!-- Hero Section -->
-  <section class="hero">
-    <div class="container hero-layout">
-      <div class="hero-content">
-        <div class="hero-heading">
-          <p class="hero-eyebrow">An interactive atlas of number theory</p>
-          <h1 class="title">Gaussian Periods</h1>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="google-site-verification" content="QFOzxoKPXxV4hcytWLNdDXDcNv9O5gO0UhXxQTtUtts" />
+    <title>Gaussian Periods - From Arithmetic to Geometry</title>
+    <link rel="canonical" href="https://gaussianperiods.com/" />
+    <link rel="icon" type="image/png" href="images/title.png" />
+    <script src="theme.js"></script>
+    <link rel="stylesheet" href="landing-styles.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css" />
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+  </head>
+  <body class="landing-page">
+    <!-- Navigation -->
+    <nav class="navbar">
+      <div class="nav-container">
+        <div class="logo">Gaussian Periods</div>
+        <div class="nav-actions">
+          <a href="#examples" class="nav-link">Gallery</a>
+          <a href="visualizer.html" class="nav-link">Visualizer</a>
+          <button class="theme-toggle" type="button" data-theme-toggle>Light mode</button>
         </div>
-        <div class="hero-introduction">
-          <p class="subtitle">Begin with points on a circle, then discover the arithmetic that brings their patterns to life.</p>
-          <div class="hero-actions">
-            <a href="visualizer.html" class="cta-button">Launch Visualizer</a>
-            <a href="#examples" class="hero-gallery-link">Browse all plots <span aria-hidden="true">&darr;</span></a>
+      </div>
+    </nav>
+
+    <!-- Background canvas for animated visualization -->
+    <canvas id="bgCanvas"></canvas>
+
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="container hero-layout">
+        <div class="hero-content">
+          <div class="hero-heading">
+            <p class="hero-eyebrow">An interactive atlas of number theory</p>
+            <h1 class="title">Gaussian Periods</h1>
+          </div>
+          <div class="hero-introduction">
+            <p class="subtitle">
+              Begin with points on a circle, then discover the arithmetic that brings their patterns
+              to life.
+            </p>
+            <div class="hero-actions">
+              <a href="visualizer.html" class="cta-button">Launch Visualizer</a>
+              <a href="#examples" class="hero-gallery-link"
+                >Browse all plots <span aria-hidden="true">&darr;</span></a
+              >
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-gallery" aria-label="Featured Gaussian-period plots">
+          <div class="hero-gallery-header">
+            <a href="#examples">View the complete gallery</a>
+          </div>
+          <div class="hero-gallery-grid">
+            <a
+              class="hero-gallery-card hero-gallery-card-main"
+              href="visualizer.html?n=1481151&w=54184&c=21"
+            >
+              <img
+                src="images/gaussian-period-n1481151-w54184-c21.png"
+                alt="Gaussian-period plot with n=1481151, omega=54184, and 21 colors"
+              />
+              <span>n=1481151&nbsp; / &nbsp;c=21</span>
+            </a>
+            <a class="hero-gallery-card" href="visualizer.html?n=455175&w=3599&c=289">
+              <img
+                src="images/gaussian-period-n455175-w3599-c289.png"
+                alt="Gaussian-period plot with n=455175, omega=3599, and 289 colors"
+              />
+              <span>n=455175&nbsp; / &nbsp;c=289</span>
+            </a>
+            <a class="hero-gallery-card" href="visualizer.html?n=357193&w=8862&c=113">
+              <img
+                src="images/gaussian-period-n357193-w8862-c113.png"
+                alt="Gaussian-period plot with n=357193, omega=8862, and 113 colors"
+              />
+              <span>n=357193&nbsp; / &nbsp;c=113</span>
+            </a>
           </div>
         </div>
       </div>
+    </section>
 
-      <div class="hero-gallery" aria-label="Featured Gaussian-period plots">
-        <div class="hero-gallery-header">
-          <a href="#examples">View the complete gallery</a>
+    <!-- What are Gaussian Periods -->
+    <section class="section" id="what">
+      <div class="container">
+        <h2>What are Gaussian Periods?</h2>
+        <div class="content-grid">
+          <div class="text-block">
+            <p>
+              At first, a Gaussian period looks like a simple sum of points on the unit circle. But
+              when those points are chosen according to a pattern in modular arithmetic, the sum
+              begins to reveal a deeper structure connecting algebra, number theory, and geometry.
+            </p>
+            <p>
+              The construction begins with powers of a primitive <em>n</em>-th root of unity. We
+              group their exponents using a multiplicative subgroup or one of its cosets, then add
+              the corresponding roots. Each part is familiar on its own; together, they produce the
+              algebraic numbers known as Gaussian periods.
+            </p>
+          </div>
+          <div class="equation-block">
+            <div class="equation" id="eq-definition"></div>
+            <p class="equation-desc">
+              The exponents in one multiplicative coset select the roots that are added to form a
+              Gaussian period.
+            </p>
+          </div>
         </div>
-        <div class="hero-gallery-grid">
-          <a class="hero-gallery-card hero-gallery-card-main" href="visualizer.html?n=1481151&w=54184&c=21">
-            <img src="images/gaussian-period-n1481151-w54184-c21.png" alt="Gaussian-period plot with n=1481151, omega=54184, and 21 colors">
-            <span>n=1481151&nbsp; / &nbsp;c=21</span>
+      </div>
+    </section>
+
+    <!-- Mathematical Foundation -->
+    <section class="section section-alt" id="math">
+      <div class="container">
+        <h2>Mathematical Foundation</h2>
+        <div class="math-grid">
+          <a
+            href="roots-of-unity.html"
+            class="math-card-link"
+            aria-label="Open the Roots of Unity explanation page"
+          >
+            <article class="math-card">
+              <h3>Roots of Unity</h3>
+              <div class="equation" id="eq-roots"></div>
+              <p>
+                The <em>n</em>-th roots of unity are evenly spaced points on a circle. Under
+                multiplication, they work together as one cyclic group.
+              </p>
+              <span class="math-card-footer">Open full explanation</span>
+            </article>
           </a>
-          <a class="hero-gallery-card" href="visualizer.html?n=455175&w=3599&c=289">
-            <img src="images/gaussian-period-n455175-w3599-c289.png" alt="Gaussian-period plot with n=455175, omega=3599, and 289 colors">
-            <span>n=455175&nbsp; / &nbsp;c=289</span>
+          <a
+            href="character-grouping.html"
+            class="math-card-link"
+            aria-label="Open the Character-based Grouping explanation page"
+          >
+            <article class="math-card">
+              <h3>Character-based Grouping</h3>
+              <div class="equation" id="eq-character"></div>
+              <p>
+                Multiplicative cosets sort the exponents into distinct groups. Characters give us
+                another way to recognize those same groups.
+              </p>
+              <span class="math-card-footer">Open full explanation</span>
+            </article>
           </a>
-          <a class="hero-gallery-card" href="visualizer.html?n=357193&w=8862&c=113">
-            <img src="images/gaussian-period-n357193-w8862-c113.png" alt="Gaussian-period plot with n=357193, omega=8862, and 113 colors">
-            <span>n=357193&nbsp; / &nbsp;c=113</span>
+          <a
+            href="minimal-polynomial.html"
+            class="math-card-link"
+            aria-label="Open the Minimal Polynomial explanation page"
+          >
+            <article class="math-card">
+              <h3>Minimal Polynomial</h3>
+              <div class="equation" id="eq-minimal"></div>
+              <p>
+                A period and its Galois conjugates fit into one monic polynomial, giving us an exact
+                record of the period's algebraic structure.
+              </p>
+              <span class="math-card-footer">Open full explanation</span>
+            </article>
           </a>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- What are Gaussian Periods -->
-  <section class="section" id="what">
-    <div class="container">
-      <h2>What are Gaussian Periods?</h2>
-      <div class="content-grid">
-        <div class="text-block">
+    <!-- Visualization Preview -->
+    <section class="section" id="visualize">
+      <div class="container">
+        <h2>Visualizing Periods</h2>
+        <div class="viz-container">
+          <canvas id="vizCanvas1" class="viz-canvas"></canvas>
+          <div class="viz-description">
+            <h3>The Unit Circle</h3>
+            <p>
+              The <em>n</em>-th roots of unity sit at equal intervals on the unit circle. For
+              <em>n=12</em>, the twelve points form a regular 12-gon, turning the equation <em>z</em
+              ><sup>12</sup>=1 into a shape we can see.
+            </p>
+          </div>
+        </div>
+        <div class="viz-container viz-container-reverse">
+          <div class="viz-description">
+            <h3>Grouping by Periods</h3>
+            <p>
+              Next, we repeatedly multiply the exponents by a unit <em>ω</em> modulo <em>n</em>.
+              This sorts the roots into multiplicative orbits. Adding the roots in each orbit turns
+              separate points into the cyclotomic sums that underlie Gaussian periods.
+            </p>
+          </div>
+          <canvas id="vizCanvas2" class="viz-canvas"></canvas>
+        </div>
+
+        <div class="computation-demo">
+          <h3>Point Computation Step-by-Step</h3>
           <p>
-            At first, a Gaussian period looks like a simple sum of points on the unit circle. But when
-            those points are chosen according to a pattern in modular arithmetic, the sum begins to
-            reveal a deeper structure connecting algebra, number theory, and geometry.
+            Each plotted point has a calculation behind it. Follow the roots as they are selected,
+            added, and placed on the complex plane:
           </p>
+          <div class="computation-container">
+            <div class="computation-formula" id="computationFormula"></div>
+            <canvas id="computationCanvas" class="computation-canvas"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Coloring Section -->
+    <section class="section section-alt" id="coloring">
+      <div class="container">
+        <h2>Understanding the Coloring</h2>
+
+        <div class="coloring-explanation">
+          <h3>Computing and Visualizing Gaussian Periods</h3>
           <p>
-            The construction begins with powers of a primitive <em>n</em>-th root of unity. We group
-            their exponents using a multiplicative subgroup or one of its cosets, then add the
-            corresponding roots. Each part is familiar on its own; together, they produce the
-            algebraic numbers known as Gaussian periods.
+            The coloring begins with the exponents. A parameter <em>ω</em> repeatedly multiplies
+            them modulo <em>n</em>, placing exponents that follow the same cycle into one orbit.
+            Each orbit then selects a group of roots of unity, and adding those roots produces its
+            Gaussian-period sum:
           </p>
-        </div>
-        <div class="equation-block">
-          <div class="equation" id="eq-definition"></div>
-          <p class="equation-desc">The exponents in one multiplicative coset select the roots that are added to form a Gaussian period.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Mathematical Foundation -->
-  <section class="section section-alt" id="math">
-    <div class="container">
-      <h2>Mathematical Foundation</h2>
-      <div class="math-grid">
-        <a href="roots-of-unity.html" class="math-card-link" aria-label="Open the Roots of Unity explanation page">
-          <article class="math-card">
-            <h3>Roots of Unity</h3>
-            <div class="equation" id="eq-roots"></div>
-            <p>The <em>n</em>-th roots of unity are evenly spaced points on a circle. Under multiplication, they work together as one cyclic group.</p>
-            <span class="math-card-footer">Open full explanation</span>
-          </article>
-        </a>
-        <a href="character-grouping.html" class="math-card-link" aria-label="Open the Character-based Grouping explanation page">
-          <article class="math-card">
-            <h3>Character-based Grouping</h3>
-            <div class="equation" id="eq-character"></div>
-            <p>Multiplicative cosets sort the exponents into distinct groups. Characters give us another way to recognize those same groups.</p>
-            <span class="math-card-footer">Open full explanation</span>
-          </article>
-        </a>
-        <a href="minimal-polynomial.html" class="math-card-link" aria-label="Open the Minimal Polynomial explanation page">
-          <article class="math-card">
-            <h3>Minimal Polynomial</h3>
-            <div class="equation" id="eq-minimal"></div>
-            <p>A period and its Galois conjugates fit into one monic polynomial, giving us an exact record of the period's algebraic structure.</p>
-            <span class="math-card-footer">Open full explanation</span>
-          </article>
-        </a>
-      </div>
-    </div>
-  </section>
-
-  <!-- Visualization Preview -->
-  <section class="section" id="visualize">
-    <div class="container">
-      <h2>Visualizing Periods</h2>
-      <div class="viz-container">
-        <canvas id="vizCanvas1" class="viz-canvas"></canvas>
-        <div class="viz-description">
-          <h3>The Unit Circle</h3>
+          <div class="equation" id="eq-coloring"></div>
           <p>
-            The <em>n</em>-th roots of unity sit at equal intervals on the unit circle. For
-            <em>n=12</em>, the twelve points form a regular 12-gon, turning the equation
-            <em>z</em><sup>12</sup>=1 into a shape we can see.
+            Each root <em>ζ</em><sub>n</sub><sup>j</sup> = <em>e</em
+            ><sup>2π<em>ij</em>/<em>n</em></sup> has a real and an imaginary component. Their sum,
+            <em>η</em><sub>k</sub>, does too. The visualizer places that sum on the complex plane,
+            with its real part on the x-axis and its imaginary part on the y-axis.
           </p>
+
+          <div class="color-assignment">
+            <h4>Color Assignment</h4>
+            <p>
+              Once the points are computed, modular arithmetic assigns a color to each index
+              <em>k</em>:
+            </p>
+            <div class="equation" id="eq-color-mod"></div>
+            <p>
+              Here, <em>c</em> is the number of colors, so the result always lies between 0 and
+              <em>c</em>−1. With <em>c</em>=3, points 0, 1, and 2 receive three different colors
+              before point 3 returns to the first. As the cycle repeats, the colors make the
+              underlying order easier to follow.
+            </p>
+          </div>
         </div>
-      </div>
-      <div class="viz-container viz-container-reverse">
-        <div class="viz-description">
-          <h3>Grouping by Periods</h3>
+
+        <div class="coloring-demo">
+          <h3>Interactive Example: n=12, ω=7</h3>
           <p>
-            Next, we repeatedly multiply the exponents by a unit <em>ω</em> modulo <em>n</em>. This sorts
-            the roots into multiplicative orbits. Adding the roots in each orbit turns separate points
-            into the cyclotomic sums that underlie Gaussian periods.
+            This example follows the 12th roots of unity from separate points to grouped and colored
+            orbits:
+          </p>
+          <canvas id="coloringCanvas" class="coloring-canvas"></canvas>
+          <p class="demo-description">
+            First, all twelve roots appear on the unit circle. Then multiplication by ω=7 separates
+            them into equivalence classes. Finally, the roots are grouped and colored by period,
+            allowing the structure to emerge one step at a time.
           </p>
         </div>
-        <canvas id="vizCanvas2" class="viz-canvas"></canvas>
       </div>
+    </section>
 
-      <div class="computation-demo">
-        <h3>Point Computation Step-by-Step</h3>
-        <p>Each plotted point has a calculation behind it. Follow the roots as they are selected, added, and placed on the complex plane:</p>
-        <div class="computation-container">
-          <div class="computation-formula" id="computationFormula"></div>
-          <canvas id="computationCanvas" class="computation-canvas"></canvas>
+    <!-- Examples Section -->
+    <section class="section" id="examples">
+      <div class="container">
+        <h2>Gallery</h2>
+        <div class="examples-gallery">
+          <div class="examples-carousel-shell">
+            <button
+              class="examples-nav examples-nav-prev"
+              type="button"
+              aria-label="Show previous gallery page"
+              data-carousel-direction="prev"
+            >
+              <img src="images/chevron-double.svg" alt="" aria-hidden="true" />
+            </button>
+            <div class="examples-carousel" aria-label="Gallery examples" tabindex="0"></div>
+            <button
+              class="examples-nav examples-nav-next"
+              type="button"
+              aria-label="Show next gallery page"
+              data-carousel-direction="next"
+            >
+              <img src="images/chevron-double.svg" alt="" aria-hidden="true" />
+            </button>
+          </div>
+          <div class="examples-pagination" aria-label="Gallery pages"></div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- Coloring Section -->
-  <section class="section section-alt" id="coloring">
-    <div class="container">
-      <h2>Understanding the Coloring</h2>
-
-      <div class="coloring-explanation">
-        <h3>Computing and Visualizing Gaussian Periods</h3>
+    <!-- CTA Footer -->
+    <section class="cta-footer">
+      <div class="container">
+        <h2>See the Structure for Yourself</h2>
         <p>
-          The coloring begins with the exponents. A parameter <em>ω</em> repeatedly multiplies them
-          modulo <em>n</em>, placing exponents that follow the same cycle into one orbit. Each orbit then
-          selects a group of roots of unity, and adding those roots produces its Gaussian-period sum:
+          Change the values, follow the computation, and see how a small arithmetic rule can shape
+          an entire plot.
         </p>
-        <div class="equation" id="eq-coloring"></div>
-        <p>
-          Each root <em>ζ</em><sub>n</sub><sup>j</sup> = <em>e</em><sup>2π<em>ij</em>/<em>n</em></sup>
-          has a real and an imaginary component. Their sum, <em>η</em><sub>k</sub>, does too. The
-          visualizer places that sum on the complex plane, with its real part on the x-axis and its
-          imaginary part on the y-axis.
-        </p>
-
-        <div class="color-assignment">
-          <h4>Color Assignment</h4>
-          <p>Once the points are computed, modular arithmetic assigns a color to each index <em>k</em>:</p>
-          <div class="equation" id="eq-color-mod"></div>
-          <p>
-            Here, <em>c</em> is the number of colors, so the result always lies between 0 and
-            <em>c</em>−1. With <em>c</em>=3, points 0, 1, and 2 receive three different colors before
-            point 3 returns to the first. As the cycle repeats, the colors make the underlying order
-            easier to follow.
-          </p>
-        </div>
+        <a href="visualizer.html" class="cta-button cta-button-large">Open the Visualizer</a>
       </div>
+    </section>
 
-      <div class="coloring-demo">
-        <h3>Interactive Example: n=12, ω=7</h3>
-        <p>This example follows the 12th roots of unity from separate points to grouped and colored orbits:</p>
-        <canvas id="coloringCanvas" class="coloring-canvas"></canvas>
-        <p class="demo-description">
-          First, all twelve roots appear on the unit circle. Then multiplication by ω=7 separates
-          them into equivalence classes. Finally, the roots are grouped and colored by period, allowing
-          the structure to emerge one step at a time.
-        </p>
-      </div>
-    </div>
-  </section>
+    <!-- Footer -->
+    <footer class="footer">
+      <p>&copy; 2026 Gaussian Periods Visualizer.</p>
+    </footer>
 
-  <!-- Examples Section -->
-  <section class="section" id="examples">
-    <div class="container">
-      <h2>Gallery</h2>
-      <div class="examples-gallery">
-        <div class="examples-carousel-shell">
-          <button
-            class="examples-nav examples-nav-prev"
-            type="button"
-            aria-label="Show previous gallery page"
-            data-carousel-direction="prev">
-            <img src="images/chevron-double.svg" alt="" aria-hidden="true">
-          </button>
-          <div class="examples-carousel" aria-label="Gallery examples" tabindex="0"></div>
-          <button
-            class="examples-nav examples-nav-next"
-            type="button"
-            aria-label="Show next gallery page"
-            data-carousel-direction="next">
-            <img src="images/chevron-double.svg" alt="" aria-hidden="true">
-          </button>
-        </div>
-        <div class="examples-pagination" aria-label="Gallery pages"></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- CTA Footer -->
-  <section class="cta-footer">
-    <div class="container">
-      <h2>See the Structure for Yourself</h2>
-      <p>Change the values, follow the computation, and see how a small arithmetic rule can shape an entire plot.</p>
-      <a href="visualizer.html" class="cta-button cta-button-large">Open the Visualizer</a>
-    </div>
-  </section>
-
-  <!-- Footer -->
-  <footer class="footer">
-    <p>&copy; 2026 Gaussian Periods Visualizer.</p>
-  </footer>
-
-  <script type="module" src="landing.js"></script>
-</body>
+    <script type="module" src="landing.js"></script>
+  </body>
 </html>

@@ -20,11 +20,7 @@ export function syncCanvasSize(ctx, viewport) {
   const newW = Math.floor(rect.width * newDpr);
   const newH = Math.floor(rect.height * newDpr);
 
-  if (
-    newW === canvas.width &&
-    newH === canvas.height &&
-    newDpr === viewport.dpr
-  ) {
+  if (newW === canvas.width && newH === canvas.height && newDpr === viewport.dpr) {
     return false;
   }
 
@@ -151,8 +147,10 @@ export function draw(ctx, state) {
   // it is skipped: the shape reaches at most `reach` (its size, plus a pixel
   // to spare) from (wx, wy).
   const reach = ((bigPlot ? 1 : radius) + 1) / viewport.zoomFactor;
-  const minX = visL - reach, maxX = visR + reach;
-  const minY = visT - reach, maxY = visB + reach;
+  const minX = visL - reach,
+    maxX = visR + reach;
+  const minY = visT - reach,
+    maxY = visB + reach;
   let lastCol = -1;
 
   for (let i = 0; i < maxK; i++) {

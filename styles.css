@@ -65,7 +65,9 @@ body {
   color: #fff;
   font-size: 0.95rem;
   text-decoration: none;
-  transition: color 0.2s ease, border-color 0.2s ease;
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease;
 }
 
 .nav-link:hover {
@@ -85,7 +87,10 @@ body {
   line-height: 1.4;
   letter-spacing: 0.04em;
   cursor: pointer;
-  transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease,
+    background 0.2s ease;
 }
 
 .theme-toggle:hover,
@@ -196,8 +201,7 @@ body.visualizer-fullscreen .navbar {
   padding: 1.7rem 1.5rem 1.5rem;
   border: 1px solid rgba(255, 255, 255, 0.11);
   border-radius: 4px;
-  background:
-    linear-gradient(180deg, rgba(17, 17, 17, 0.95), rgba(5, 5, 5, 0.95));
+  background: linear-gradient(180deg, rgba(17, 17, 17, 0.95), rgba(5, 5, 5, 0.95));
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.04),
     0 30px 50px rgba(0, 0, 0, 0.45);
@@ -385,7 +389,7 @@ body.visualizer-fullscreen .navbar {
   font-family: Georgia, 'Times New Roman', serif;
 }
 
-.toolbar-btn.preset-gallery-toggle[aria-expanded="true"] {
+.toolbar-btn.preset-gallery-toggle[aria-expanded='true'] {
   background: #1a1a1a;
   border-color: #fff;
 }
@@ -489,7 +493,10 @@ body.visualizer-fullscreen .navbar {
   color: #ddd;
   text-align: left;
   cursor: pointer;
-  transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease,
+    background 0.2s ease;
 }
 
 .preset-card:hover {
@@ -516,7 +523,9 @@ body.visualizer-fullscreen .navbar {
   height: 100%;
   display: block;
   object-fit: cover;
-  transition: transform 0.35s ease, opacity 0.2s ease;
+  transition:
+    transform 0.35s ease,
+    opacity 0.2s ease;
 }
 
 .preset-card:hover img {
@@ -710,7 +719,8 @@ canvas {
   border-color: #555;
 }
 
-h1, .home-link {
+h1,
+.home-link {
   margin: 0 0 0.5rem;
   font-size: 1.6rem;
   font-weight: 400;
@@ -837,11 +847,11 @@ button:hover {
   background: #111;
 }
 
-.plot-mode-toggle[data-mode="colorClass"] .plot-mode-thumb {
+.plot-mode-toggle[data-mode='colorClass'] .plot-mode-thumb {
   transform: translateX(24px);
 }
 
-.plot-mode-toggle[data-mode="colorClass"] {
+.plot-mode-toggle[data-mode='colorClass'] {
   border-color: #8d8d8d;
 }
 
@@ -927,7 +937,6 @@ button:hover {
   }
 }
 
-
 button:disabled {
   opacity: 0.4;
   cursor: not-allowed;
@@ -975,7 +984,7 @@ select option {
   gap: 1rem;
 }
 
-input[type="range"] {
+input[type='range'] {
   flex: 1;
   width: auto;
   padding: 0;
@@ -987,7 +996,7 @@ input[type="range"] {
   appearance: none;
 }
 
-input[type="range"]::-webkit-slider-thumb {
+input[type='range']::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
   width: 14px;
@@ -999,12 +1008,12 @@ input[type="range"]::-webkit-slider-thumb {
   transition: all 0.2s;
 }
 
-input[type="range"]::-webkit-slider-thumb:hover {
+input[type='range']::-webkit-slider-thumb:hover {
   background: #e0e0e0;
   border-color: #ccc;
 }
 
-input[type="range"]::-moz-range-thumb {
+input[type='range']::-moz-range-thumb {
   width: 14px;
   height: 14px;
   border-radius: 50%;
@@ -1014,7 +1023,7 @@ input[type="range"]::-moz-range-thumb {
   transition: all 0.2s;
 }
 
-input[type="range"]::-moz-range-thumb:hover {
+input[type='range']::-moz-range-thumb:hover {
   background: #e0e0e0;
   border-color: #ccc;
 }
@@ -1172,159 +1181,161 @@ input[type="range"]::-moz-range-thumb:hover {
 }
 
 /* Light theme keeps the plot itself dark so its color scale remains legible. */
-html[data-theme="light"] body {
+html[data-theme='light'] body {
   background: #f4f1e8;
   color: #1c1a17;
 }
 
-html[data-theme="light"] .navbar {
+html[data-theme='light'] .navbar {
   background: rgba(244, 241, 232, 0.96);
   border-bottom-color: #d5d0c4;
 }
 
-html[data-theme="light"] .logo {
+html[data-theme='light'] .logo {
   color: #1c1a17;
 }
 
-html[data-theme="light"] .nav-link {
+html[data-theme='light'] .nav-link {
   color: #27241f;
   border-color: #aaa397;
 }
 
-html[data-theme="light"] .nav-link:hover {
+html[data-theme='light'] .nav-link:hover {
   color: #000;
   border-color: #6e685e;
 }
 
-html[data-theme="light"] .theme-toggle {
+html[data-theme='light'] .theme-toggle {
   color: #161411;
   border-color: #777064;
   background: #e8e3d8;
 }
 
-html[data-theme="light"] .theme-toggle:hover,
-html[data-theme="light"] .theme-toggle:active {
+html[data-theme='light'] .theme-toggle:hover,
+html[data-theme='light'] .theme-toggle:active {
   color: #5d574e;
   border-color: #bcb5a8;
   background: transparent;
 }
 
-html[data-theme="light"] .canvas-wrap {
+html[data-theme='light'] .canvas-wrap {
   border-color: #aaa397;
   box-shadow: 0 18px 45px rgba(68, 61, 48, 0.12);
 }
 
-html[data-theme="light"] .canvas-wrap:hover {
+html[data-theme='light'] .canvas-wrap:hover {
   border-color: #746d62;
 }
 
-html[data-theme="light"] .controls {
+html[data-theme='light'] .controls {
   background: #faf8f2;
   border-color: #d0cabd;
   box-shadow: 0 18px 45px rgba(68, 61, 48, 0.08);
 }
 
-html[data-theme="light"] .controls:hover {
+html[data-theme='light'] .controls:hover {
   border-color: #aaa397;
 }
 
-html[data-theme="light"] .home-link {
+html[data-theme='light'] .home-link {
   color: #1c1a17;
 }
 
-html[data-theme="light"] .home-link:hover {
+html[data-theme='light'] .home-link:hover {
   color: #605a50;
 }
 
-html[data-theme="light"] label,
-html[data-theme="light"] .playback-controls label {
+html[data-theme='light'] label,
+html[data-theme='light'] .playback-controls label {
   color: #514c44;
 }
 
-html[data-theme="light"] input,
-html[data-theme="light"] select {
+html[data-theme='light'] input,
+html[data-theme='light'] select {
   color: #211f1b;
   background: #fffdf8;
   border-color: #bcb5a8;
 }
 
-html[data-theme="light"] input:focus,
-html[data-theme="light"] select:focus {
+html[data-theme='light'] input:focus,
+html[data-theme='light'] select:focus {
   color: #111;
   background: #fff;
   border-color: #746d62;
 }
 
-html[data-theme="light"] .controls button {
+html[data-theme='light'] .controls button {
   color: #fff;
   background: #24211d;
   border-color: #24211d;
 }
 
-html[data-theme="light"] .controls button:hover {
+html[data-theme='light'] .controls button:hover {
   color: #fff;
   background: #4c473f;
   border-color: #4c473f;
 }
 
-html[data-theme="light"] .plot-mode-control {
+html[data-theme='light'] .plot-mode-control {
   background: #f0ece2;
   border-color: #bcb5a8;
 }
 
-html[data-theme="light"] .plot-mode-label {
+html[data-theme='light'] .plot-mode-label {
   color: #8a8377;
 }
 
-html[data-theme="light"] .plot-mode-label.active {
+html[data-theme='light'] .plot-mode-label.active {
   color: #24211d;
 }
 
-html[data-theme="light"] .plot-mode-toggle {
+html[data-theme='light'] .plot-mode-toggle {
   background: #d7d1c5;
   border-color: #9f978a;
 }
 
-html[data-theme="light"] .plot-mode-toggle:hover {
+html[data-theme='light'] .plot-mode-toggle:hover {
   background: #c8c1b4;
 }
 
-html[data-theme="light"] .plot-mode-toggle[data-mode="colorClass"] {
+html[data-theme='light'] .plot-mode-toggle[data-mode='colorClass'] {
   border-color: #625c52;
 }
 
-html[data-theme="light"] .plot-mode-thumb {
+html[data-theme='light'] .plot-mode-thumb {
   background: linear-gradient(180deg, #39352f, #1f1d1a);
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.4), 0 5px 10px rgba(57, 50, 39, 0.2);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.4),
+    0 5px 10px rgba(57, 50, 39, 0.2);
 }
 
-html[data-theme="light"] #status {
+html[data-theme='light'] #status {
   color: #4c473f;
   background: linear-gradient(180deg, #f4f0e7, #ece7dc);
   border-color: #d0cabd;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
 }
 
-html[data-theme="light"] #status::before,
-html[data-theme="light"] #speedValue {
+html[data-theme='light'] #status::before,
+html[data-theme='light'] #speedValue {
   color: #746d62;
 }
 
-html[data-theme="light"] input[type="range"] {
+html[data-theme='light'] input[type='range'] {
   background: #c8c1b5;
 }
 
-html[data-theme="light"] input[type="range"]::-webkit-slider-thumb {
+html[data-theme='light'] input[type='range']::-webkit-slider-thumb {
   background: #24211d;
   border-color: #24211d;
 }
 
-html[data-theme="light"] input[type="range"]::-moz-range-thumb {
+html[data-theme='light'] input[type='range']::-moz-range-thumb {
   background: #24211d;
   border-color: #24211d;
 }
 
-html[data-theme="light"] button:disabled:hover {
+html[data-theme='light'] button:disabled:hover {
   color: #fff;
   background: #24211d;
 }

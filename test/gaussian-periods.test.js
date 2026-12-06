@@ -19,7 +19,8 @@ function subgroup(n, w) {
 }
 
 function periodByDefinition(n, w, k) {
-  let re = 0, im = 0;
+  let re = 0,
+    im = 0;
   for (const r of subgroup(n, w)) {
     re += Math.cos((2 * Math.PI * k * r) / n);
     im += Math.sin((2 * Math.PI * k * r) / n);
@@ -35,7 +36,10 @@ function assertMatchesDefinition(n, w) {
   const { reals, imags, residues, order } = computeGaussianPeriods(n, w);
   const h = subgroup(n, w);
   assert.equal(order, h.length, `order of ${w} mod ${n}`);
-  assert.deepEqual([...residues].sort((a, b) => a - b), [...h].sort((a, b) => a - b));
+  assert.deepEqual(
+    [...residues].sort((a, b) => a - b),
+    [...h].sort((a, b) => a - b)
+  );
   assert.equal(reals.length, n);
   assert.equal(imags.length, n);
   for (let k = 0; k < n; k++) {
@@ -63,11 +67,18 @@ test('n = 13, w = 3: four distinct periods, roots of x^4 + x^3 + 2x^2 - 4x + 3, 
   assertClose(reals[0], 3, 'k=0 real');
   assertClose(imags[0], 0, 'k=0 imag');
   const mul = ([a, b], [c, d]) => [a * c - b * d, a * d + b * c];
-  let sumRe = 0, sumIm = 0;
+  let sumRe = 0,
+    sumIm = 0;
   for (const k of [1, 2, 4, 7]) {
     const x = [reals[k], imags[k]];
-    const x2 = mul(x, x), x3 = mul(x2, x), x4 = mul(x3, x);
-    assertClose(x4[0] + x3[0] + 2 * x2[0] - 4 * x[0] + 3, 0, `minimal polynomial real part at k=${k}`);
+    const x2 = mul(x, x),
+      x3 = mul(x2, x),
+      x4 = mul(x3, x);
+    assertClose(
+      x4[0] + x3[0] + 2 * x2[0] - 4 * x[0] + 3,
+      0,
+      `minimal polynomial real part at k=${k}`
+    );
     assertClose(x4[1] + x3[1] + 2 * x2[1] - 4 * x[1], 0, `minimal polynomial imag part at k=${k}`);
     sumRe += x[0];
     sumIm += x[1];
@@ -134,7 +145,17 @@ test('w is reduced mod n first', () => {
 });
 
 test('composite and prime moduli match the definition', () => {
-  for (const [n, w] of [[2, 1], [8, 3], [12, 5], [12, 7], [15, 2], [21, 4], [31, 5], [97, 10], [100, 3]]) {
+  for (const [n, w] of [
+    [2, 1],
+    [8, 3],
+    [12, 5],
+    [12, 7],
+    [15, 2],
+    [21, 4],
+    [31, 5],
+    [97, 10],
+    [100, 3]
+  ]) {
     assertMatchesDefinition(n, w);
   }
 });
@@ -163,7 +184,16 @@ test('gaussianPeriodInputError rejects n and w that are not coprime', () => {
 
 test('gaussianPeriodInputError rejects bad input with the worker message', () => {
   const message = `n must be an integer from 2 to ${MAX_N.toLocaleString()} and omega a positive integer.`;
-  for (const [n, w] of [[1, 1], [MAX_N + 1, 3], [13.5, 3], [13, 0], [13, 2.5], [13, 2 ** 60], ['13', 3], [undefined, 3]]) {
+  for (const [n, w] of [
+    [1, 1],
+    [MAX_N + 1, 3],
+    [13.5, 3],
+    [13, 0],
+    [13, 2.5],
+    [13, 2 ** 60],
+    ['13', 3],
+    [undefined, 3]
+  ]) {
     assert.equal(gaussianPeriodInputError(n, w), message, `n=${n} w=${w}`);
   }
 });

@@ -16,14 +16,16 @@ const origin = { distinctCount: 1 };
 test('buildPlotInfo computes the status panel numbers', () => {
   const info = buildPlotInfo({ n: 13, w: 3, c: 1, ...plot13(), computeTime: 4.5 });
   assert.deepEqual(info, {
-    n: 13, w: 3, c: 1,
+    n: 13,
+    w: 3,
+    c: 1,
     order: 3,
-    distinctCount: 5,          // the period at k = 0 and the 4 periods of the subgroup's cosets
+    distinctCount: 5, // the period at k = 0 and the 4 periods of the subgroup's cosets
     gcdOmegaN: 1,
     gcdOmegaMinusOne: 1,
     gcdColorsN: 1,
     gcdColorsOrder: 1,
-    omegaInverse: 9,           // 3 * 9 = 27 = 1 mod 13
+    omegaInverse: 9, // 3 * 9 = 27 = 1 mod 13
     computeTime: 4.5
   });
 });
@@ -45,14 +47,17 @@ test('setPlotInfoColorCount updates c and its gcds, and nothing else', () => {
 
 test('buildStatusText lists the metadata, one line each', () => {
   const info = buildPlotInfo({ n: 13, w: 3, c: 1, ...plot13(), computeTime: 4.5 });
-  assert.equal(buildStatusText(info), [
-    'time: 4.50 ms',
-    'ord_N(omega): 3',
-    'distinct visible: 5 / 13',
-    'gcd(N, omega): 1',
-    'gcd(N, omega - 1): 1',
-    'gcd(colors, N): 1',
-    'gcd(colors, ord_N(omega)): 1',
-    'omega inverse mod N: 9'
-  ].join('\n'));
+  assert.equal(
+    buildStatusText(info),
+    [
+      'time: 4.50 ms',
+      'ord_N(omega): 3',
+      'distinct visible: 5 / 13',
+      'gcd(N, omega): 1',
+      'gcd(N, omega - 1): 1',
+      'gcd(colors, N): 1',
+      'gcd(colors, ord_N(omega)): 1',
+      'omega inverse mod N: 9'
+    ].join('\n')
+  );
 });

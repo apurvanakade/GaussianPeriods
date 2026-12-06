@@ -29,7 +29,7 @@ export class ComputationVisualization extends DemoCanvas {
     const cosA = new Array(this.n);
     const sinA = new Array(this.n);
     for (let i = 0; i < this.n; i++) {
-      const angle = 2 * Math.PI * i / this.n;
+      const angle = (2 * Math.PI * i) / this.n;
       cosA[i] = Math.cos(angle);
       sinA[i] = Math.sin(angle);
     }
@@ -63,7 +63,7 @@ export class ComputationVisualization extends DemoCanvas {
     html += `<div style="color: #aaa; margin-bottom: 1rem;">where r ∈ {${this.residues.join(', ')}}</div>`;
     html += `<div style="color: #fff; font-weight: 500;">Terms:</div>`;
 
-    pointData.terms.forEach((term, i) => {
+    pointData.terms.forEach((term) => {
       html += `<div style="color: #bbb; font-size: 0.9rem; margin: 0.3rem 0;">`;
       html += `ζ<sub>12</sub><sup>${term.idx}</sup> = ${term.real.toFixed(2)} + ${term.imag.toFixed(2)}i`;
       html += `</div>`;
@@ -99,7 +99,9 @@ export class ComputationVisualization extends DemoCanvas {
     const centerY = height / 2;
 
     // Determine which point we're showing
-    const pointIndex = Math.floor((this.frameCount % (this.pointDuration * this.n)) / this.pointDuration);
+    const pointIndex = Math.floor(
+      (this.frameCount % (this.pointDuration * this.n)) / this.pointDuration
+    );
     const pointData = this.points[pointIndex];
     const frameInPoint = this.frameCount % this.pointDuration;
 
@@ -124,7 +126,7 @@ export class ComputationVisualization extends DemoCanvas {
       if (a > maxAbs) maxAbs = a;
     }
     if (maxAbs === 0) maxAbs = 1;
-    const scale = 0.3 * Math.min(width, height) / maxAbs;
+    const scale = (0.3 * Math.min(width, height)) / maxAbs;
 
     // Update formula display
     this.updateFormula(pointData);
@@ -154,9 +156,6 @@ export class ComputationVisualization extends DemoCanvas {
       Math.ceil((frameInPoint / termsRevealDuration) * pointData.terms.length)
     );
 
-    let cumulativeReal = 0;
-    let cumulativeImag = 0;
-
     for (let i = 0; i < termsToShow; i++) {
       const term = pointData.terms[i];
       const color = colors[i % colors.length];
@@ -179,14 +178,14 @@ export class ComputationVisualization extends DemoCanvas {
       this.ctx.beginPath();
       this.ctx.arc(termX, termY, 4, 0, Math.PI * 2);
       this.ctx.fill();
-
-      cumulativeReal += term.real;
-      cumulativeImag += term.imag;
     }
 
     // Draw cumulative sum (result) for current point
     if (frameInPoint > termsRevealDuration * 0.8) {
-      const progress = Math.min((frameInPoint - termsRevealDuration * 0.8) / (sumDuration * 0.2), 1);
+      const progress = Math.min(
+        (frameInPoint - termsRevealDuration * 0.8) / (sumDuration * 0.2),
+        1
+      );
       const resultX = centerX + pointData.real * scale;
       const resultY = centerY - pointData.imag * scale;
 

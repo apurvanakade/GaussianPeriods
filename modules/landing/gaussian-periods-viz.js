@@ -75,7 +75,7 @@ export class GaussianPeriodsViz extends DemoCanvas {
       }
 
       // Draw points in group
-      group.forEach(j => {
+      group.forEach((j) => {
         const angle = (2 * Math.PI * j) / this.n + this.time * 0.2;
         const x = centerX + radius * Math.cos(angle);
         const y = centerY + radius * Math.sin(angle);

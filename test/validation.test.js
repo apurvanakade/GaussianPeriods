@@ -10,7 +10,13 @@ function status() {
 }
 
 test('validateInput accepts valid parameters and leaves the status alone', () => {
-  for (const [n, w, c] of [[13, 3, 1], [12, 5, 4], [91205, 2, 5], [2, 1, 1], [MAX_N, 3, 2]]) {
+  for (const [n, w, c] of [
+    [13, 3, 1],
+    [12, 5, 4],
+    [91205, 2, 5],
+    [2, 1, 1],
+    [MAX_N, 3, 2]
+  ]) {
     const s = status();
     assert.equal(validateInput(n, w, c, s), true, `n=${n} w=${w} c=${c}`);
     assert.equal(s.textContent, '');
@@ -18,7 +24,13 @@ test('validateInput accepts valid parameters and leaves the status alone', () =>
 });
 
 test('validateInput rejects non-integers', () => {
-  for (const [n, w, c] of [[13.5, 3, 1], [13, 3.2, 1], [13, 3, 0.5], [NaN, 3, 1], [13, Infinity, 1]]) {
+  for (const [n, w, c] of [
+    [13.5, 3, 1],
+    [13, 3.2, 1],
+    [13, 3, 0.5],
+    [NaN, 3, 1],
+    [13, Infinity, 1]
+  ]) {
     const s = status();
     assert.equal(validateInput(n, w, c, s), false);
     assert.equal(s.textContent, 'n, w, and colors must be integers.');
@@ -26,7 +38,12 @@ test('validateInput rejects non-integers', () => {
 });
 
 test('validateInput rejects values below the minimums', () => {
-  for (const [n, w, c] of [[1, 1, 1], [13, 0, 1], [13, 3, 0], [-13, 3, 1]]) {
+  for (const [n, w, c] of [
+    [1, 1, 1],
+    [13, 0, 1],
+    [13, 3, 0],
+    [-13, 3, 1]
+  ]) {
     const s = status();
     assert.equal(validateInput(n, w, c, s), false);
     assert.equal(s.textContent, 'Use n >= 2, w >= 1, and colors >= 1.');
@@ -65,7 +82,13 @@ test('validateInput rejects colors equal to n', () => {
 });
 
 test('validateRecolorInput accepts proper divisors of n', () => {
-  for (const [c, n] of [[1, 13], [2, 12], [3, 12], [6, 12], [5, 91205]]) {
+  for (const [c, n] of [
+    [1, 13],
+    [2, 12],
+    [3, 12],
+    [6, 12],
+    [5, 91205]
+  ]) {
     const s = status();
     assert.equal(validateRecolorInput(c, n, s), true, `c=${c} n=${n}`);
     assert.equal(s.textContent, '');

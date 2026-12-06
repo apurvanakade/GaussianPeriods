@@ -12,7 +12,14 @@ export const BACKGROUND_MAX_PIXEL_RATIO = 1.5;
 // box exactly onto the canvas). Resizing clears the canvas, so it is resized
 // only when the size changes; changed says whether it was. Returns the ratio
 // used.
-export function fitCanvas(canvas, ctx, cssWidth, cssHeight, maxRatio, devicePixelRatio = globalThis.devicePixelRatio) {
+export function fitCanvas(
+  canvas,
+  ctx,
+  cssWidth,
+  cssHeight,
+  maxRatio,
+  devicePixelRatio = globalThis.devicePixelRatio
+) {
   const ratio = Math.min(devicePixelRatio || 1, maxRatio);
   const width = Math.round(cssWidth * ratio);
   const height = Math.round(cssHeight * ratio);
@@ -33,8 +40,14 @@ export function fitCanvas(canvas, ctx, cssWidth, cssHeight, maxRatio, devicePixe
 // report a change; zooming still fires resize there.
 export function onPixelRatioChange(callback, win = globalThis) {
   let query = null;
-  const add = (q) => (typeof q.addEventListener === 'function' ? q.addEventListener('change', handleChange) : q.addListener(handleChange));
-  const remove = (q) => (typeof q.removeEventListener === 'function' ? q.removeEventListener('change', handleChange) : q.removeListener(handleChange));
+  const add = (q) =>
+    typeof q.addEventListener === 'function'
+      ? q.addEventListener('change', handleChange)
+      : q.addListener(handleChange);
+  const remove = (q) =>
+    typeof q.removeEventListener === 'function'
+      ? q.removeEventListener('change', handleChange)
+      : q.removeListener(handleChange);
   // A query matches only the ratio it was made for: re-made after each change.
   const listen = () => {
     query = win.matchMedia(`(resolution: ${win.devicePixelRatio}dppx)`);

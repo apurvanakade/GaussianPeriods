@@ -42,15 +42,10 @@ export function buildCsv({ reals, imags, drawOrder, colorCount }, selectedColors
     // Only include points if showing all colors or if this color is selected
     if (!showAll && !selectedColors.has(color)) continue;
 
-    rows.push([
-      k,
-      reals[k].toFixed(10),
-      imags[k].toFixed(10),
-      color
-    ]);
+    rows.push([k, reals[k].toFixed(10), imags[k].toFixed(10), color]);
   }
 
-  return rows.map(row => row.map(cell => `"${cell}"`).join(',')).join('\n');
+  return rows.map((row) => row.map((cell) => `"${cell}"`).join(',')).join('\n');
 }
 
 function downloadBlob(blob, filename) {
@@ -66,7 +61,7 @@ function downloadBlob(blob, filename) {
 
 function downloadImage() {
   const plotInfo = state.plot.current;
-  canvas.toBlob(blob => {
+  canvas.toBlob((blob) => {
     if (!blob) {
       statusText.textContent = 'Could not create the PNG image.';
       return;

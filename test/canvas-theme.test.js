@@ -14,14 +14,17 @@ test('readCanvasTheme reads each custom property, trimmed', () => {
     '--canvas-box-zoom-stroke': ' rgba(255, 255, 255, 0.5)',
     '--canvas-box-zoom-fill': ' rgba(255, 255, 255, 0.1) '
   };
-  assert.deepEqual(readCanvasTheme(name => values[name]), {
-    background: '#000',
-    axes: 'rgba(255, 255, 255, 0.25)',
-    grid: 'rgba(255, 255, 255, 0.08)',
-    trackedRing: '#ffff00',
-    boxZoomStroke: 'rgba(255, 255, 255, 0.5)',
-    boxZoomFill: 'rgba(255, 255, 255, 0.1)'
-  });
+  assert.deepEqual(
+    readCanvasTheme((name) => values[name]),
+    {
+      background: '#000',
+      axes: 'rgba(255, 255, 255, 0.25)',
+      grid: 'rgba(255, 255, 255, 0.08)',
+      trackedRing: '#ffff00',
+      boxZoomStroke: 'rgba(255, 255, 255, 0.5)',
+      boxZoomFill: 'rgba(255, 255, 255, 0.1)'
+    }
+  );
 });
 
 test('styles.css defines every canvas property on :root', () => {

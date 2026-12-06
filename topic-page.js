@@ -2,16 +2,21 @@
 // renders the page for body[data-topic] from topic-content.js and starts the
 // background. A module script runs after the deferred KaTeX scripts, so
 // renderMathInElement is defined by then.
+/* global renderMathInElement */
 
-import { TOPIC_PAGE_CONTENT } from "./topic-content.js";
-import { createAnimationLoop } from "./modules/animation-loop.js";
-import { fitCanvas, onPixelRatioChange, BACKGROUND_MAX_PIXEL_RATIO } from "./modules/canvas-resolution.js";
+import { TOPIC_PAGE_CONTENT } from './topic-content.js';
+import { createAnimationLoop } from './modules/animation-loop.js';
+import {
+  fitCanvas,
+  onPixelRatioChange,
+  BACKGROUND_MAX_PIXEL_RATIO
+} from './modules/canvas-resolution.js';
 
 // A field of faint drifting particles behind the page.
 class CosmicBackground {
   constructor(canvas) {
     this.canvas = canvas;
-    this.ctx = canvas.getContext("2d");
+    this.ctx = canvas.getContext('2d');
     this.particles = [];
     this.loop = null;
     this.clock = null; // the pulse clock of the last frame
@@ -25,7 +30,7 @@ class CosmicBackground {
       still: () => this.draw(false)
     });
 
-    window.addEventListener("resize", () => this.resize());
+    window.addEventListener('resize', () => this.resize());
     onPixelRatioChange(() => this.resize());
   }
 
@@ -33,7 +38,13 @@ class CosmicBackground {
   resize() {
     this.width = window.innerWidth;
     this.height = window.innerHeight;
-    const { changed } = fitCanvas(this.canvas, this.ctx, this.width, this.height, BACKGROUND_MAX_PIXEL_RATIO);
+    const { changed } = fitCanvas(
+      this.canvas,
+      this.ctx,
+      this.width,
+      this.height,
+      BACKGROUND_MAX_PIXEL_RATIO
+    );
     if (changed && this.loop && !this.loop.running) this.draw(false);
   }
 
@@ -57,7 +68,8 @@ class CosmicBackground {
   // the loop spent paused.
   draw(move) {
     this.ctx.clearRect(0, 0, this.width, this.height);
-    if (move || this.clock === null) this.clock = Date.now() - (this.loop ? this.loop.pausedTime : 0);
+    if (move || this.clock === null)
+      this.clock = Date.now() - (this.loop ? this.loop.pausedTime : 0);
     const now = this.clock;
 
     this.particles.forEach((particle) => {
@@ -106,21 +118,21 @@ function createCardGrid(cards) {
         </article>
       `
     )
-    .join("");
+    .join('');
 }
 
 function createDetailGrid(cards) {
   return cards
     .map((card, index) => {
-      const paragraphs = card.paragraphs.map((paragraph) => `<p>${paragraph}</p>`).join("");
+      const paragraphs = card.paragraphs.map((paragraph) => `<p>${paragraph}</p>`).join('');
       const equationBlock = card.equation
         ? `
           <div class="topic-equation-panel">
             <div class="equation">${card.equation}</div>
-            <p class="topic-equation-caption">${card.caption || ""}</p>
+            <p class="topic-equation-caption">${card.caption || ''}</p>
           </div>
         `
-        : "";
+        : '';
 
       return `
         <article class="topic-detail-card">
@@ -137,7 +149,7 @@ function createDetailGrid(cards) {
         </article>
       `;
     })
-    .join("");
+    .join('');
 }
 
 function createReferenceGrid(references) {
@@ -152,7 +164,7 @@ function createReferenceGrid(references) {
         </a>
       `
     )
-    .join("");
+    .join('');
 }
 
 function createRelatedGrid(topicKey) {
@@ -169,7 +181,7 @@ function createRelatedGrid(topicKey) {
         </a>
       `;
     })
-    .join("");
+    .join('');
 
   return `
     <div class="topic-link-grid">
@@ -186,7 +198,7 @@ function createRelatedGrid(topicKey) {
 
 function renderTopicPage(topicKey) {
   const topic = TOPIC_PAGE_CONTENT[topicKey];
-  const mountPoint = document.getElementById("topicPage");
+  const mountPoint = document.getElementById('topicPage');
 
   if (!topic || !mountPoint) {
     return;
@@ -194,10 +206,10 @@ function renderTopicPage(topicKey) {
 
   document.title = `${topic.title} - Gaussian Periods`;
 
-  const exampleParagraphs = topic.example.paragraphs.map((paragraph) => `<p>${paragraph}</p>`).join("");
-  const exampleBullets = topic.example.bullets
-    .map((bullet) => `<li>${bullet}</li>`)
-    .join("");
+  const exampleParagraphs = topic.example.paragraphs
+    .map((paragraph) => `<p>${paragraph}</p>`)
+    .join('');
+  const exampleBullets = topic.example.bullets.map((bullet) => `<li>${bullet}</li>`).join('');
 
   mountPoint.innerHTML = `
     <section class="topic-hero" aria-labelledby="topic-title">
@@ -222,9 +234,9 @@ function renderTopicPage(topicKey) {
     <section class="section topic-section">
       <div class="container">
         ${createSectionHeader(
-          "At a glance",
-          "Key Ideas",
-          "Begin with these three ideas. Each one becomes a part of the fuller construction below."
+          'At a glance',
+          'Key Ideas',
+          'Begin with these three ideas. Each one becomes a part of the fuller construction below.'
         )}
         <div class="topic-summary-grid">
           ${createCardGrid(topic.summaryCards)}
@@ -235,9 +247,9 @@ function renderTopicPage(topicKey) {
     <section class="section section-alt topic-section">
       <div class="container">
         ${createSectionHeader(
-          "Step by step",
-          "Detailed Explanation",
-          "Now we can follow the structure one step at a time, from the definition to its role in Gaussian periods."
+          'Step by step',
+          'Detailed Explanation',
+          'Now we can follow the structure one step at a time, from the definition to its role in Gaussian periods.'
         )}
         <div class="topic-detail-grid">
           ${createDetailGrid(topic.detailCards)}
@@ -260,9 +272,9 @@ function renderTopicPage(topicKey) {
     <section class="section section-alt topic-section">
       <div class="container">
         ${createSectionHeader(
-          "Worked example",
+          'Worked example',
           topic.example.title,
-          "This concrete case brings the notation and the calculation together."
+          'This concrete case brings the notation and the calculation together.'
         )}
         <div class="topic-example-grid">
           <article class="topic-example-card">
@@ -284,9 +296,9 @@ function renderTopicPage(topicKey) {
     <section class="section topic-section">
       <div class="container">
         ${createSectionHeader(
-          "Further reading",
-          "References",
-          "These sources provide the formal definitions and results used throughout this explanation."
+          'Further reading',
+          'References',
+          'These sources provide the formal definitions and results used throughout this explanation.'
         )}
         <div class="reference-grid">
           ${createReferenceGrid(topic.references)}
@@ -297,29 +309,29 @@ function renderTopicPage(topicKey) {
     <section class="cta-footer">
       <div class="container">
         ${createSectionHeader(
-          "Next steps",
-          "Continue Exploring",
-          "Continue to another foundation topic, or watch the same ideas take shape in the visualizer."
+          'Next steps',
+          'Continue Exploring',
+          'Continue to another foundation topic, or watch the same ideas take shape in the visualizer.'
         )}
         ${createRelatedGrid(topicKey)}
       </div>
     </section>
   `;
 
-  if (typeof renderMathInElement === "function") {
+  if (typeof renderMathInElement === 'function') {
     renderMathInElement(mountPoint, {
       delimiters: [
-        { left: "$$", right: "$$", display: true },
-        { left: "\\[", right: "\\]", display: true },
-        { left: "\\(", right: "\\)", display: false }
+        { left: '$$', right: '$$', display: true },
+        { left: '\\[', right: '\\]', display: true },
+        { left: '\\(', right: '\\)', display: false }
       ],
       throwOnError: false
     });
   }
 }
 
-document.addEventListener("DOMContentLoaded", () => {
-  const canvas = document.getElementById("bgCanvas");
+document.addEventListener('DOMContentLoaded', () => {
+  const canvas = document.getElementById('bgCanvas');
   if (canvas) {
     new CosmicBackground(canvas);
   }

@@ -45,17 +45,21 @@ document.addEventListener('DOMContentLoaded', () => {
   if (vizCanvas1) demos.push(new UnitCircleViz(vizCanvas1, 12));
   if (vizCanvas2) demos.push(new GaussianPeriodsViz(vizCanvas2, 12, 2));
   if (coloringCanvas) demos.push(new ColoringVisualization(coloringCanvas, 12, 7));
-  if (computationCanvas && formulaElement) demos.push(new ComputationVisualization(computationCanvas, formulaElement, 12, 7));
+  if (computationCanvas && formulaElement)
+    demos.push(new ComputationVisualization(computationCanvas, formulaElement, 12, 7));
   initExamplesCarousel();
 
   // Smooth scroll behavior for navigation (instant with reduced motion)
   const reducedMotion = reducedMotionQuery();
-  document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-    anchor.addEventListener('click', function(e) {
+  document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+    anchor.addEventListener('click', function (e) {
       e.preventDefault();
       const target = document.querySelector(this.getAttribute('href'));
       if (target) {
-        target.scrollIntoView({ behavior: reducedMotion.matches ? 'auto' : 'smooth', block: 'start' });
+        target.scrollIntoView({
+          behavior: reducedMotion.matches ? 'auto' : 'smooth',
+          block: 'start'
+        });
       }
     });
   });
