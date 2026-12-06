@@ -6,7 +6,6 @@ import {
   resetAnimationState,
   resetPlotState,
   setColorCount,
-  setPlotMode,
   setSelectedColors,
   pointCount
 } from '../modules/state.js';
@@ -38,7 +37,6 @@ test('createState returns independent states', () => {
   a.interaction.drag.active = true;
   assert.equal(pointCount(a.plot), 3);
   assert.equal(pointCount(b.plot), 0);
-  assert.equal(b.plot.drawOrder, null);
   assert.equal(b.selection.colors.size, 0);
   assert.equal(b.viewport.zoomFactor, 1);
   assert.equal(b.interaction.drag.active, false);
@@ -88,32 +86,20 @@ test("resetPlotState sets the points and colors, and forgets the old plot's k an
   assert.equal(pointCount(state.plot), 6);
   assert.equal(state.plot.colorCount, 4);
   assert.deepEqual(state.plot.palette, buildPalette(4));
-  assert.equal(state.plot.drawOrder, null);
   assert.equal(state.plot.trackedK, null);
   assert.equal(state.animation.k, 0);
   assert.equal(state.animation.elapsedTime, 0);
 });
 
-test('setColorCount updates the palette and the color-class drawing order', () => {
+test('setColorCount updates the color count and the palette, and keeps the points', () => {
   const state = createState();
-  setPlotMode(state, 'colorClass');
-  resetPlotState(state, pts(6), 3);
-  // 3 colors: class order 0, 2, 1
-  assert.deepEqual([...state.plot.drawOrder], [0, 3, 2, 5, 1, 4]);
+  const points = pts(6);
+  resetPlotState(state, points, 3);
   setColorCount(state, 2);
   assert.equal(state.plot.colorCount, 2);
   assert.deepEqual(state.plot.palette, buildPalette(2));
-  assert.deepEqual([...state.plot.drawOrder], [0, 2, 4, 1, 3, 5]);
-});
-
-test('setPlotMode switches the drawing order', () => {
-  const state = createState();
-  resetPlotState(state, pts(4), 2);
-  setPlotMode(state, 'colorClass');
-  assert.equal(state.plot.mode, 'colorClass');
-  assert.deepEqual([...state.plot.drawOrder], [0, 2, 1, 3]);
-  setPlotMode(state, 'number');
-  assert.equal(state.plot.drawOrder, null);
+  assert.equal(state.plot.reals, points.reals);
+  assert.equal(state.plot.imags, points.imags);
 });
 
 test('setSelectedColors keeps only whole indices below the color count', () => {

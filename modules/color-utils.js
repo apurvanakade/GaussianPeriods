@@ -38,38 +38,7 @@ export function buildPalette(colorCount, value = 1.0) {
 // (WCAG's minimum for graphics).
 export const LIGHT_EXPORT_PALETTE_VALUE = 0.6;
 
-// Interleave opposite sides of the palette so consecutive classes contrast.
-export function buildContrastingClassOrder(colorCount) {
-  const order = [];
-  const splitIndex = Math.ceil(colorCount / 2);
-
-  for (let classIndex = 0; classIndex < splitIndex; classIndex++) {
-    order.push(classIndex);
-
-    const oppositeClass = classIndex + splitIndex;
-    if (oppositeClass < colorCount) {
-      order.push(oppositeClass);
-    }
-  }
-
-  return order;
-}
-
 // Color class of point k: k mod the color modulus, never negative.
 export function getColorClass(k, colorModulus) {
   return ((k % colorModulus) + colorModulus) % colorModulus;
-}
-
-// Drawing order of points 0..n-1, as their indices k: null in 'number' mode
-// (by k); in 'colorClass' mode a Uint32Array grouping them by color class, the
-// classes in buildContrastingClassOrder's order, each class by increasing k.
-export function buildDrawOrder(n, colorCount, plotMode) {
-  if (plotMode !== 'colorClass' || n === 0) return null;
-
-  const order = new Uint32Array(n);
-  let i = 0;
-  for (const classIndex of buildContrastingClassOrder(colorCount)) {
-    for (let k = classIndex; k < n; k += colorCount) order[i++] = k;
-  }
-  return order;
 }

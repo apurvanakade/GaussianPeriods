@@ -6,7 +6,7 @@
 // (export.js) on a canvas of its own, in other colors.
 
 import { getColorClass } from './color-utils.js';
-import { plotTransform, drawnPoints, isColorShown } from './plot-layout.js';
+import { plotTransform, drawnCount, isColorShown } from './plot-layout.js';
 import { BIG_PLOT_POINTS } from './config.js';
 import { canvasTheme } from './canvas-theme.js';
 
@@ -137,8 +137,8 @@ export function drawPlot(ctx, state, { theme, palette }) {
     return;
   }
 
-  // The points to draw, in order: the first maxK of the drawing order
-  const { order, count: maxK } = drawnPoints(state);
+  // The points to draw, in order: k = 0 .. maxK - 1
+  const maxK = drawnCount(state);
 
   const radius = Math.max(1, Math.min(8, scale / 25));
 
@@ -162,8 +162,7 @@ export function drawPlot(ctx, state, { theme, palette }) {
     maxY = visB + reach;
   let lastCol = -1;
 
-  for (let i = 0; i < maxK; i++) {
-    const k = order ? order[i] : i;
+  for (let k = 0; k < maxK; k++) {
     const col = getColorClass(k, plot.colorCount);
     if (!isColorShown(selectedColors, col)) continue;
 

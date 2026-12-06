@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { plotTransform, plotMaxAbs, drawnPoints, isColorShown } from '../modules/plot-layout.js';
-import { createState, resetPlotState, setPlotMode } from '../modules/state.js';
+import { plotTransform, plotMaxAbs, drawnCount, isColorShown } from '../modules/plot-layout.js';
+import { createState, resetPlotState } from '../modules/state.js';
 
 // Points k = 0, 1, ... at the given [real, imag], as the worker returns them.
 function pts(...coords) {
@@ -37,19 +37,16 @@ test('plotMaxAbs: the largest |point|, once per plot, by its arrays', () => {
   assert.equal(plotMaxAbs(new Float64Array(0), new Float64Array(0)), 1);
 });
 
-test('drawnPoints: every point, in drawing order, unless the animation is part way', () => {
+test('drawnCount: every point, unless the animation is part way', () => {
   const state = createState();
+  assert.equal(drawnCount(state), 0);
   resetPlotState(state, pts([1, 0], [0, 1], [-1, 0], [0, -1]), 2);
-  assert.deepEqual(drawnPoints(state), { order: null, count: 4 });
-
-  setPlotMode(state, 'colorClass');
-  const { order, count } = drawnPoints(state);
-  assert.equal(order, state.plot.drawOrder);
-  assert.deepEqual([...order], [0, 2, 1, 3]);
-  assert.equal(count, 4);
+  assert.equal(drawnCount(state), 4);
 
   state.animation.k = 3;
-  assert.equal(drawnPoints(state).count, 3);
+  assert.equal(drawnCount(state), 3);
+  state.animation.k = 0;
+  assert.equal(drawnCount(state), 4);
 });
 
 test('isColorShown: every class when none is selected, otherwise the selected ones', () => {

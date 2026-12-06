@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { findHoverPoint, hoverGrid, buildHoverGrid } from '../modules/hover-index.js';
-import { createState, resetPlotState, setPlotMode, setColorCount } from '../modules/state.js';
-import { plotTransform, drawnPoints, isColorShown } from '../modules/plot-layout.js';
-import { getColorClass, buildDrawOrder } from '../modules/color-utils.js';
+import { createState, resetPlotState, setColorCount } from '../modules/state.js';
+import { plotTransform, drawnCount, isColorShown } from '../modules/plot-layout.js';
+import { getColorClass } from '../modules/color-utils.js';
 
 // Points k = 0, 1, ... at the given [real, imag], as the worker returns them.
 function pts(coords) {
@@ -71,24 +71,6 @@ test('findHoverPoint skips points the animation has not drawn yet', () => {
   assert.equal(findHoverPoint(state, 16, 100)?.k, 2);
 });
 
-test('findHoverPoint follows the color-class drawing order while animating', () => {
-  const state = plot4();
-  setPlotMode(state, 'colorClass'); // drawing order k = 0, 2, 1, 3
-  state.animation.k = 2;
-  assert.deepEqual(findHoverPoint(state, 16, 100), {
-    sx: 16,
-    sy: 100,
-    k: 2,
-    color: 0,
-    real: -1,
-    imag: 0
-  });
-  assert.equal(findHoverPoint(state, 100, 16), null);
-  state.animation.k = 3;
-  assert.equal(findHoverPoint(state, 100, 16)?.k, 1);
-  assert.equal(findHoverPoint(state, 100, 184), null);
-});
-
 test('findHoverPoint finds nothing before a plot and sees a new plot', () => {
   const state = createState();
   state.viewport.canvasW = 200;
@@ -119,14 +101,21 @@ test('findHoverPoint: of points at one place, the one drawn first', () => {
     2
   );
   assert.equal(findHoverPoint(state, 184, 100)?.k, 1);
-  setPlotMode(state, 'colorClass'); // drawing order k = 0, 2, 1, 3
-  assert.equal(findHoverPoint(state, 184, 100)?.k, 1);
   assert.equal(findHoverPoint(state, 100, 16)?.k, 0);
   state.selection.colors.add(1);
   assert.equal(findHoverPoint(state, 184, 100)?.k, 1);
+  assert.equal(findHoverPoint(state, 100, 16), null); // k = 0 and 2 have color 0
+
+  // 3 colors: k = 0 and 3 have color 0, k = 2 has color 2. With only color 2
+  // shown, k = 2 is the first drawn at (100, 16).
+  setColorCount(state, 3);
+  state.selection.colors = new Set([2]);
+  assert.equal(findHoverPoint(state, 100, 16)?.k, 2);
   state.selection.colors = new Set([0]);
+  assert.equal(findHoverPoint(state, 184, 100)?.k, 3);
   state.animation.k = 1;
   assert.equal(findHoverPoint(state, 100, 16)?.k, 0);
+  assert.equal(findHoverPoint(state, 184, 100), null); // k = 3 is not drawn yet
 });
 
 test('the hover grid is kept through pan, zoom, resize, selection and animation', () => {
@@ -140,26 +129,9 @@ test('the hover grid is kept through pan, zoom, resize, selection and animation'
   assert.equal(hoverGrid(state.plot), grid);
 });
 
-test('the hover grid is rebuilt for a new plot, a recolor and a mode switch', () => {
+test('the hover grid is rebuilt for a new plot', () => {
   const state = plot4();
   const grid = hoverGrid(state.plot);
-
-  setPlotMode(state, 'colorClass');
-  const byClass = hoverGrid(state.plot);
-  assert.notEqual(byClass, grid);
-
-  setColorCount(state, 3); // a new drawing order
-  const recolored = hoverGrid(state.plot);
-  assert.notEqual(recolored, byClass);
-  assert.deepEqual(findHoverPoint(state, 100, 184), {
-    sx: 100,
-    sy: 184,
-    k: 3,
-    color: 0,
-    real: 0,
-    imag: -1
-  });
-
   resetPlotState(
     state,
     pts([
@@ -170,15 +142,22 @@ test('the hover grid is rebuilt for a new plot, a recolor and a mode switch', ()
     ]),
     3
   );
-  assert.notEqual(hoverGrid(state.plot), recolored);
+  assert.notEqual(hoverGrid(state.plot), grid);
 });
 
-test('a recolor in number mode keeps the grid and shows the new colors', () => {
+test('a recolor keeps the grid and shows the new colors', () => {
   const state = plot4();
   const grid = hoverGrid(state.plot);
   setColorCount(state, 3);
   assert.equal(hoverGrid(state.plot), grid);
-  assert.equal(findHoverPoint(state, 100, 184)?.color, 0); // k = 3, 3 colors
+  assert.deepEqual(findHoverPoint(state, 100, 184), {
+    sx: 100,
+    sy: 184,
+    k: 3,
+    color: 0,
+    real: 0,
+    imag: -1
+  });
 });
 
 // A small deterministic random number generator in [0, 1).
@@ -190,38 +169,34 @@ function lcg(seed) {
   };
 }
 
-test('buildHoverGrid puts every point once in its cell, by increasing rank in each cell', () => {
+test('buildHoverGrid puts every point once in its cell, by increasing k in each cell', () => {
   const rand = lcg(7);
   const n = 500;
   const reals = Float64Array.from({ length: n }, () => Math.round(rand() * 20) - 10);
   const imags = Float64Array.from({ length: n }, () => rand() * 3);
-  const order = buildDrawOrder(n, 7, 'colorClass');
-  const { minRe, minIm, inv, cols, rows, start, ranks } = buildHoverGrid(reals, imags, order);
+  const { minRe, minIm, inv, cols, rows, start, ks } = buildHoverGrid(reals, imags);
   assert.equal(start.length, cols * rows + 1);
   assert.equal(start[cols * rows], n);
   assert.deepEqual(
-    [...ranks].sort((a, b) => a - b),
-    Array.from({ length: n }, (_, i) => i)
+    [...ks].sort((a, b) => a - b),
+    Array.from({ length: n }, (_, k) => k)
   );
   for (let cell = 0; cell < cols * rows; cell++) {
     for (let j = start[cell]; j < start[cell + 1]; j++) {
-      const k = order[ranks[j]];
+      const k = ks[j];
       const col = Math.floor((reals[k] - minRe) * inv);
       const row = Math.floor((imags[k] - minIm) * inv);
       assert.equal(row * cols + col, cell);
-      if (j > start[cell]) assert.ok(ranks[j] > ranks[j - 1]);
+      if (j > start[cell]) assert.ok(ks[j] > ks[j - 1]);
     }
   }
 });
 
 test('buildHoverGrid: no points, or all at one place, is one cell', () => {
-  const empty = buildHoverGrid(new Float64Array(0), new Float64Array(0), null);
+  const empty = buildHoverGrid(new Float64Array(0), new Float64Array(0));
   assert.equal(empty.cols * empty.rows, 1);
-  const same = buildHoverGrid(Float64Array.of(2, 2), Float64Array.of(1, 1), null);
-  assert.deepEqual(
-    [same.cols, same.rows, [...same.start], [...same.ranks]],
-    [1, 1, [0, 2], [0, 1]]
-  );
+  const same = buildHoverGrid(Float64Array.of(2, 2), Float64Array.of(1, 1));
+  assert.deepEqual([same.cols, same.rows, [...same.start], [...same.ks]], [1, 1, [0, 2], [0, 1]]);
 });
 
 // The nearest shown point by checking every drawn point: the smallest canvas
@@ -230,12 +205,11 @@ function bruteForce(state, mouseX, mouseY) {
   const { plot, selection, viewport } = state;
   const { reals, imags } = plot;
   const { centerX, centerY, scale } = plotTransform(reals, imags, viewport);
-  const { order, count } = drawnPoints(state);
+  const count = drawnCount(state);
   const { zoomFactor, panX, panY } = viewport;
   let best = null,
     bestDist = Infinity;
-  for (let i = 0; i < count; i++) {
-    const k = order ? order[i] : i;
+  for (let k = 0; k < count; k++) {
     const color = getColorClass(k, plot.colorCount);
     if (!isColorShown(selection.colors, color)) continue;
     const real = reals[k],
@@ -272,7 +246,6 @@ test('findHoverPoint matches the brute-force nearest point within the radius', (
     let hits = 0;
     for (let trial = 0; trial < 400; trial++) {
       const { viewport, plot } = state;
-      if (trial % 100 === 50) setPlotMode(state, plot.mode === 'number' ? 'colorClass' : 'number');
       if (trial % 10 === 0) {
         viewport.zoomFactor = [0.05, 0.3, 1, 2.5, 17, 200][(rand() * 6) | 0];
         viewport.panX = (0.5 - rand()) * 640 * viewport.zoomFactor;

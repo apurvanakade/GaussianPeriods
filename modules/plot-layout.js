@@ -42,15 +42,12 @@ export function plotTransform(reals, imags, viewport) {
   };
 }
 
-// The drawing order and how many points of it are drawn: all of them, or the
-// first animation.k while the animation is playing or paused. The i-th point
-// drawn is k = order[i], or k = i when order is null ('number' mode). Of those,
-// only the selected color classes are shown (isColorShown).
-export function drawnPoints(state) {
+// How many points are drawn, in order of k: all of them, or the first
+// animation.k (k = 0 .. animation.k - 1) while the animation is playing or
+// paused. Of those, only the selected color classes are shown (isColorShown).
+export function drawnCount(state) {
   const { plot, animation } = state;
-  const order = plot.drawOrder;
-  const count = animation.k > 0 ? animation.k : plot.reals.length;
-  return { order, count };
+  return animation.k > 0 ? animation.k : plot.reals.length;
 }
 
 // Whether points of color class col are shown: every class when none is selected.

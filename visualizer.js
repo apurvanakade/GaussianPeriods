@@ -10,7 +10,7 @@
 // - k-tracking.js       Track k input and slider
 // - zoom-controls.js    zoom buttons and box zoom
 // - canvas-gestures.js  pan, wheel, pinch, double-click and right-click on the canvas
-// - display-controls.js plot mode, grid lines, fullscreen
+// - display-controls.js grid lines, fullscreen
 // - preset-gallery.js   preset gallery
 // - export.js           PNG and CSV downloads
 // - keyboard.js         keyboard shortcuts

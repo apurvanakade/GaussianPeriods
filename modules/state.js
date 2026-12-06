@@ -10,7 +10,7 @@
 //   arrays are replaced) and worker-manager.js's running job (the worker and
 //   its timeout).
 
-import { buildPalette, buildDrawOrder } from './color-utils.js';
+import { buildPalette } from './color-utils.js';
 
 export function createState() {
   return {
@@ -18,11 +18,9 @@ export function createState() {
     plot: {
       reals: new Float64Array(0),
       imags: new Float64Array(0),
-      drawOrder: null, // the k's in drawing order: null in 'number' mode (by k), a Uint32Array grouped by color class in 'colorClass' mode (buildDrawOrder)
       current: null, // metadata of the plot on screen: n, w, c, order, distinctCount, gcds, omegaInverse, computeTime (no points); null before the first plot
       colorCount: 3, // number of color classes (c)
       palette: [], // CSS color of each color class; buildPalette(colorCount)
-      mode: 'number', // drawing order: 'number' (by k) or 'colorClass'
       trackedK: null // k highlighted with a ring, or null
     },
 
@@ -115,11 +113,6 @@ export function pointCount(plot) {
   return plot.reals.length;
 }
 
-// Rebuild the drawing order from the point count, color count and mode.
-function refreshDrawOrder(plot) {
-  plot.drawOrder = buildDrawOrder(pointCount(plot), plot.colorCount, plot.mode);
-}
-
 // Show new points (Float64Arrays of the same length: point k is
 // reals[k] + i imags[k]) with c colors: forget the tracked k and rewind the
 // animation. The selection and plot.current are the caller's to set.
@@ -131,18 +124,11 @@ export function resetPlotState(state, { reals, imags }, colorCount) {
   setColorCount(state, colorCount);
 }
 
-// Recolor the points with c colors (palette and drawing order follow).
+// Recolor the points with c colors (the palette follows).
 export function setColorCount(state, colorCount) {
   const { plot } = state;
   plot.colorCount = colorCount;
   plot.palette = buildPalette(colorCount);
-  refreshDrawOrder(plot);
-}
-
-// Switch the drawing order: 'number' or 'colorClass'.
-export function setPlotMode(state, mode) {
-  state.plot.mode = mode;
-  refreshDrawOrder(state.plot);
 }
 
 // Select these color classes, dropping any that is not a whole number in

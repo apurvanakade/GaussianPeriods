@@ -53,16 +53,15 @@ export function pngCanvas(light, { canvas: pageCanvas, createCanvas, state: appS
   return out;
 }
 
-// CSV text of a plot's points (state.plot's reals, imags, drawOrder and
-// colorCount): a header row, then one row per point in drawing order (k, real
-// part, imaginary part, color class), every cell quoted. An empty
-// selectedColors keeps every point; otherwise only those classes.
-export function buildCsv({ reals, imags, drawOrder, colorCount }, selectedColors) {
+// CSV text of a plot's points (state.plot's reals, imags and colorCount): a
+// header row, then one row per point in order of k (k, real part, imaginary
+// part, color class), every cell quoted. An empty selectedColors keeps every
+// point; otherwise only those classes.
+export function buildCsv({ reals, imags, colorCount }, selectedColors) {
   const rows = [['k', 'Real Part', 'Imaginary Part', 'Color']];
   const showAll = selectedColors.size === 0;
 
-  for (let i = 0; i < reals.length; i++) {
-    const k = drawOrder ? drawOrder[i] : i;
+  for (let k = 0; k < reals.length; k++) {
     const color = getColorClass(k, colorCount);
 
     // Only include points if showing all colors or if this color is selected
@@ -103,7 +102,7 @@ function downloadImage(light) {
   }, 'image/png');
 }
 
-// The points go out in drawing order (by k, or grouped by color class).
+// The points go out in order of k.
 function downloadCSV() {
   const { plot, selection } = state;
   const plotInfo = plot.current;
