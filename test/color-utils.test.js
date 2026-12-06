@@ -1,6 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildContrastingClassOrder, buildDrawOrder, getColorClass } from '../modules/color-utils.js';
+import {
+  buildContrastingClassOrder,
+  buildDrawOrder,
+  getColorClass
+} from '../modules/color-utils.js';
 
 test('buildContrastingClassOrder interleaves the two halves of the palette', () => {
   assert.deepEqual(buildContrastingClassOrder(1), [0]);
@@ -14,7 +18,10 @@ test('buildContrastingClassOrder is a permutation of 0..c-1', () => {
   for (let c = 1; c <= 50; c++) {
     const order = buildContrastingClassOrder(c);
     assert.equal(order.length, c);
-    assert.deepEqual([...order].sort((a, b) => a - b), Array.from({ length: c }, (_, i) => i));
+    assert.deepEqual(
+      [...order].sort((a, b) => a - b),
+      Array.from({ length: c }, (_, i) => i)
+    );
   }
 });
 
@@ -47,13 +54,26 @@ test('buildDrawOrder groups the k by color class in contrasting order in colorCl
 });
 
 test('buildDrawOrder is a permutation of 0..n-1, classes in contrasting order, each by increasing k', () => {
-  for (const [n, c] of [[1, 1], [2, 5], [13, 1], [13, 3], [91, 7], [100, 13], [1000, 32]]) {
+  for (const [n, c] of [
+    [1, 1],
+    [2, 5],
+    [13, 1],
+    [13, 3],
+    [91, 7],
+    [100, 13],
+    [1000, 32]
+  ]) {
     const order = [...buildDrawOrder(n, c, 'colorClass')];
-    assert.deepEqual([...order].sort((a, b) => a - b), Array.from({ length: n }, (_, k) => k), `n ${n}, c ${c}`);
+    assert.deepEqual(
+      [...order].sort((a, b) => a - b),
+      Array.from({ length: n }, (_, k) => k),
+      `n ${n}, c ${c}`
+    );
     // The same order as a stable sort of 0..n-1 by the class's rank.
     const rank = new Map(buildContrastingClassOrder(c).map((cls, i) => [cls, i]));
-    const expected = Array.from({ length: n }, (_, k) => k)
-      .sort((a, b) => rank.get(getColorClass(a, c)) - rank.get(getColorClass(b, c)));
+    const expected = Array.from({ length: n }, (_, k) => k).sort(
+      (a, b) => rank.get(getColorClass(a, c)) - rank.get(getColorClass(b, c))
+    );
     assert.deepEqual(order, expected, `n ${n}, c ${c}`);
   }
 });

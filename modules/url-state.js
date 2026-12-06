@@ -13,8 +13,8 @@ export function parseUrlParams(search) {
   let selectedColors = [];
 
   if (selectedColorsStr && selectedColorsStr !== '-1') {
-    const indices = selectedColorsStr.split(',').map(s => (s.trim() === '' ? NaN : Number(s)));
-    selectedColors = [...new Set(indices.filter(i => Number.isInteger(i) && i >= 0))];
+    const indices = selectedColorsStr.split(',').map((s) => (s.trim() === '' ? NaN : Number(s)));
+    selectedColors = [...new Set(indices.filter((i) => Number.isInteger(i) && i >= 0))];
   }
 
   return {

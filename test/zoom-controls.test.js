@@ -4,13 +4,18 @@ import { boxFromCorners, zoomToBox } from '../modules/zoom-controls.js';
 import { MAX_ZOOM } from '../modules/config.js';
 
 const viewport = (fields = {}) => ({
-  zoomFactor: 1, panX: 0, panY: 0, canvasW: 800, canvasH: 600, ...fields
+  zoomFactor: 1,
+  panX: 0,
+  panY: 0,
+  canvasW: 800,
+  canvasH: 600,
+  ...fields
 });
 
 // Where a canvas point lands after the viewport changes from before to after.
 const moved = (before, after, x, y) => [
-  after.panX + (x - before.panX) / before.zoomFactor * after.zoomFactor,
-  after.panY + (y - before.panY) / before.zoomFactor * after.zoomFactor
+  after.panX + ((x - before.panX) / before.zoomFactor) * after.zoomFactor,
+  after.panY + ((y - before.panY) / before.zoomFactor) * after.zoomFactor
 ];
 
 test('boxFromCorners works from any pair of opposite corners', () => {
@@ -18,7 +23,12 @@ test('boxFromCorners works from any pair of opposite corners', () => {
   assert.deepEqual(boxFromCorners({ x: 10, y: 20 }, { x: 40, y: 60 }), box);
   assert.deepEqual(boxFromCorners({ x: 40, y: 60 }, { x: 10, y: 20 }), box);
   assert.deepEqual(boxFromCorners({ x: 10, y: 60 }, { x: 40, y: 20 }), box);
-  assert.deepEqual(boxFromCorners({ x: 5, y: 5 }, { x: 5, y: 5 }), { x: 5, y: 5, width: 0, height: 0 });
+  assert.deepEqual(boxFromCorners({ x: 5, y: 5 }, { x: 5, y: 5 }), {
+    x: 5,
+    y: 5,
+    width: 0,
+    height: 0
+  });
 });
 
 test('zoomToBox fits the box to 90% of the canvas and centers it', () => {

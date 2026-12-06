@@ -37,7 +37,13 @@ export class DemoCanvas {
   resize() {
     this.width = this.canvas.offsetWidth;
     this.height = this.canvas.offsetHeight;
-    const { changed } = fitCanvas(this.canvas, this.ctx, this.width, this.height, DEMO_MAX_PIXEL_RATIO);
+    const { changed } = fitCanvas(
+      this.canvas,
+      this.ctx,
+      this.width,
+      this.height,
+      DEMO_MAX_PIXEL_RATIO
+    );
     if (changed && this.loop && !this.loop.running) this.draw();
   }
 }

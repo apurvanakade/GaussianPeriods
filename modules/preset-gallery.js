@@ -4,7 +4,7 @@
 
 import { GALLERY_PRESETS } from './config.js';
 
-let ui;              // the gallery's elements, found by initPresetGallery
+let ui; // the gallery's elements, found by initPresetGallery
 let presetCards = []; // the gallery's card elements
 
 // Build the cards and attach the gallery's controls. onPick({ n, w, c }) is
@@ -36,9 +36,11 @@ export function initPresetGallery({ onPick }) {
   });
   // A press anywhere outside the panel and its toggle closes the panel.
   document.addEventListener('pointerdown', (event) => {
-    if (!ui.panel.hidden
-      && !ui.gallery.contains(event.target)
-      && !ui.toggle.contains(event.target)) {
+    if (
+      !ui.panel.hidden &&
+      !ui.gallery.contains(event.target) &&
+      !ui.toggle.contains(event.target)
+    ) {
       setPresetGalleryOpen(false);
     }
   });
@@ -57,9 +59,8 @@ export function closePresetGallery() {
 // Mark the card with these values as the plot on screen (and no other).
 export function syncPresetSelection(n, w, c) {
   presetCards.forEach((card) => {
-    const isActive = Number(card.dataset.n) === n
-      && Number(card.dataset.w) === w
-      && Number(card.dataset.c) === c;
+    const isActive =
+      Number(card.dataset.n) === n && Number(card.dataset.w) === w && Number(card.dataset.c) === c;
     card.classList.toggle('is-active', isActive);
     card.setAttribute('aria-pressed', String(isActive));
   });
@@ -86,7 +87,10 @@ function buildCards() {
     card.dataset.w = preset.w;
     card.dataset.c = preset.c;
     card.setAttribute('aria-pressed', 'false');
-    card.setAttribute('aria-label', `Render n ${preset.n}, omega ${preset.w}, with ${preset.c} colors`);
+    card.setAttribute(
+      'aria-label',
+      `Render n ${preset.n}, omega ${preset.w}, with ${preset.c} colors`
+    );
 
     const imageWrap = document.createElement('span');
     imageWrap.className = 'preset-card-image';

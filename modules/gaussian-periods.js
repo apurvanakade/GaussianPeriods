@@ -38,7 +38,7 @@ export function computeGaussianPeriods(n, w) {
   const cosA = new Float64Array(n);
   const sinA = new Float64Array(n);
   for (let i = 0; i < n; i++) {
-    const angle = 2 * Math.PI * i / n;
+    const angle = (2 * Math.PI * i) / n;
     cosA[i] = Math.cos(angle);
     sinA[i] = Math.sin(angle);
   }
@@ -46,7 +46,8 @@ export function computeGaussianPeriods(n, w) {
   const reals = new Float64Array(n);
   const imags = new Float64Array(n);
   for (let k = 0; k < n; k++) {
-    let real = 0, imag = 0;
+    let real = 0,
+      imag = 0;
     for (const r of residues) {
       const idx = (k * r) % n;
       real += cosA[idx];

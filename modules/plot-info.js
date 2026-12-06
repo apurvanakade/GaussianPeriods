@@ -9,7 +9,9 @@ import { gcd, modInverse } from './math-utils.js';
 // (countDistinctPoints), from the worker; computeTime is in ms.
 export function buildPlotInfo({ n, w, c, order, distinctCount, computeTime }) {
   return {
-    n, w, c,
+    n,
+    w,
+    c,
     order,
     distinctCount,
     gcdOmegaN: gcd(n, w),

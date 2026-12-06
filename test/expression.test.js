@@ -22,7 +22,7 @@ const VALID = [
   ['10-2-3', 5],
   ['64/4/2', 8],
   ['1+2*3', 7],
-  ['((13))', 13],
+  ['((13))', 13]
 ];
 
 for (const [src, expected] of VALID) {
@@ -46,7 +46,7 @@ const INVALID = [
   ['5%0', /division by zero/],
   ['2 3', /unexpected "3"/],
   ['10^400', /not a finite number/],
-  ['2**3', /unexpected "\*"/],
+  ['2**3', /unexpected "\*"/]
 ];
 
 for (const [src, message] of INVALID) {

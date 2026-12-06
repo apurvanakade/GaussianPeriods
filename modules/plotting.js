@@ -19,8 +19,8 @@ import { resetKTracking } from './k-tracking.js';
 
 const RECOLOR_DEBOUNCE_MS = 300;
 
-let ui;      // the inputs, Plot button, loading overlay and status text, found by initPlotting
-let redraw;  // schedules a redraw of the canvas
+let ui; // the inputs, Plot button, loading overlay and status text, found by initPlotting
+let redraw; // schedules a redraw of the canvas
 
 // Attach the Plot button, the colors input and Back/Forward; redraw schedules
 // a redraw of the canvas.

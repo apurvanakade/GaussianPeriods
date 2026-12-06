@@ -7,8 +7,8 @@ import { state, setSelectedColors } from './state.js';
 import { saveView } from './history.js';
 import { canvasTheme } from './canvas-theme.js';
 
-let strip;   // #colorPreviewsWrapper, found by initColorFilter
-let redraw;  // schedules a redraw of the canvas
+let strip; // #colorPreviewsWrapper, found by initColorFilter
+let redraw; // schedules a redraw of the canvas
 
 // The selection after a click on color class colorIdx. A plain click selects
 // only that class, or clears the selection if it was the only one selected;
@@ -84,7 +84,7 @@ export function generateColorPreviews(selectedColors = []) {
       }
       if (maxAbs === 0) maxAbs = 1;
 
-      const scale = 0.35 * previewSize / maxAbs;
+      const scale = (0.35 * previewSize) / maxAbs;
       const centerX = (previewSize / 2) * canvasScale;
       const centerY = (previewSize / 2) * canvasScale;
       const radius = Math.max(1.5, Math.min(4, scale / 25));
@@ -114,7 +114,7 @@ export function generateColorPreviews(selectedColors = []) {
     item.appendChild(previewCanvas);
     item.appendChild(label);
 
-    item.addEventListener('click', event => toggleColorGroup(colorIdx, event));
+    item.addEventListener('click', (event) => toggleColorGroup(colorIdx, event));
     strip.appendChild(item);
 
     if (colorIdx < colorCount - 1) {
@@ -159,9 +159,7 @@ export function clearColorSelection() {
 }
 
 function toggleColorGroup(colorIdx, event = null) {
-  const isMultiSelect = Boolean(
-    event && (event.metaKey || event.ctrlKey || event.shiftKey)
-  );
+  const isMultiSelect = Boolean(event && (event.metaKey || event.ctrlKey || event.shiftKey));
   state.selection.colors = toggledSelection(state.selection.colors, colorIdx, isMultiSelect);
   selectionChanged();
 }

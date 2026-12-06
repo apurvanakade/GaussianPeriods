@@ -26,7 +26,7 @@ export function modInverse(w, n) {
 // that doubles to stay at most half full.
 export function countDistinctPoints(reals, imags) {
   let size = 1024;
-  let keys = emptyTable(size);  // slot s holds a key pair at 2s, 2s + 1; NaN: empty
+  let keys = emptyTable(size); // slot s holds a key pair at 2s, 2s + 1; NaN: empty
   let count = 0;
   for (let k = 0; k < reals.length; k++) {
     if (insertKeyPair(keys, size, fixedKey(reals[k]), fixedKey(imags[k]))) {
@@ -65,7 +65,7 @@ function insertKeyPair(keys, size, re, im) {
   }
 }
 
-const SCALE = 1e6;  // 6 decimal places
+const SCALE = 1e6; // 6 decimal places
 const TWO_32 = 2 ** 32;
 
 // An integer that is equal for two finite numbers exactly when their
@@ -76,9 +76,9 @@ const TWO_32 = 2 ** 32;
 // 9e9), so that m is a safe integer.
 export function fixedKey(x) {
   const ax = Math.abs(x);
-  const p = ax * SCALE;     // within p * 2^-53 of the exact |x| * 10^6
+  const p = ax * SCALE; // within p * 2^-53 of the exact |x| * 10^6
   const f = Math.floor(p);
-  const frac = p - f;       // exact
+  const frac = p - f; // exact
   let m;
   if (Math.abs(frac - 0.5) > p * 2 ** -52) {
     m = frac < 0.5 ? f : f + 1;

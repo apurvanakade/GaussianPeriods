@@ -29,7 +29,7 @@ export class ComputationVisualization extends DemoCanvas {
     const cosA = new Array(this.n);
     const sinA = new Array(this.n);
     for (let i = 0; i < this.n; i++) {
-      const angle = 2 * Math.PI * i / this.n;
+      const angle = (2 * Math.PI * i) / this.n;
       cosA[i] = Math.cos(angle);
       sinA[i] = Math.sin(angle);
     }
@@ -99,7 +99,9 @@ export class ComputationVisualization extends DemoCanvas {
     const centerY = height / 2;
 
     // Determine which point we're showing
-    const pointIndex = Math.floor((this.frameCount % (this.pointDuration * this.n)) / this.pointDuration);
+    const pointIndex = Math.floor(
+      (this.frameCount % (this.pointDuration * this.n)) / this.pointDuration
+    );
     const pointData = this.points[pointIndex];
     const frameInPoint = this.frameCount % this.pointDuration;
 
@@ -124,7 +126,7 @@ export class ComputationVisualization extends DemoCanvas {
       if (a > maxAbs) maxAbs = a;
     }
     if (maxAbs === 0) maxAbs = 1;
-    const scale = 0.3 * Math.min(width, height) / maxAbs;
+    const scale = (0.3 * Math.min(width, height)) / maxAbs;
 
     // Update formula display
     this.updateFormula(pointData);
@@ -180,7 +182,10 @@ export class ComputationVisualization extends DemoCanvas {
 
     // Draw cumulative sum (result) for current point
     if (frameInPoint > termsRevealDuration * 0.8) {
-      const progress = Math.min((frameInPoint - termsRevealDuration * 0.8) / (sumDuration * 0.2), 1);
+      const progress = Math.min(
+        (frameInPoint - termsRevealDuration * 0.8) / (sumDuration * 0.2),
+        1
+      );
       const resultX = centerX + pointData.real * scale;
       const resultY = centerY - pointData.imag * scale;
 

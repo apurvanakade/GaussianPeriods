@@ -36,7 +36,13 @@ export function reducedMotionQuery() {
 // immediate: run the first frame now (as code that calls its frame function
 //   once to start a requestAnimationFrame loop does), not at the next frame.
 // env: the browser APIs, replaced in tests.
-export function createAnimationLoop({ target, frame, still, immediate = true, env = browserEnv() }) {
+export function createAnimationLoop({
+  target,
+  frame,
+  still,
+  immediate = true,
+  env = browserEnv()
+}) {
   const { document } = env;
   const motion = env.matchMedia(REDUCED_MOTION_QUERY);
   let intersecting = true; // until the observer's first report
@@ -83,7 +89,8 @@ export function createAnimationLoop({ target, frame, still, immediate = true, en
     update();
   };
 
-  if (typeof motion.addEventListener === 'function') motion.addEventListener('change', onMotionChange);
+  if (typeof motion.addEventListener === 'function')
+    motion.addEventListener('change', onMotionChange);
   else motion.addListener(onMotionChange);
   document.addEventListener('visibilitychange', onVisibilityChange);
 
@@ -105,18 +112,27 @@ export function createAnimationLoop({ target, frame, still, immediate = true, en
 
   return {
     // Whether a frame is scheduled (an owner redraws by hand when it isn't).
-    get running() { return handle !== null; },
-    get reducedMotion() { return motion.matches; },
-    get time() { return time; },
+    get running() {
+      return handle !== null;
+    },
+    get reducedMotion() {
+      return motion.matches;
+    },
+    get time() {
+      return time;
+    },
     // Total time spent paused, for animations driven by another clock.
-    get pausedTime() { return pausedTime; },
+    get pausedTime() {
+      return pausedTime;
+    },
     destroy() {
       destroyed = true;
       if (handle !== null) env.cancelAnimationFrame(handle);
       handle = null;
       observer?.disconnect();
       document.removeEventListener('visibilitychange', onVisibilityChange);
-      if (typeof motion.removeEventListener === 'function') motion.removeEventListener('change', onMotionChange);
+      if (typeof motion.removeEventListener === 'function')
+        motion.removeEventListener('change', onMotionChange);
       else motion.removeListener(onMotionChange);
     }
   };

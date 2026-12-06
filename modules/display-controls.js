@@ -4,8 +4,8 @@
 
 import { state, setPlotMode as setPlotModeState, pointCount } from './state.js';
 
-let ui;      // the controls, found by initDisplayControls
-let redraw;  // schedules a redraw of the canvas
+let ui; // the controls, found by initDisplayControls
+let redraw; // schedules a redraw of the canvas
 
 // Attach the controls and show the current plot mode; redraw schedules a
 // redraw of the canvas.

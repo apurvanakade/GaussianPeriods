@@ -30,9 +30,13 @@ let cache = { reals: null, imags: null, drawOrder: null, grid: null };
 // floor((im - minIm) * inv).
 export function buildHoverGrid(reals, imags, drawOrder) {
   const n = reals.length;
-  let minRe = Infinity, maxRe = -Infinity, minIm = Infinity, maxIm = -Infinity;
+  let minRe = Infinity,
+    maxRe = -Infinity,
+    minIm = Infinity,
+    maxIm = -Infinity;
   for (let k = 0; k < n; k++) {
-    const re = reals[k], im = imags[k];
+    const re = reals[k],
+      im = imags[k];
     if (re < minRe) minRe = re;
     if (re > maxRe) maxRe = re;
     if (im < minIm) minIm = im;
@@ -45,7 +49,7 @@ export function buildHoverGrid(reals, imags, drawOrder) {
   const inv = span > 0 ? side / span : 1;
   const cols = Math.floor((maxRe - minRe) * inv) + 1;
   const rows = Math.floor((maxIm - minIm) * inv) + 1;
-  const cellOf = k =>
+  const cellOf = (k) =>
     Math.floor((imags[k] - minIm) * inv) * cols + Math.floor((reals[k] - minRe) * inv);
 
   // Count the points of each cell into start[c + 1], then sum: start[c] is
@@ -102,7 +106,11 @@ export function findHoverPoint(state, mouseX, mouseY) {
   const row1 = Math.min(rows - 1, Math.floor((im + r - minIm) * inv) + 1);
 
   const allShown = selection.colors.size === 0; // as isColorShown, without the color
-  let bestK = -1, bestSx = NaN, bestSy = NaN, bestDist = Infinity, bestRank = Infinity;
+  let bestK = -1,
+    bestSx = NaN,
+    bestSy = NaN,
+    bestDist = Infinity,
+    bestRank = Infinity;
   let bestD2Bound = Infinity;
 
   for (let row = row0; row <= row1; row++) {
@@ -126,7 +134,8 @@ export function findHoverPoint(state, mouseX, mouseY) {
           continue;
         }
         // Farther than the radius along one axis is farther than the radius.
-        const dx = mouseX - sx, dy = mouseY - sy;
+        const dx = mouseX - sx,
+          dy = mouseY - sy;
         if (dx > radius || dx < -radius || dy > radius || dy < -radius) continue;
         // A squared distance this much above the best one's is farther
         // whatever the rounding, so Math.hypot (slower) can't tie or beat it.

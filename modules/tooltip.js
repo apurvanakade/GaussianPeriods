@@ -8,7 +8,7 @@ import { findHoverPoint } from './hover-index.js';
 export function initTooltip({ canvas }) {
   const tooltip = document.getElementById('tooltip');
 
-  canvas.addEventListener('mousemove', e => {
+  canvas.addEventListener('mousemove', (e) => {
     const rect = canvas.getBoundingClientRect();
     const mx = e.clientX - rect.left;
     const my = e.clientY - rect.top;

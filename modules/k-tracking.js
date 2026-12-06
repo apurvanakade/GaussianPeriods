@@ -6,8 +6,8 @@ import { evaluateExpression } from './expression.js';
 
 const K_INPUT_DEBOUNCE_MS = 200;
 
-let ui;      // the k input, slider and status text, found by initKTracking
-let redraw;  // schedules a redraw of the canvas
+let ui; // the k input, slider and status text, found by initKTracking
+let redraw; // schedules a redraw of the canvas
 
 // Status line for point number k, real + i imag.
 export function describePoint(k, real, imag) {

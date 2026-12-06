@@ -19,8 +19,7 @@ export function validateInput(n, w, c, statusText) {
   }
 
   if (n > MAX_N) {
-    statusText.textContent =
-      `n can be at most ${MAX_N.toLocaleString()}; larger plots need more memory than a browser tab has.`;
+    statusText.textContent = `n can be at most ${MAX_N.toLocaleString()}; larger plots need more memory than a browser tab has.`;
     return false;
   }
 
@@ -30,8 +29,7 @@ export function validateInput(n, w, c, statusText) {
   }
 
   if (gcd(n, w) !== 1) {
-    statusText.textContent =
-      `n and w must be coprime. gcd(${n}, ${w}) = ${gcd(n, w)}.`;
+    statusText.textContent = `n and w must be coprime. gcd(${n}, ${w}) = ${gcd(n, w)}.`;
     return false;
   }
 
@@ -43,8 +41,7 @@ export function validateInput(n, w, c, statusText) {
   }
 
   if (c === n) {
-    statusText.textContent =
-      `Use a proper divisor of n for the paper's coloring rule; colors must be less than n.`;
+    statusText.textContent = `Use a proper divisor of n for the paper's coloring rule; colors must be less than n.`;
     return false;
   }
 
@@ -66,8 +63,7 @@ export function validateRecolorInput(newC, n, statusText) {
   }
 
   if (newC >= n) {
-    statusText.textContent =
-      `The color modulus must be a proper divisor of ${n}.`;
+    statusText.textContent = `The color modulus must be a proper divisor of ${n}.`;
     return false;
   }
 

@@ -30,7 +30,7 @@ let current = null; // read from styles.css on first need
 export function canvasTheme() {
   if (!current) {
     const style = getComputedStyle(document.documentElement);
-    current = readCanvasTheme(name => style.getPropertyValue(name));
+    current = readCanvasTheme((name) => style.getPropertyValue(name));
   }
   return current;
 }

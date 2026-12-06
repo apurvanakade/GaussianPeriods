@@ -6,7 +6,7 @@ export function hsvToRgb(h, s, v) {
   if (colorCache.has(key)) return colorCache.get(key);
 
   const c = v * s;
-  const x = c * (1 - Math.abs((h / 60) % 2 - 1));
+  const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
   const m = v - c;
   let r, g, b;
 
@@ -17,7 +17,7 @@ export function hsvToRgb(h, s, v) {
   else if (h < 300) [r, g, b] = [x, 0, c];
   else [r, g, b] = [c, 0, x];
 
-  const rgb = `rgb(${(r + m) * 255 | 0},${(g + m) * 255 | 0},${(b + m) * 255 | 0})`;
+  const rgb = `rgb(${((r + m) * 255) | 0},${((g + m) * 255) | 0},${((b + m) * 255) | 0})`;
   colorCache.set(key, rgb);
   return rgb;
 }

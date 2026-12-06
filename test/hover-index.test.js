@@ -20,7 +20,16 @@ function plot4() {
   const state = createState();
   state.viewport.canvasW = 200;
   state.viewport.canvasH = 200;
-  resetPlotState(state, pts([[1, 0], [0, 1], [-1, 0], [0, -1]]), 2);
+  resetPlotState(
+    state,
+    pts([
+      [1, 0],
+      [0, 1],
+      [-1, 0],
+      [0, -1]
+    ]),
+    2
+  );
   return state;
 }
 
@@ -47,7 +56,7 @@ test('findHoverPoint follows pan and zoom', () => {
 test('findHoverPoint skips colors that are not selected, even when changed in place', () => {
   const state = plot4();
   state.selection.colors.add(1);
-  assert.equal(findHoverPoint(state, 184, 100), null);   // k = 0 has color 0
+  assert.equal(findHoverPoint(state, 184, 100), null); // k = 0 has color 0
   assert.equal(findHoverPoint(state, 100, 16)?.k, 1);
   state.selection.colors.clear();
   assert.equal(findHoverPoint(state, 184, 100)?.k, 0);
@@ -66,7 +75,14 @@ test('findHoverPoint follows the color-class drawing order while animating', () 
   const state = plot4();
   setPlotMode(state, 'colorClass'); // drawing order k = 0, 2, 1, 3
   state.animation.k = 2;
-  assert.deepEqual(findHoverPoint(state, 16, 100), { sx: 16, sy: 100, k: 2, color: 0, real: -1, imag: 0 });
+  assert.deepEqual(findHoverPoint(state, 16, 100), {
+    sx: 16,
+    sy: 100,
+    k: 2,
+    color: 0,
+    real: -1,
+    imag: 0
+  });
   assert.equal(findHoverPoint(state, 100, 16), null);
   state.animation.k = 3;
   assert.equal(findHoverPoint(state, 100, 16)?.k, 1);
@@ -92,7 +108,16 @@ test('findHoverPoint uses a 5-pixel radius above 8000 points', () => {
 
 test('findHoverPoint: of points at one place, the one drawn first', () => {
   const state = plot4();
-  resetPlotState(state, pts([[0, 1], [1, 0], [0, 1], [1, 0]]), 2);
+  resetPlotState(
+    state,
+    pts([
+      [0, 1],
+      [1, 0],
+      [0, 1],
+      [1, 0]
+    ]),
+    2
+  );
   assert.equal(findHoverPoint(state, 184, 100)?.k, 1);
   setPlotMode(state, 'colorClass'); // drawing order k = 0, 2, 1, 3
   assert.equal(findHoverPoint(state, 184, 100)?.k, 1);
@@ -126,9 +151,25 @@ test('the hover grid is rebuilt for a new plot, a recolor and a mode switch', ()
   setColorCount(state, 3); // a new drawing order
   const recolored = hoverGrid(state.plot);
   assert.notEqual(recolored, byClass);
-  assert.deepEqual(findHoverPoint(state, 100, 184), { sx: 100, sy: 184, k: 3, color: 0, real: 0, imag: -1 });
+  assert.deepEqual(findHoverPoint(state, 100, 184), {
+    sx: 100,
+    sy: 184,
+    k: 3,
+    color: 0,
+    real: 0,
+    imag: -1
+  });
 
-  resetPlotState(state, pts([[1, 0], [0, 1], [-1, 0], [0, -1]]), 3);
+  resetPlotState(
+    state,
+    pts([
+      [1, 0],
+      [0, 1],
+      [-1, 0],
+      [0, -1]
+    ]),
+    3
+  );
   assert.notEqual(hoverGrid(state.plot), recolored);
 });
 
@@ -158,7 +199,10 @@ test('buildHoverGrid puts every point once in its cell, by increasing rank in ea
   const { minRe, minIm, inv, cols, rows, start, ranks } = buildHoverGrid(reals, imags, order);
   assert.equal(start.length, cols * rows + 1);
   assert.equal(start[cols * rows], n);
-  assert.deepEqual([...ranks].sort((a, b) => a - b), Array.from({ length: n }, (_, i) => i));
+  assert.deepEqual(
+    [...ranks].sort((a, b) => a - b),
+    Array.from({ length: n }, (_, i) => i)
+  );
   for (let cell = 0; cell < cols * rows; cell++) {
     for (let j = start[cell]; j < start[cell + 1]; j++) {
       const k = order[ranks[j]];
@@ -174,7 +218,10 @@ test('buildHoverGrid: no points, or all at one place, is one cell', () => {
   const empty = buildHoverGrid(new Float64Array(0), new Float64Array(0), null);
   assert.equal(empty.cols * empty.rows, 1);
   const same = buildHoverGrid(Float64Array.of(2, 2), Float64Array.of(1, 1), null);
-  assert.deepEqual([same.cols, same.rows, [...same.start], [...same.ranks]], [1, 1, [0, 2], [0, 1]]);
+  assert.deepEqual(
+    [same.cols, same.rows, [...same.start], [...same.ranks]],
+    [1, 1, [0, 2], [0, 1]]
+  );
 });
 
 // The nearest shown point by checking every drawn point: the smallest canvas
@@ -185,12 +232,14 @@ function bruteForce(state, mouseX, mouseY) {
   const { centerX, centerY, scale } = plotTransform(reals, imags, viewport);
   const { order, count } = drawnPoints(state);
   const { zoomFactor, panX, panY } = viewport;
-  let best = null, bestDist = Infinity;
+  let best = null,
+    bestDist = Infinity;
   for (let i = 0; i < count; i++) {
     const k = order ? order[i] : i;
     const color = getColorClass(k, plot.colorCount);
     if (!isColorShown(selection.colors, color)) continue;
-    const real = reals[k], imag = imags[k];
+    const real = reals[k],
+      imag = imags[k];
     const sx = (centerX + real * scale) * zoomFactor + panX;
     const sy = (centerY - imag * scale) * zoomFactor + panY;
     const d = Math.hypot(mouseX - sx, mouseY - sy);
@@ -208,9 +257,13 @@ test('findHoverPoint matches the brute-force nearest point within the radius', (
   for (const n of [1, 37, 900, 9001]) {
     // Half the points on a few shared positions (Gaussian periods often
     // coincide), half spread out.
-    const pool = Array.from({ length: Math.max(1, n >> 3) }, () => [rand() * 8 - 4, rand() * 2 - 1]);
+    const pool = Array.from({ length: Math.max(1, n >> 3) }, () => [
+      rand() * 8 - 4,
+      rand() * 2 - 1
+    ]);
     const coords = Array.from({ length: n }, () =>
-      rand() < 0.5 ? pool[(rand() * pool.length) | 0] : [rand() * 8 - 4, rand() * 2 - 1]);
+      rand() < 0.5 ? pool[(rand() * pool.length) | 0] : [rand() * 8 - 4, rand() * 2 - 1]
+    );
     const state = createState();
     state.viewport.canvasW = 640;
     state.viewport.canvasH = 480;
@@ -225,16 +278,24 @@ test('findHoverPoint matches the brute-force nearest point within the radius', (
         viewport.panX = (0.5 - rand()) * 640 * viewport.zoomFactor;
         viewport.panY = (0.5 - rand()) * 480 * viewport.zoomFactor;
         state.selection.colors = new Set(
-          Array.from({ length: plot.colorCount }, (_, c) => c).filter(() => rand() < 0.3));
+          Array.from({ length: plot.colorCount }, (_, c) => c).filter(() => rand() < 0.3)
+        );
         state.animation.k = rand() < 0.3 ? 1 + ((rand() * n) | 0) : 0;
       }
       // Near a point, or anywhere on the canvas.
-      let mx = rand() * 640, my = rand() * 480;
+      let mx = rand() * 640,
+        my = rand() * 480;
       if (rand() < 0.8) {
         const { centerX, centerY, scale } = plotTransform(plot.reals, plot.imags, viewport);
         const k = (rand() * n) | 0;
-        mx = (centerX + plot.reals[k] * scale) * viewport.zoomFactor + viewport.panX + (rand() - 0.5) * 24;
-        my = (centerY - plot.imags[k] * scale) * viewport.zoomFactor + viewport.panY + (rand() - 0.5) * 24;
+        mx =
+          (centerX + plot.reals[k] * scale) * viewport.zoomFactor +
+          viewport.panX +
+          (rand() - 0.5) * 24;
+        my =
+          (centerY - plot.imags[k] * scale) * viewport.zoomFactor +
+          viewport.panY +
+          (rand() - 0.5) * 24;
       }
       const expected = bruteForce(state, mx, my);
       assert.deepEqual(findHoverPoint(state, mx, my), expected, `n=${n} trial ${trial}`);

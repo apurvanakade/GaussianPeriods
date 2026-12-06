@@ -14,8 +14,7 @@ export function initKeyboard() {
 }
 
 function isEditableTarget(el) {
-  return el instanceof Element
-    && (el.matches('input, textarea, select') || el.isContentEditable);
+  return el instanceof Element && (el.matches('input, textarea, select') || el.isContentEditable);
 }
 
 function onKeyDown(e) {

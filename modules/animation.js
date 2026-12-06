@@ -6,8 +6,8 @@
 import { state, resetAnimationState, cancelAnimationLoop, pointCount } from './state.js';
 import { ANIMATION_POINTS_PER_SECOND } from './config.js';
 
-let ui;      // the animation's controls, found by initAnimation
-let redraw;  // schedules a redraw of the canvas
+let ui; // the animation's controls, found by initAnimation
+let redraw; // schedules a redraw of the canvas
 
 // Milliseconds each point takes at pointsPerSecond times speed.
 export function pointDuration(pointsPerSecond, speed) {

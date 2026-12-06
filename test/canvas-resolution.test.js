@@ -6,11 +6,23 @@ function fakeCanvas(width = 300, height = 150) {
   const transforms = [];
   let clears = 0;
   const canvas = {
-    get width() { return width; },
-    set width(v) { width = v; clears++; },
-    get height() { return height; },
-    set height(v) { height = v; clears++; },
-    get clears() { return clears; }
+    get width() {
+      return width;
+    },
+    set width(v) {
+      width = v;
+      clears++;
+    },
+    get height() {
+      return height;
+    },
+    set height(v) {
+      height = v;
+      clears++;
+    },
+    get clears() {
+      return clears;
+    }
   };
   const ctx = { setTransform: (...args) => transforms.push(args) };
   return { canvas, ctx, transforms };
@@ -77,7 +89,11 @@ test('onPixelRatioChange listens for the current ratio and re-arms after each ch
         query,
         addEventListener: (type, fn) => listeners.add(fn),
         removeEventListener: (type, fn) => listeners.delete(fn),
-        fire: () => { const fns = [...listeners]; listeners.clear(); fns.forEach((fn) => fn()); },
+        fire: () => {
+          const fns = [...listeners];
+          listeners.clear();
+          fns.forEach((fn) => fn());
+        },
         listeners
       };
       queries.push(mql);
@@ -105,7 +121,12 @@ test('onPixelRatioChange falls back to MediaQueryList.addListener', () => {
     devicePixelRatio: 1,
     matchMedia(query) {
       const listeners = new Set();
-      const mql = { query, addListener: (fn) => listeners.add(fn), removeListener: (fn) => listeners.delete(fn), listeners };
+      const mql = {
+        query,
+        addListener: (fn) => listeners.add(fn),
+        removeListener: (fn) => listeners.delete(fn),
+        listeners
+      };
       queries.push(mql);
       return mql;
     }

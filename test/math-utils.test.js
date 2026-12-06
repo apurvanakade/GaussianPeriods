@@ -25,7 +25,15 @@ test('gcd of large safe integers', () => {
 });
 
 test('modInverse satisfies w * inv = 1 (mod n)', () => {
-  for (const [w, n] of [[3, 13], [2, 7], [5, 12], [7, 20], [1, 2], [12, 13], [16, 13]]) {
+  for (const [w, n] of [
+    [3, 13],
+    [2, 7],
+    [5, 12],
+    [7, 20],
+    [1, 2],
+    [12, 13],
+    [16, 13]
+  ]) {
     const inv = modInverse(w, n);
     assert.ok(Number.isInteger(inv) && inv >= 0 && inv < n, `inverse of ${w} mod ${n} in range`);
     assert.equal((w * inv) % n, 1 % n, `${w} * ${inv} mod ${n}`);
@@ -78,16 +86,28 @@ function nextDouble(x, step) {
 // integers and 0, with both signs: where rounding |x| * 10^6 in floating
 // point could disagree with toFixed.
 function boundaryValues() {
-  const centers = [1e-7, 4e-7, 5e-7, 6e-7, 1e-300, Number.MIN_VALUE, 1, 0.5, 1.0000005,
-    2.5e-6, 1.2345675];
+  const centers = [
+    1e-7,
+    4e-7,
+    5e-7,
+    6e-7,
+    1e-300,
+    Number.MIN_VALUE,
+    1,
+    0.5,
+    1.0000005,
+    2.5e-6,
+    1.2345675
+  ];
   const rand = random(7);
   for (let i = 0; i < 400; i++) {
-    const scale = 10 ** Math.floor(rand() * 8);  // 1 to 10^7, the plot's largest coordinates
+    const scale = 10 ** Math.floor(rand() * 8); // 1 to 10^7, the plot's largest coordinates
     centers.push((Math.floor(rand() * scale * 1e6) + 0.5) / 1e6, Math.floor(rand() * scale) + 1);
   }
   const values = [0, -0];
   for (const c of centers) {
-    let up = c, down = c;
+    let up = c,
+      down = c;
     values.push(c, -c);
     for (let j = 0; j < 3; j++) {
       up = nextDouble(up, 1);
@@ -99,10 +119,11 @@ function boundaryValues() {
 }
 
 test('fixedKey is equal for two numbers exactly when their toFixed(6) strings are', () => {
-  const keyOf = new Map();     // toFixed string -> key
-  const stringOf = new Map();  // key -> toFixed string
+  const keyOf = new Map(); // toFixed string -> key
+  const stringOf = new Map(); // key -> toFixed string
   for (const x of boundaryValues()) {
-    const s = x.toFixed(6), key = fixedKey(x);
+    const s = x.toFixed(6),
+      key = fixedKey(x);
     assert.ok(Number.isSafeInteger(key), `key of ${x}`);
     if (!keyOf.has(s)) keyOf.set(s, key);
     assert.equal(key, keyOf.get(s), `${x} gives ${s}`);
@@ -120,9 +141,9 @@ test('fixedKey is the integer toFixed(6) writes, as -m - 1 for negatives', () =>
 });
 
 test('fixedKey: 0 and -0 agree, and small negatives differ from them, as in toFixed', () => {
-  assert.equal(fixedKey(0), fixedKey(-0));          // "0.000000"
-  assert.equal(fixedKey(0), fixedKey(4e-7));        // "0.000000"
-  assert.equal(fixedKey(-1e-9), fixedKey(-4e-7));   // "-0.000000"
+  assert.equal(fixedKey(0), fixedKey(-0)); // "0.000000"
+  assert.equal(fixedKey(0), fixedKey(4e-7)); // "0.000000"
+  assert.equal(fixedKey(-1e-9), fixedKey(-4e-7)); // "-0.000000"
   assert.notEqual(fixedKey(-1e-9), fixedKey(0));
   assert.notEqual(fixedKey(-6e-7), fixedKey(6e-7)); // "-0.000001", "0.000001"
 });
@@ -139,7 +160,8 @@ test('countDistinctPoints equals the number of distinct toFixed(6) strings', () 
   const rand = random(42);
   const cases = [];
   const points = (n, point) => {
-    const reals = new Float64Array(n), imags = new Float64Array(n);
+    const reals = new Float64Array(n),
+      imags = new Float64Array(n);
     for (let k = 0; k < n; k++) [reals[k], imags[k]] = point();
     cases.push([reals, imags]);
   };
@@ -166,7 +188,13 @@ test('countDistinctPoints equals the number of distinct toFixed(6) strings', () 
   const pick = () => boundary[Math.floor(rand() * boundary.length)];
   points(50000, () => [pick(), pick()]);
   // Gaussian periods, as the worker counts them.
-  for (const [n, w] of [[13, 3], [91205, 39626], [100000, 45807], [30030, 1693], [20000, 1]]) {
+  for (const [n, w] of [
+    [13, 3],
+    [91205, 39626],
+    [100000, 45807],
+    [30030, 1693],
+    [20000, 1]
+  ]) {
     const { reals, imags } = computeGaussianPeriods(n, w);
     cases.push([reals, imags]);
   }
