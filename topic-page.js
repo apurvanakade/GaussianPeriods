@@ -4,30 +4,45 @@
 // renderMathInElement is defined by then.
 
 import { TOPIC_PAGE_CONTENT } from "./topic-content.js";
+import { createAnimationLoop } from "./modules/animation-loop.js";
+import { fitCanvas, onPixelRatioChange, BACKGROUND_MAX_PIXEL_RATIO } from "./modules/canvas-resolution.js";
 
+// A field of faint drifting particles behind the page.
 class CosmicBackground {
   constructor(canvas) {
     this.canvas = canvas;
     this.ctx = canvas.getContext("2d");
     this.particles = [];
+    this.loop = null;
+    this.clock = null; // the pulse clock of the last frame
     this.resize();
     this.initParticles();
-    this.animate();
+    // Runs while the tab is visible; with reduced motion it draws the
+    // particles once, in place.
+    this.loop = createAnimationLoop({
+      target: canvas,
+      frame: () => this.draw(true),
+      still: () => this.draw(false)
+    });
 
     window.addEventListener("resize", () => this.resize());
+    onPixelRatioChange(() => this.resize());
   }
 
+  // Fits the canvas to the window, repainting it if no frame is coming.
   resize() {
-    this.canvas.width = window.innerWidth;
-    this.canvas.height = window.innerHeight;
+    this.width = window.innerWidth;
+    this.height = window.innerHeight;
+    const { changed } = fitCanvas(this.canvas, this.ctx, this.width, this.height, BACKGROUND_MAX_PIXEL_RATIO);
+    if (changed && this.loop && !this.loop.running) this.draw(false);
   }
 
   initParticles() {
     this.particles = [];
     for (let i = 0; i < 18; i += 1) {
       this.particles.push({
-        x: Math.random() * this.canvas.width,
-        y: Math.random() * this.canvas.height,
+        x: Math.random() * this.width,
+        y: Math.random() * this.height,
         vx: (Math.random() - 0.5) * 0.18,
         vy: (Math.random() - 0.5) * 0.18,
         radius: Math.random() * 1.2 + 0.4,
@@ -37,33 +52,36 @@ class CosmicBackground {
     }
   }
 
-  drawParticles() {
+  // Draws the particles, first moving them one step if move is set (a new
+  // frame) and as they were if not. They pulse with the clock, less the time
+  // the loop spent paused.
+  draw(move) {
+    this.ctx.clearRect(0, 0, this.width, this.height);
+    if (move || this.clock === null) this.clock = Date.now() - (this.loop ? this.loop.pausedTime : 0);
+    const now = this.clock;
+
     this.particles.forEach((particle) => {
-      particle.x += particle.vx;
-      particle.y += particle.vy;
+      if (move) {
+        particle.x += particle.vx;
+        particle.y += particle.vy;
 
-      if (particle.x < 0 || particle.x > this.canvas.width) {
-        particle.vx *= -1;
+        if (particle.x < 0 || particle.x > this.width) {
+          particle.vx *= -1;
+        }
+        if (particle.y < 0 || particle.y > this.height) {
+          particle.vy *= -1;
+        }
+
+        particle.x = Math.max(0, Math.min(this.width, particle.x));
+        particle.y = Math.max(0, Math.min(this.height, particle.y));
       }
-      if (particle.y < 0 || particle.y > this.canvas.height) {
-        particle.vy *= -1;
-      }
 
-      particle.x = Math.max(0, Math.min(this.canvas.width, particle.x));
-      particle.y = Math.max(0, Math.min(this.canvas.height, particle.y));
-
-      const pulse = Math.sin(Date.now() * particle.pulseSpeed * 0.001) * 0.3 + 0.7;
+      const pulse = Math.sin(now * particle.pulseSpeed * 0.001) * 0.3 + 0.7;
       this.ctx.fillStyle = `rgba(255, 255, 255, ${particle.opacity * pulse})`;
       this.ctx.beginPath();
       this.ctx.arc(particle.x, particle.y, particle.radius * pulse, 0, Math.PI * 2);
       this.ctx.fill();
     });
-  }
-
-  animate() {
-    this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
-    this.drawParticles();
-    requestAnimationFrame(() => this.animate());
   }
 }
 

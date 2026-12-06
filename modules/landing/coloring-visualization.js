@@ -3,11 +3,11 @@
 
 import { buildPalette } from '../color-utils.js';
 import { computeGaussianPeriods } from '../gaussian-periods.js';
+import { DemoCanvas } from './demo-canvas.js';
 
-export class ColoringVisualization {
+export class ColoringVisualization extends DemoCanvas {
   constructor(canvas, n = 12, omega = 7, colorCount = 3) {
-    this.canvas = canvas;
-    this.ctx = canvas.getContext('2d');
+    super(canvas);
     this.n = n;
     this.omega = omega;
     this.colorCount = colorCount;
@@ -15,7 +15,7 @@ export class ColoringVisualization {
     this.pointDelay = 60; // frames between each point appearing
     this.palette = buildPalette(this.colorCount);
     this.computePoints();
-    this.animate();
+    this.start();
   }
 
   // Point k is the k-th Gaussian period, colored by k mod colorCount.
@@ -36,21 +36,20 @@ export class ColoringVisualization {
     }
   }
 
-  animate() {
-    // Ensure canvas has dimensions
-    if (this.canvas.width === 0 || this.canvas.height === 0) {
-      this.canvas.width = this.canvas.offsetWidth;
-      this.canvas.height = this.canvas.offsetHeight;
-    }
+  step() {
+    this.draw();
+    this.frameCount++;
+  }
 
-    const width = this.canvas.width;
-    const height = this.canvas.height;
+  // With reduced motion: the hold at the end of a cycle, every point shown.
+  showStill() {
+    this.frameCount = this.n * this.pointDelay;
+  }
 
-    if (width === 0 || height === 0) {
-      this.frameCount++;
-      requestAnimationFrame(() => this.animate());
-      return;
-    }
+  draw() {
+    const width = this.width;
+    const height = this.height;
+    if (width === 0 || height === 0) return;
     const centerX = width / 2;
     const centerY = height / 2;
 
@@ -133,8 +132,5 @@ export class ColoringVisualization {
         this.ctx.globalAlpha = 1;
       }
     }
-
-    this.frameCount++;
-    requestAnimationFrame(() => this.animate());
   }
 }

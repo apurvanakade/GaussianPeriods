@@ -1,4 +1,7 @@
 // Lightweight animated field behind the landing-page content.
+import { createAnimationLoop } from '../animation-loop.js';
+import { fitCanvas, onPixelRatioChange, BACKGROUND_MAX_PIXEL_RATIO } from '../canvas-resolution.js';
+
 export class CosmicBackground {
   constructor(canvas) {
     this.canvas = canvas;
@@ -13,13 +16,18 @@ export class CosmicBackground {
       : this.darkPalette;
     this.lastFrameTime = 0;
     this.frameInterval = 1000 / 30;
-    this.reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    this.loop = null;
     this.resize();
     this.initScene();
 
     window.addEventListener('resize', () => {
       this.resize();
       this.initScene();
+      this.redrawIfIdle();
+    });
+    onPixelRatioChange(() => {
+      this.resize();
+      this.redrawIfIdle();
     });
     window.addEventListener('pointermove', (event) => {
       this.pointer.targetX = event.clientX / Math.max(this.width, 1) - 0.5;
@@ -34,10 +42,7 @@ export class CosmicBackground {
       this.palette = document.documentElement.dataset.theme === 'light'
         ? this.lightPalette
         : this.darkPalette;
-
-      if (this.reducedMotion.matches) {
-        this.drawScene(performance.now(), false);
-      }
+      this.redrawIfIdle();
     };
     syncPalette();
     new MutationObserver(syncPalette).observe(document.documentElement, {
@@ -45,27 +50,31 @@ export class CosmicBackground {
       attributeFilter: ['data-theme']
     });
 
-    const handleMotionPreference = () => {
-      this.lastFrameTime = 0;
-      this.drawScene(performance.now(), false);
-    };
-
-    if (typeof this.reducedMotion.addEventListener === 'function') {
-      this.reducedMotion.addEventListener('change', handleMotionPreference);
-    } else {
-      this.reducedMotion.addListener(handleMotionPreference);
-    }
-
-    this.animate(0);
+    // Runs while the tab is visible, at most 30 frames a second; with reduced
+    // motion it draws one still frame (particles in place).
+    this.loop = createAnimationLoop({
+      target: this.canvas,
+      immediate: false,
+      frame: (time) => {
+        if (time - this.lastFrameTime >= this.frameInterval) {
+          this.drawScene(time);
+          this.lastFrameTime = time;
+        }
+      },
+      still: (time) => this.drawScene(time, false)
+    });
   }
 
   resize() {
     this.width = window.innerWidth;
     this.height = window.innerHeight;
-    this.pixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
-    this.canvas.width = Math.round(this.width * this.pixelRatio);
-    this.canvas.height = Math.round(this.height * this.pixelRatio);
-    this.ctx.setTransform(this.pixelRatio, 0, 0, this.pixelRatio, 0, 0);
+    fitCanvas(this.canvas, this.ctx, this.width, this.height, BACKGROUND_MAX_PIXEL_RATIO);
+  }
+
+  // Repaints the current frame when no frame is coming (paused, or reduced
+  // motion), after something that changes or clears the canvas.
+  redrawIfIdle() {
+    if (this.loop && !this.loop.running) this.drawScene(this.loop.time, false);
   }
 
   initScene() {
@@ -298,23 +307,5 @@ export class CosmicBackground {
     this.drawConnections();
     this.drawParticles(time);
     this.drawLinearWebs(time);
-  }
-
-  animate(time) {
-    if (this.reducedMotion.matches) {
-      if (this.lastFrameTime === 0) {
-        this.drawScene(time, false);
-        this.lastFrameTime = time || 1;
-      }
-      requestAnimationFrame((nextTime) => this.animate(nextTime));
-      return;
-    }
-
-    if (!document.hidden && time - this.lastFrameTime >= this.frameInterval) {
-      this.drawScene(time);
-      this.lastFrameTime = time;
-    }
-
-    requestAnimationFrame((nextTime) => this.animate(nextTime));
   }
 }
