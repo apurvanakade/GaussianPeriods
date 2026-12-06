@@ -80,17 +80,16 @@ main {
   outline-offset: -2px;
 }
 
-/* A tile's n, omega and c, shown on hover or focus. */
+/* A tile's N, omega and colors, shown on hover or focus. It wraps on a tile
+   too narrow for one line. */
 .tile-label {
   position: absolute;
   inset: auto 0 0;
   padding: 1.4rem 0.7rem 0.5rem;
   background: linear-gradient(transparent, rgba(0, 0, 0, 0.85));
   font-size: 0.78rem;
+  line-height: 1.35;
   letter-spacing: 0.03em;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
   opacity: 0;
   transition: opacity 0.25s ease;
 }

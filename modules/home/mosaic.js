@@ -35,8 +35,9 @@ export function liveTileOrder(presets, random = Math.random) {
   return rest;
 }
 
+// The preset in the visualizer's field names.
 export function presetLabel({ n, w, c }) {
-  return `n = ${n}, ω = ${w}, c = ${c}`;
+  return `N = ${n}, omega = ${w}, colors = ${c}`;
 }
 
 // The visualizer showing this preset.

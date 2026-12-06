@@ -102,7 +102,7 @@ test('a tile links to its preset in the visualizer and shows its image and label
   const html = mosaicHtml([{ n: 91205, w: 39626, c: 5 }], ['91205-39626-5']);
   assert.match(html, /<a class="tile tile-large" href="visualizer\.html\?n=91205&w=39626&c=5"/);
   assert.match(html, /<img src="images\/thumbs\/gaussian-period-n91205-w39626-c5\.png" alt=""/);
-  assert.match(html, /<span class="tile-label">n = 91205, ω = 39626, c = 5<\/span>/);
+  assert.match(html, /<span class="tile-label">N = 91205, omega = 39626, colors = 5<\/span>/);
 });
 
 test('index.html leaves the live tile’s preset to home.js, loaded as a module', () => {
