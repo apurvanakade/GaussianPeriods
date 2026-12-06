@@ -2,10 +2,9 @@
 // devicePixelRatio pixels per CSS pixel, and the context is scaled so drawing
 // code keeps working in CSS pixels.
 
-// Pixel-ratio caps, bounding the cost on very dense screens: the demo canvases
-// up to 2, the full-window backgrounds (redrawn every frame) up to 1.5.
-export const DEMO_MAX_PIXEL_RATIO = 2;
-export const BACKGROUND_MAX_PIXEL_RATIO = 1.5;
+// The pixel-ratio cap of the home page's live tile, bounding its cost on very
+// dense screens.
+export const MAX_PIXEL_RATIO = 2;
 
 // Sizes canvas for a CSS box of cssWidth by cssHeight and scales ctx to it
 // (by the rounded size over the CSS size, so a fractional ratio maps the CSS
