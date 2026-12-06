@@ -4,12 +4,13 @@ import { existsSync, readFileSync } from 'node:fs';
 import { GALLERY_PRESETS } from '../modules/config.js';
 import {
   LARGE_TILES,
-  LIVE_TILE_PRESETS,
+  LIVE_TILE_FIRST,
+  LIVE_TILE_MAX_N,
+  liveTileOrder,
   mosaicHtml,
   mosaicTiles,
   presetKey,
   presetLabel,
-  presetsByKey,
   thumbnailPath,
   visualizerUrl
 } from '../modules/home/mosaic.js';
@@ -31,18 +32,46 @@ test('every preset has its tile image (scripts/render-thumbnails.mjs)', () => {
   }
 });
 
-test('the large tiles and the live tile’s presets are gallery presets, each once', () => {
-  for (const list of [LARGE_TILES, LIVE_TILE_PRESETS]) {
-    assert.equal(new Set(list).size, list.length);
-    for (const key of list) assert.ok(keys.includes(key), `${key} is a preset`);
+test('the large tiles and the live tile’s first preset are gallery presets, each once', () => {
+  assert.equal(new Set(LARGE_TILES).size, LARGE_TILES.length);
+  for (const key of [...LARGE_TILES, LIVE_TILE_FIRST]) {
+    assert.ok(keys.includes(key), `${key} is a preset`);
   }
 });
 
-test('presetsByKey returns the presets in the keys’ order', () => {
-  assert.deepEqual(presetsByKey(GALLERY_PRESETS, ['19565-171-5', '16383-2-3']), [
-    { n: 19565, w: 171, c: 5 },
-    { n: 16383, w: 2, c: 3 }
-  ]);
+test('the live tile draws its first preset, then every other one it can, once', () => {
+  const order = liveTileOrder(GALLERY_PRESETS);
+  assert.equal(presetKey(order[0]), LIVE_TILE_FIRST);
+  const drawable = GALLERY_PRESETS.filter(({ n }) => n <= LIVE_TILE_MAX_N).map(presetKey);
+  assert.ok(drawable.includes(LIVE_TILE_FIRST));
+  assert.deepEqual(order.map(presetKey).sort(), drawable.sort());
+});
+
+test('the live tile leaves out presets too large to compute quickly', () => {
+  const presets = [
+    { n: LIVE_TILE_MAX_N, w: 1, c: 1 },
+    { n: LIVE_TILE_MAX_N + 1, w: 1, c: 1 },
+    { n: 5, w: 1, c: 1 }
+  ];
+  assert.deepEqual(
+    liveTileOrder(presets, '5-1-1').map(({ n }) => n),
+    [5, LIVE_TILE_MAX_N]
+  );
+});
+
+test('the live tile’s order after the first preset follows the random numbers', () => {
+  const presets = [1, 2, 3, 4].map((n) => ({ n, w: 1, c: 1 }));
+  const ns = (random) => liveTileOrder(presets, '2-1-1', random).map(({ n }) => n);
+  // Fisher-Yates on [1, 3, 4]: random 0 swaps each place with the first.
+  assert.deepEqual(
+    ns(() => 0),
+    [2, 3, 4, 1]
+  );
+  // Random just under 1 swaps each place with itself.
+  assert.deepEqual(
+    ns(() => 0.999),
+    [2, 1, 3, 4]
+  );
 });
 
 test('the mosaic shows every preset once, the listed ones large', () => {
@@ -91,7 +120,7 @@ test('a tile links to its preset in the visualizer and shows its image and label
 
 test('index.html shows the live tile’s first preset and loads home.js as a module', () => {
   const html = readFileSync(new URL('index.html', root), 'utf8');
-  const [first] = presetsByKey(GALLERY_PRESETS, LIVE_TILE_PRESETS);
+  const [first] = liveTileOrder(GALLERY_PRESETS);
   const url = visualizerUrl(first).replaceAll('&', '&amp;');
   assert.equal(html.split(`href="${url}"`).length - 1, 2, 'the button and the caption link to it');
   assert.ok(html.includes(`src="${thumbnailPath(first)}"`));

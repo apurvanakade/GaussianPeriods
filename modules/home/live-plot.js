@@ -26,7 +26,7 @@ export function pointsDrawnAt(elapsed, n, drawMs = DRAW_MS) {
 }
 
 // canvas: the tile's canvas, over the image it replaces.
-// presets: the presets to draw, in turn, as { n, w, c }.
+// presets: the presets to draw, in turn and then over again, as { n, w, c }.
 // onShow(preset): called when a preset starts being drawn.
 // onLive(isLive): called when the canvas takes over from the image (true) or
 //   hands back to it (false: reduced motion turned on).

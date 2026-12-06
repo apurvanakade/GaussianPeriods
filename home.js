@@ -3,10 +3,9 @@
 
 import { GALLERY_PRESETS } from './modules/config.js';
 import {
-  LIVE_TILE_PRESETS,
+  liveTileOrder,
   mosaicHtml,
   presetLabel,
-  presetsByKey,
   thumbnailPath,
   visualizerUrl
 } from './modules/home/mosaic.js';
@@ -21,7 +20,7 @@ liveTile.insertAdjacentHTML('afterend', mosaicHtml(GALLERY_PRESETS));
 
 startLivePlot({
   canvas: document.getElementById('liveCanvas'),
-  presets: presetsByKey(GALLERY_PRESETS, LIVE_TILE_PRESETS),
+  presets: liveTileOrder(GALLERY_PRESETS),
   // The tile's text follows the plot on the canvas, and so does the image
   // under it, which shows again if the canvas stops (reduced motion).
   onShow(preset) {
