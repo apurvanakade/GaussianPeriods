@@ -18,11 +18,15 @@ export function initCanvasGestures({ canvas, state, draw, redraw }) {
   attachPinch(deps);
 }
 
+// While box-zoom mode is on, a left drag draws the box (zoom-controls.js) and
+// does not pan. zoom-controls.js stops the event in the capture phase, but
+// browsers that run a target's listeners in registration order would still
+// call this mousedown and start a pan nothing ends; so check the mode here too.
 function attachPan({ canvas, viewport, interaction, redraw }) {
-  const { drag } = interaction;
+  const { drag, boxZoom } = interaction;
 
   canvas.addEventListener('mousedown', (e) => {
-    if (e.button !== 0) return;
+    if (e.button !== 0 || boxZoom.active) return;
     drag.active = true;
     drag.startX = e.clientX;
     drag.startY = e.clientY;
