@@ -14,10 +14,6 @@ export const LARGE_TILES = [
   '6467729-6085605-401'
 ];
 
-// The preset the live tile draws first, as 'n-w-c': the one index.html shows
-// until the page's script runs.
-export const LIVE_TILE_FIRST = '1000000-45807-8';
-
 export function presetKey({ n, w, c }) {
   return `${n}-${w}-${c}`;
 }
@@ -27,19 +23,16 @@ export function presetKey({ n, w, c }) {
 // gallery's largest (n = 6467729) takes several seconds and about 250 MB.
 export const LIVE_TILE_MAX_N = 2_000_000;
 
-// The order the live tile draws the presets in: the first one, then the rest
-// it draws (n up to LIVE_TILE_MAX_N), shuffled (Fisher-Yates). random returns
-// a number in [0, 1), as Math.random.
-export function liveTileOrder(presets, firstKey = LIVE_TILE_FIRST, random = Math.random) {
-  const first = presets.filter((preset) => presetKey(preset) === firstKey);
-  const rest = presets.filter(
-    (preset) => presetKey(preset) !== firstKey && preset.n <= LIVE_TILE_MAX_N
-  );
+// The order the live tile draws the presets in: the ones it draws (n up to
+// LIVE_TILE_MAX_N), shuffled (Fisher-Yates). random returns a number in
+// [0, 1), as Math.random.
+export function liveTileOrder(presets, random = Math.random) {
+  const rest = presets.filter((preset) => preset.n <= LIVE_TILE_MAX_N);
   for (let i = rest.length - 1; i > 0; i--) {
     const j = Math.floor(random() * (i + 1));
     [rest[i], rest[j]] = [rest[j], rest[i]];
   }
-  return [...first, ...rest];
+  return rest;
 }
 
 export function presetLabel({ n, w, c }) {

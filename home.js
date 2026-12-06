@@ -18,17 +18,24 @@ const liveOpen = document.getElementById('liveOpen');
 
 liveTile.insertAdjacentHTML('afterend', mosaicHtml(GALLERY_PRESETS));
 
+// The tile's text follows the plot on the canvas, and so does the image under
+// it, which shows until the canvas starts and again if it stops (reduced
+// motion).
+function show(preset) {
+  liveImage.src = thumbnailPath(preset);
+  liveCaption.textContent = presetLabel(preset);
+  liveCaption.href = visualizerUrl(preset);
+  liveOpen.href = visualizerUrl(preset);
+}
+
+// A new order on every visit, first preset included.
+const presets = liveTileOrder(GALLERY_PRESETS);
+show(presets[0]);
+
 startLivePlot({
   canvas: document.getElementById('liveCanvas'),
-  presets: liveTileOrder(GALLERY_PRESETS),
-  // The tile's text follows the plot on the canvas, and so does the image
-  // under it, which shows again if the canvas stops (reduced motion).
-  onShow(preset) {
-    liveImage.src = thumbnailPath(preset);
-    liveCaption.textContent = presetLabel(preset);
-    liveCaption.href = visualizerUrl(preset);
-    liveOpen.href = visualizerUrl(preset);
-  },
+  presets,
+  onShow: show,
   onLive(isLive) {
     liveTile.classList.toggle('is-live', isLive);
   }
