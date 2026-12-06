@@ -12,5 +12,10 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-      # No dependencies: the tests use only node:test and node:assert.
+          cache: npm
+      # Dev dependencies only: ESLint and Prettier. The tests use only
+      # node:test and node:assert.
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run format:check
       - run: npm test
