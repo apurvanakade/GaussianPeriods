@@ -115,7 +115,11 @@ test('a tile links to its preset in the visualizer and shows its image and label
 test('index.html leaves the live tile’s preset to home.js, loaded as a module', () => {
   const html = readFileSync(new URL('index.html', root), 'utf8');
   assert.match(html, /<a id="liveOpen" class="live-open" href="visualizer\.html">/);
-  assert.match(html, /<a id="liveCaption" class="live-caption" href="visualizer\.html"><\/a>/);
-  assert.match(html, /<img id="liveImage" alt="" width="640" height="640" \/>/);
+  assert.match(
+    html,
+    /<a id="liveCaption" class="live-caption" href="visualizer\.html" hidden><\/a>/,
+    'the caption stays hidden until home.js names it'
+  );
+  assert.doesNotMatch(html, /<img id="liveImage"/, 'home.js adds the image');
   assert.match(html, /<script type="module" src="home\.js"><\/script>/);
 });
