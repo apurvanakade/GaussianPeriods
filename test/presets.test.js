@@ -15,13 +15,6 @@ import {
 const root = new URL('../', import.meta.url);
 const keys = GALLERY_PRESETS.map(presetKey);
 
-test("every preset has its image in the visualizer's gallery", () => {
-  for (const { n, w, c } of GALLERY_PRESETS) {
-    const image = `images/gaussian-period-n${n}-w${w}-c${c}.png`;
-    assert.ok(existsSync(new URL(image, root)), `${image} exists`);
-  }
-});
-
 test('every preset has its tile image (scripts/render-thumbnails.mjs)', () => {
   for (const preset of GALLERY_PRESETS) {
     const image = thumbnailPath(preset);

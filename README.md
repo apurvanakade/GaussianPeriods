@@ -14,8 +14,9 @@ The goal is simple: make a fairly abstract number-theory object feel concrete, e
 - Plot Gaussian periods from your own `n`, `omega`, and `colors` values
 - Pan, zoom, box-zoom, and reset the view
 - Hover over points to inspect coordinates
-- Track a specific `k` with both an input box and a slider
-- Animate the plot point-by-point with adjustable speed
+- Track a specific `k`: switch tracking on, type `k`, and its point is ringed and its coordinates shown
+- Animate the plot point-by-point with adjustable speed: play, pause, stop, or drag the progress bar to any point
+- Read the summary: the prime factorizations of `N`, `omega` and `omega - 1`, the order of `omega`, and `gcd(N, omega - 1)`
 - Filter the view by color groups using the preview strip
 - Download the current plot as a PNG, as shown or on a white background for printing
 - Download the computed data as a CSV
@@ -53,7 +54,7 @@ For larger computations, the visualizer now shows a loading placeholder instead 
   Draws the mosaic's tile image for each preset into `images/thumbs/`. Run `node scripts/render-thumbnails.mjs` after adding a preset.
 
 - `images/`  
-  The visualizer gallery's images, the home page's tile images (`thumbs/`), favicon/title image, and UI assets.
+  The tile images (`thumbs/`) that the home page's mosaic and the visualizer's Examples panel show, the favicon/title image, and UI assets.
 
 ## Quick Start
 

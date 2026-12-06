@@ -7,10 +7,10 @@
 // - validation.js       checks n, omega and colors
 // - color-filter.js     color strip and color selection
 // - animation.js        point-by-point animation and its controls
-// - k-tracking.js       Track k input and slider
+// - k-tracking.js       Track k switch and input
 // - zoom-controls.js    zoom buttons and box zoom
 // - canvas-gestures.js  pan, wheel, pinch, double-click and right-click on the canvas
-// - display-controls.js plot mode, grid lines, fullscreen
+// - display-controls.js grid lines, fullscreen
 // - preset-gallery.js   preset gallery
 // - export.js           PNG and CSV downloads
 // - keyboard.js         keyboard shortcuts

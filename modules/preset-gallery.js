@@ -1,8 +1,10 @@
 // Owns the preset gallery: the panel of cards for config.js's presets over
-// the canvas (opening and closing it, marking the card of the plot on
-// screen), and handing a picked card to the caller.
+// the canvas (opened and closed by the Examples button in the controls,
+// marking the card of the plot on screen), and handing a picked card to the
+// caller.
 
 import { GALLERY_PRESETS } from './config.js';
+import { thumbnailPath } from './home/mosaic.js';
 
 let ui; // the gallery's elements, found by initPresetGallery
 let presetCards = []; // the gallery's card elements
@@ -17,18 +19,10 @@ export function initPresetGallery({ onPick }) {
     panel: document.getElementById('presetGalleryPanel'),
     close: document.getElementById('presetGalleryClose'),
     grid: document.getElementById('presetGalleryGrid'),
-    canvasWrap: document.querySelector('.canvas-wrap'),
-    toolbar: document.querySelector('.canvas-toolbar')
+    canvasWrap: document.querySelector('.canvas-wrap')
   };
 
   buildCards();
-
-  // The panel opens just below the toolbar, which wraps onto more rows when
-  // the canvas is narrow (styles.css reads --toolbar-bottom).
-  new ResizeObserver(() => {
-    const bottom = ui.toolbar.offsetTop + ui.toolbar.offsetHeight;
-    ui.canvasWrap.style.setProperty('--toolbar-bottom', `${bottom}px`);
-  }).observe(ui.toolbar);
 
   ui.toggle.addEventListener('click', () => {
     setPresetGalleryOpen(ui.panel.hidden);
@@ -97,14 +91,14 @@ function buildCards() {
     card.setAttribute('aria-pressed', 'false');
     card.setAttribute(
       'aria-label',
-      `Render n ${preset.n}, omega ${preset.w}, with ${preset.c} colors`
+      `Render N ${preset.n}, omega ${preset.w}, with ${preset.c} colors`
     );
 
     const imageWrap = document.createElement('span');
     imageWrap.className = 'preset-card-image';
 
     const image = document.createElement('img');
-    image.src = `images/gaussian-period-n${preset.n}-w${preset.w}-c${preset.c}.png`;
+    image.src = thumbnailPath(preset); // the home page's tile image
     image.alt = '';
     image.loading = 'lazy';
     image.decoding = 'async';
@@ -122,7 +116,7 @@ function buildCards() {
 
     const title = document.createElement('span');
     title.className = 'preset-card-title';
-    title.textContent = `n=${preset.n}`;
+    title.textContent = `N=${preset.n}`;
 
     const meta = document.createElement('span');
     meta.className = 'preset-card-meta';

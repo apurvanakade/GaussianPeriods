@@ -10,11 +10,11 @@ import { validateInput, validateRecolorInput } from './validation.js';
 import { resetViewport } from './viewport.js';
 import { computeAsync, terminateWorker } from './worker-manager.js';
 import { getParamsFromUrl } from './url-state.js';
-import { buildPlotInfo, setPlotInfoColorCount, buildStatusText } from './plot-info.js';
+import { buildPlotInfo, buildStatusText } from './plot-info.js';
 import { saveView, onHistoryNavigate } from './history.js';
 import { generateColorPreviews } from './color-filter.js';
 import { syncPresetSelection } from './preset-gallery.js';
-import { setAnimationUI } from './animation.js';
+import { syncAnimationUI } from './animation.js';
 import { resetKTracking } from './k-tracking.js';
 
 const RECOLOR_DEBOUNCE_MS = 300;
@@ -80,15 +80,14 @@ export function plot({ url = 'push', selectedColors = [] } = {}) {
   // A recolor still waiting on its debounce would overwrite this plot's status message.
   clearTimeout(state.interaction.recolorTimer);
 
-  const n = safeEvaluate(ui.nInput.value, 'n');
-  const w = safeEvaluate(ui.wInput.value, 'w');
+  const n = safeEvaluate(ui.nInput.value, 'N');
+  const w = safeEvaluate(ui.wInput.value, 'omega');
   const c = safeEvaluate(ui.cInput.value, 'colors');
 
   if (n === null || w === null || c === null) return;
   if (!validateInput(n, w, c, statusText)) return;
   syncPresetSelection(n, w, c);
 
-  const t0 = performance.now();
   statusText.textContent = 'Computing...';
   setLoadingState(true, { n, w, c });
 
@@ -100,16 +99,15 @@ export function plot({ url = 'push', selectedColors = [] } = {}) {
       return;
     }
 
-    const { reals, imags, order, distinctCount, computedAt } = result;
-    const computeTime = computedAt - t0;
+    const { reals, imags, order, distinctCount, factors } = result;
     resetPlotState(state, { reals, imags }, c);
-    resetKTracking(n);
-    setAnimationUI(false);
+    resetKTracking();
+    syncAnimationUI();
 
     // Build the strip first: it settles the selection that goes into the URL.
     generateColorPreviews(selectedColors);
 
-    const info = buildPlotInfo({ n, w, c, order, distinctCount, computeTime });
+    const info = buildPlotInfo({ n, w, c, order, distinctCount, factors });
     state.plot.current = info;
     if (url !== 'none') saveView({ replace: url === 'replace' });
     statusText.textContent = buildStatusText(info);
@@ -135,7 +133,7 @@ function recolorCurrentPlot({ save = true, selectedColors = [] } = {}) {
   if (!validateRecolorInput(newC, info.n, ui.statusText)) return;
 
   setColorCount(state, newC);
-  setPlotInfoColorCount(info, newC);
+  info.c = newC;
 
   generateColorPreviews(selectedColors);
   if (save) saveView();
@@ -177,7 +175,7 @@ function setLoadingState(isLoading, params = {}) {
   ui.loadingOverlay.setAttribute('aria-hidden', isLoading ? 'false' : 'true');
   ui.plotButton.disabled = isLoading;
 
-  if (params.n !== undefined) ui.loadingN.textContent = `n = ${params.n}`;
+  if (params.n !== undefined) ui.loadingN.textContent = `N = ${params.n}`;
   if (params.w !== undefined) ui.loadingW.textContent = `omega = ${params.w}`;
   if (params.c !== undefined) ui.loadingC.textContent = `colors = ${params.c}`;
 }

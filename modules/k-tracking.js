@@ -1,107 +1,90 @@
-// Owns "Track k": the k input and slider, which ring one point of the plot
-// (state.plot.trackedK) and show its coordinates in the status text.
+// Owns "Track k": a switch and a k input. While the switch is on, point k of
+// the plot is ringed (state.plot.trackedK) and its coordinates are shown under
+// the input; a k that can't be tracked is explained there instead.
 
 import { state, pointCount } from './state.js';
 import { evaluateExpression } from './expression.js';
 
 const K_INPUT_DEBOUNCE_MS = 200;
 
-let ui; // the k input, slider and status text, found by initKTracking
+let ui; // the switch, the k input and the readout, found by initKTracking
 let redraw; // schedules a redraw of the canvas
 
-// Status line for point number k, real + i imag.
-export function describePoint(k, real, imag) {
-  return `k=${k}: Re ≈ ${real.toFixed(6)}, Im ≈ ${imag.toFixed(6)}`;
+// Readout for the point real + i imag.
+export function describePoint(real, imag) {
+  return `Re ≈ ${real.toFixed(6)}, Im ≈ ${imag.toFixed(6)}`;
 }
 
-// Ring point k and show it in the status text.
-function showTrackedK(k) {
-  const { plot } = state;
-  plot.trackedK = k;
-  ui.statusText.textContent = describePoint(k, plot.reals[k], plot.imags[k]);
-  redraw();
-}
+// The k typed as raw (a number or an expression) for a plot of n points:
+// { k }, or { error } saying why it can't be tracked.
+export function parseTrackedK(raw, n) {
+  if (n === 0) return { error: 'Plot first.' };
 
-// Attach the k input and slider; redraw schedules a redraw of the canvas.
-export function initKTracking({ redraw: requestRedraw }) {
-  redraw = requestRedraw;
-  ui = {
-    kInput: document.getElementById('kInput'),
-    kSlider: document.getElementById('kSlider'),
-    kSliderValue: document.getElementById('kSliderValue'),
-    statusText: document.getElementById('status')
-  };
-  const { kInput, kSlider, kSliderValue } = ui;
-  const { interaction, plot } = state;
-
-  // Move the slider with the typed k, and track it once typing pauses.
-  kInput.addEventListener('input', () => {
-    const raw = kInput.value.trim();
-    if (raw && !isNaN(raw)) {
-      const k = parseInt(raw);
-      if (k >= 0 && k <= parseInt(kSlider.max)) {
-        kSlider.value = k;
-        kSliderValue.textContent = k;
-      }
-    } else if (!raw) {
-      kSlider.value = 0;
-      kSliderValue.textContent = '(empty)';
-    }
-    clearTimeout(interaction.kTrackTimer);
-    interaction.kTrackTimer = setTimeout(trackKPoint, K_INPUT_DEBOUNCE_MS);
-  });
-
-  kSlider.addEventListener('input', () => {
-    const k = parseInt(kSlider.value);
-    kInput.value = k;
-    kSliderValue.textContent = k;
-    if (k >= 0 && k < pointCount(plot)) showTrackedK(k);
-  });
-}
-
-// Clear the k input and fit the slider to a new plot of n points.
-export function resetKTracking(n) {
-  const { kInput, kSlider, kSliderValue } = ui;
-  kInput.value = '';
-  kSlider.max = n - 1;
-  kSlider.value = 0;
-  kSlider.disabled = false;
-  kSliderValue.textContent = '0';
-}
-
-// Track a specific k point on the plot and display its coordinates
-function trackKPoint() {
-  const { plot } = state;
-  const { statusText } = ui;
-  const n = pointCount(plot);
-  if (n === 0) {
-    statusText.textContent = 'No points to track. Plot first.';
-    return;
-  }
-
-  const raw = ui.kInput.value.trim();
-  if (!raw) {
-    plot.trackedK = null;
-    redraw();
-    return;
-  }
+  const text = raw.trim();
+  if (!text) return { error: `Enter a k from 0 to ${n - 1}.` };
 
   let k;
   try {
-    k = evaluateExpression(raw);
+    k = evaluateExpression(text);
   } catch (err) {
-    statusText.textContent = `Error in k: ${err.message}`;
-    plot.trackedK = null;
-    redraw();
-    return;
+    return { error: `Error in k: ${err.message}` };
   }
 
   if (!Number.isInteger(k) || k < 0 || k >= n) {
-    statusText.textContent = `k must be an integer from 0 to ${n - 1}`;
+    return { error: `k must be an integer from 0 to ${n - 1}.` };
+  }
+  return { k };
+}
+
+// Attach the switch and the k input; redraw schedules a redraw of the canvas.
+export function initKTracking({ redraw: requestRedraw }) {
+  redraw = requestRedraw;
+  ui = {
+    toggle: document.getElementById('trackToggle'),
+    kInput: document.getElementById('kInput'),
+    readout: document.getElementById('trackedPoint')
+  };
+  const { interaction } = state;
+
+  ui.toggle.addEventListener('change', () => {
+    clearTimeout(interaction.kTrackTimer);
+    ui.kInput.disabled = !ui.toggle.checked;
+    if (ui.toggle.checked) ui.kInput.select();
+    updateTracking();
+  });
+
+  // Track the typed k once typing pauses.
+  ui.kInput.addEventListener('input', () => {
+    clearTimeout(interaction.kTrackTimer);
+    interaction.kTrackTimer = setTimeout(updateTracking, K_INPUT_DEBOUNCE_MS);
+  });
+}
+
+// A new plot starts with tracking off (state.js's resetPlotState has already
+// forgotten the tracked k); the typed k stays for the next time it is on.
+export function resetKTracking() {
+  clearTimeout(state.interaction.kTrackTimer);
+  ui.toggle.checked = false;
+  ui.kInput.disabled = true;
+  ui.readout.hidden = true;
+}
+
+// Ring the typed k and show its coordinates, or nothing when the switch is off.
+function updateTracking() {
+  const { plot } = state;
+  const { readout } = ui;
+
+  if (!ui.toggle.checked) {
     plot.trackedK = null;
+    readout.hidden = true;
     redraw();
     return;
   }
 
-  showTrackedK(k);
+  const { k, error } = parseTrackedK(ui.kInput.value, pointCount(plot));
+  plot.trackedK = error ? null : k;
+  readout.textContent = error || describePoint(plot.reals[k], plot.imags[k]);
+  readout.classList.toggle('is-error', Boolean(error));
+  readout.hidden = false;
+  redraw();
 }

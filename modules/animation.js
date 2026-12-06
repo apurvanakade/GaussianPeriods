@@ -1,7 +1,7 @@
 // Owns the animation that draws the points one k at a time: its
-// requestAnimationFrame loop, its timing, and its controls (Play, Pause,
-// double-click Play to rewind, the k/n counter and the speed slider).
-// Its state is state.animation.
+// requestAnimationFrame loop, its timing, and its controls (Play / Pause,
+// Stop, the progress bar, which can be dragged to any k, the k/n counter on
+// the canvas and the speed slider). Its state is state.animation.
 
 import { state, resetAnimationState, cancelAnimationLoop, pointCount } from './state.js';
 import { ANIMATION_POINTS_PER_SECOND } from './config.js';
@@ -19,10 +19,10 @@ export function animationKAt(elapsed, pointsPerSecond, speed) {
   return Math.floor(elapsed / pointDuration(pointsPerSecond, speed)) + 1;
 }
 
-// Start time of a run that shows k points at time now, so a speed change
-// carries on from the current point.
-export function startTimeForK(now, k, pointsPerSecond, speed) {
-  return now - (k - 1) * pointDuration(pointsPerSecond, speed);
+// Milliseconds into a run at which it starts showing k points (k >= 1), so a
+// run can carry on from k after a seek or a speed change.
+export function elapsedForK(k, pointsPerSecond, speed) {
+  return (k - 1) * pointDuration(pointsPerSecond, speed);
 }
 
 // Attach the animation's controls; redraw schedules a redraw of the canvas.
@@ -30,24 +30,45 @@ export function initAnimation({ redraw: requestRedraw }) {
   redraw = requestRedraw;
   ui = {
     playButton: document.getElementById('playButton'),
-    pauseButton: document.getElementById('pauseButton'),
+    stopButton: document.getElementById('stopButton'),
+    progress: document.getElementById('progressSlider'),
+    progressValue: document.getElementById('progressValue'),
     counter: document.getElementById('animationCounter'),
     speedSlider: document.getElementById('speedSlider'),
     speedValue: document.getElementById('speedValue'),
     statusText: document.getElementById('status')
   };
 
-  ui.playButton.addEventListener('dblclick', resetAnimation);
-  ui.playButton.addEventListener('click', startAnimation);
-  ui.pauseButton.addEventListener('click', pauseAnimation);
+  ui.playButton.addEventListener('click', () => {
+    if (state.animation.isPlaying) pauseAnimation();
+    else startAnimation();
+  });
+  ui.stopButton.addEventListener('click', stopAnimation);
+  ui.progress.addEventListener('input', seekFromProgress);
+  ui.progress.addEventListener('change', endSeek);
   ui.speedSlider.addEventListener('input', setSpeedFromSlider);
 }
 
-// Show Pause and the counter while playing, Play otherwise.
-export function setAnimationUI(isPlaying) {
-  ui.playButton.hidden = isPlaying;
-  ui.pauseButton.hidden = !isPlaying;
-  ui.counter.hidden = !isPlaying;
+// Make the controls show state.animation and the plot's size: Play or Pause,
+// Stop (only when there is something to stop), the progress bar and the
+// counter (hidden while every point is shown).
+export function syncAnimationUI() {
+  const { animation, plot } = state;
+  const n = pointCount(plot);
+  const shown = animation.k || n;
+
+  const playLabel = animation.isPlaying ? 'Pause' : 'Play';
+  ui.playButton.classList.toggle('is-playing', animation.isPlaying);
+  ui.playButton.setAttribute('aria-label', playLabel);
+  ui.stopButton.disabled = animation.k === 0;
+
+  ui.progress.disabled = n === 0;
+  ui.progress.max = Math.max(n, 1);
+  ui.progress.value = Math.max(shown, 1);
+  ui.progressValue.textContent = n === 0 ? '' : `${shown} / ${n}`;
+
+  ui.counter.hidden = animation.k === 0;
+  ui.counter.textContent = `${shown}/${n}`;
 }
 
 // Animation loop for plotting points sequentially
@@ -57,28 +78,26 @@ function animationFrame(timestamp) {
   if (!animation.isPlaying) return;
 
   if (animation.startTime === null) {
-    animation.startTime = timestamp - (animation.elapsedTime || 0);
+    animation.startTime = timestamp - animation.elapsedTime;
   }
 
   const elapsed = timestamp - animation.startTime;
   const newK = animationKAt(elapsed, ANIMATION_POINTS_PER_SECOND, animation.speed);
 
   if (newK >= pointCount(plot)) {
-    resetAnimationState(state);
-    animation.k = pointCount(plot); // finished: the next Play starts over
-    setAnimationUI(false);
-    redraw();
+    stopAnimation(); // finished: every point is shown
     return;
   }
 
   animation.k = newK;
   animation.lastFrameTime = timestamp;
-  ui.counter.textContent = `${newK}/${pointCount(plot)}`;
+  syncAnimationUI();
   redraw();
   animation.frameId = requestAnimationFrame(animationFrame);
 }
 
-// Start/resume animation
+// Start, or carry on from where it was paused or dragged to (from the first
+// point when that is the end).
 function startAnimation() {
   const { animation, plot } = state;
   if (pointCount(plot) === 0) {
@@ -86,41 +105,66 @@ function startAnimation() {
     return;
   }
 
-  // If animation finished, reset to beginning
-  if (animation.k >= pointCount(plot)) {
-    resetAnimationState(state);
-  } else {
-    // Resume from pause - just reset start time, keep the elapsed time
-    cancelAnimationLoop(state);
-    animation.startTime = null;
-  }
-
+  if (animation.k >= pointCount(plot)) resetAnimationState(state);
+  cancelAnimationLoop(state);
+  animation.startTime = null; // the first frame counts from elapsedTime
   animation.isPlaying = true;
-  setAnimationUI(true);
+  syncAnimationUI();
   animation.frameId = requestAnimationFrame(animationFrame);
 }
 
-// Pause animation
+// Stop at the current point, keeping the points shown so far.
 function pauseAnimation() {
   const { animation } = state;
   cancelAnimationLoop(state);
   animation.isPlaying = false;
-  setAnimationUI(false);
+  animation.seeking = false;
 
-  // Store the elapsed time (calculated from the last animation frame's timestamp)
+  // Time played so far, from the last frame drawn (none since a seek or a
+  // speed change: elapsedTime is already set).
   if (animation.lastFrameTime !== null && animation.startTime !== null) {
     animation.elapsedTime = animation.lastFrameTime - animation.startTime;
   }
 
-  // Redraw to show only points up to current animation index
+  syncAnimationUI();
   redraw();
 }
 
-// Rewind to the start and show every point
-function resetAnimation() {
+// Stop and show every point.
+function stopAnimation() {
   resetAnimationState(state);
-  setAnimationUI(false);
+  syncAnimationUI();
   redraw();
+}
+
+// Put the animation at k points (1..n), playing or not.
+function seek(k) {
+  const { animation } = state;
+  animation.k = k;
+  animation.elapsedTime = elapsedForK(k, ANIMATION_POINTS_PER_SECOND, animation.speed);
+  animation.startTime = null;
+  animation.lastFrameTime = null;
+}
+
+// The progress bar moved: show that many points. While it is dragged during
+// play the loop waits, so it doesn't pull the bar from under the pointer.
+function seekFromProgress() {
+  const { animation } = state;
+  if (animation.isPlaying && !animation.seeking) {
+    animation.seeking = true;
+    cancelAnimationLoop(state);
+  }
+  seek(parseInt(ui.progress.value));
+  syncAnimationUI();
+  redraw();
+}
+
+// The progress bar was released: carry on playing from there.
+function endSeek() {
+  const { animation } = state;
+  if (!animation.seeking) return;
+  animation.seeking = false;
+  if (animation.isPlaying) animation.frameId = requestAnimationFrame(animationFrame);
 }
 
 function setSpeedFromSlider() {
@@ -129,9 +173,6 @@ function setSpeedFromSlider() {
   animation.speed = speed;
   ui.speedValue.textContent = speed.toFixed(1) + 'x';
 
-  // Adjust animation timing to continue smoothly from current position
-  if (animation.isPlaying && animation.startTime !== null) {
-    const now = animation.lastFrameTime || performance.now();
-    animation.startTime = startTimeForK(now, animation.k, ANIMATION_POINTS_PER_SECOND, speed);
-  }
+  // Carry on from the current point at the new speed.
+  if (animation.k > 0) seek(animation.k);
 }

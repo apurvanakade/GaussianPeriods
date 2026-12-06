@@ -2,18 +2,13 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { buildCsv, downloadFilename, pngCanvas } from '../modules/export.js';
 import { createState } from '../modules/state.js';
-import {
-  buildDrawOrder,
-  buildPalette,
-  LIGHT_EXPORT_PALETTE_VALUE
-} from '../modules/color-utils.js';
+import { buildPalette, LIGHT_EXPORT_PALETTE_VALUE } from '../modules/color-utils.js';
 
-// A plot of 4 points with colorCount colors, drawn by k unless drawOrder is given.
-function plot(colorCount, drawOrder = null) {
+// A plot of 4 points with colorCount colors.
+function plot(colorCount) {
   return {
     reals: Float64Array.of(1, -0.5, -0.5, 0.25),
     imags: Float64Array.of(0, 0.8660254037844386, -0.8660254037844386, 1 / 3),
-    drawOrder,
     colorCount
   };
 }
@@ -50,22 +45,10 @@ test('buildCsv keeps only the selected color classes', () => {
   assert.equal(buildCsv(plot(4), new Set([0, 2])).split('\n').length, 3);
 });
 
-test('buildCsv follows the drawing order', () => {
-  const lines = buildCsv(plot(2, Uint32Array.of(2, 0, 3, 1)), new Set())
-    .split('\n')
-    .slice(1);
-  assert.deepEqual(
-    lines.map((l) => l.split(',')[0]),
-    ['"2"', '"0"', '"3"', '"1"']
-  );
-  assert.equal(lines[0], '"2","-0.5000000000","-0.8660254038","0"');
-});
-
 test('buildCsv with no points is the header alone', () => {
   const empty = {
     reals: new Float64Array(0),
     imags: new Float64Array(0),
-    drawOrder: null,
     colorCount: 3
   };
   assert.equal(buildCsv(empty, new Set()), '"k","Real Part","Imaginary Part","Color"');
@@ -181,10 +164,9 @@ test('pngCanvas: the light PNG draws only the selected color classes', () => {
   assert.deepEqual(sets(ctx.calls, 'fillStyle'), ['#fff', lightPalette[1]]);
 });
 
-test('pngCanvas: the light PNG follows the drawing order, grid lines off, no tracked k', () => {
+test('pngCanvas: the light PNG with grid lines off and no tracked k', () => {
   const ctx = recordingContext();
   const appState = exportState();
-  appState.plot.drawOrder = buildDrawOrder(4, 2, 'colorClass'); // k = 0, 2, 1, 3
   appState.plot.trackedK = null;
   appState.viewport.showGridlines = false;
   pngCanvas(true, {
@@ -194,6 +176,12 @@ test('pngCanvas: the light PNG follows the drawing order, grid lines off, no tra
     theme: lightTheme
   });
   assert.deepEqual(sets(ctx.calls, 'strokeStyle'), [lightTheme.axes]);
-  assert.deepEqual(sets(ctx.calls, 'fillStyle'), ['#fff', lightPalette[0], lightPalette[1]]);
+  assert.deepEqual(sets(ctx.calls, 'fillStyle'), [
+    '#fff',
+    lightPalette[0],
+    lightPalette[1],
+    lightPalette[0],
+    lightPalette[1]
+  ]);
   assert.equal(ctx.calls.filter((call) => call[0] === 'arc').length, 4);
 });

@@ -10,7 +10,7 @@
 //   arrays are replaced) and worker-manager.js's running job (the worker and
 //   its timeout).
 
-import { buildPalette, buildDrawOrder } from './color-utils.js';
+import { buildPalette } from './color-utils.js';
 
 export function createState() {
   return {
@@ -18,11 +18,9 @@ export function createState() {
     plot: {
       reals: new Float64Array(0),
       imags: new Float64Array(0),
-      drawOrder: null, // the k's in drawing order: null in 'number' mode (by k), a Uint32Array grouped by color class in 'colorClass' mode (buildDrawOrder)
-      current: null, // metadata of the plot on screen: n, w, c, order, distinctCount, gcds, omegaInverse, computeTime (no points); null before the first plot
+      current: null, // metadata of the plot on screen: n, w, c, order, distinctCount, factorizations, gcdOmegaMinusOne, omegaInverse (no points); null before the first plot
       colorCount: 3, // number of color classes (c)
       palette: [], // CSS color of each color class; buildPalette(colorCount)
-      mode: 'number', // drawing order: 'number' (by k) or 'colorClass'
       trackedK: null // k highlighted with a ring, or null
     },
 
@@ -78,6 +76,7 @@ export function createState() {
     // Animation that draws the points one k at a time.
     animation: {
       isPlaying: false,
+      seeking: false, // the progress bar is being dragged during play: the loop waits for its release
       k: 0, // number of points shown; 0 shows them all (stopped)
       speed: 1, // multiplier of config.js's ANIMATION_POINTS_PER_SECOND, from the speed slider
       startTime: null, // rAF timestamp the current run counts from; null until its first frame
@@ -104,6 +103,7 @@ export function resetAnimationState(state) {
   cancelAnimationLoop(state);
   const { animation } = state;
   animation.isPlaying = false;
+  animation.seeking = false;
   animation.k = 0;
   animation.startTime = null;
   animation.elapsedTime = 0;
@@ -113,11 +113,6 @@ export function resetAnimationState(state) {
 // Number of points of the plot on screen (n; 0 before the first plot).
 export function pointCount(plot) {
   return plot.reals.length;
-}
-
-// Rebuild the drawing order from the point count, color count and mode.
-function refreshDrawOrder(plot) {
-  plot.drawOrder = buildDrawOrder(pointCount(plot), plot.colorCount, plot.mode);
 }
 
 // Show new points (Float64Arrays of the same length: point k is
@@ -131,18 +126,11 @@ export function resetPlotState(state, { reals, imags }, colorCount) {
   setColorCount(state, colorCount);
 }
 
-// Recolor the points with c colors (palette and drawing order follow).
+// Recolor the points with c colors (the palette follows).
 export function setColorCount(state, colorCount) {
   const { plot } = state;
   plot.colorCount = colorCount;
   plot.palette = buildPalette(colorCount);
-  refreshDrawOrder(plot);
-}
-
-// Switch the drawing order: 'number' or 'colorClass'.
-export function setPlotMode(state, mode) {
-  state.plot.mode = mode;
-  refreshDrawOrder(state.plot);
 }
 
 // Select these color classes, dropping any that is not a whole number in

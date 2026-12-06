@@ -12,14 +12,14 @@ function stopCurrent() {
 
 // Calls callback(result) or callback(null, error) once, unless a later call
 // to computeAsync or terminateWorker supersedes this computation first.
-// result is the worker's, plus computedAt: performance.now() when the points
-// were computed, before the worker counted the distinct ones. The timeout
-// covers computing the points; the count after it takes linear time.
+// result is the worker's. The timeout covers computing the points (the
+// worker says when they are computed), not counting the distinct ones and
+// factoring N, omega and omega - 1 after it.
 export function computeAsync(n, w, callback) {
   stopCurrent();
 
   const worker = new Worker(new URL('../worker.js', import.meta.url), { type: 'module' });
-  const job = { worker, timer: null, computedAt: null };
+  const job = { worker, timer: null };
   current = job;
 
   const finish = (result, error) => {
@@ -32,11 +32,10 @@ export function computeAsync(n, w, callback) {
     if (current !== job) return;
     if (data.computed) {
       clearTimeout(job.timer);
-      job.computedAt = performance.now();
     } else if (data.error) {
       finish(null, new Error(data.error));
     } else {
-      finish({ ...data, computedAt: job.computedAt });
+      finish(data);
     }
   };
 
@@ -47,7 +46,7 @@ export function computeAsync(n, w, callback) {
   job.timer = setTimeout(() => {
     finish(
       null,
-      new Error(`Computation timeout exceeded (${COMPUTE_TIMEOUT_MS / 1000}s). Try a different n.`)
+      new Error(`Computation timeout exceeded (${COMPUTE_TIMEOUT_MS / 1000}s). Try a different N.`)
     );
   }, COMPUTE_TIMEOUT_MS);
 

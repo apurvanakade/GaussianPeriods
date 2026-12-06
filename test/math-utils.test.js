@@ -1,6 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { gcd, modInverse, countDistinctPoints, fixedKey } from '../modules/math-utils.js';
+import {
+  gcd,
+  modInverse,
+  factorize,
+  countDistinctPoints,
+  fixedKey
+} from '../modules/math-utils.js';
 import { computeGaussianPeriods } from '../modules/gaussian-periods.js';
 
 test('gcd of small pairs', () => {
@@ -37,6 +43,36 @@ test('modInverse satisfies w * inv = 1 (mod n)', () => {
     const inv = modInverse(w, n);
     assert.ok(Number.isInteger(inv) && inv >= 0 && inv < n, `inverse of ${w} mod ${n} in range`);
     assert.equal((w * inv) % n, 1 % n, `${w} * ${inv} mod ${n}`);
+  }
+});
+
+test('factorize gives the prime powers in increasing order', () => {
+  assert.deepEqual(factorize(2), [[2, 1]]);
+  assert.deepEqual(factorize(13), [[13, 1]]);
+  assert.deepEqual(factorize(1024), [[2, 10]]);
+  assert.deepEqual(factorize(360), [
+    [2, 3],
+    [3, 2],
+    [5, 1]
+  ]);
+  assert.deepEqual(factorize(91205), [
+    [5, 1],
+    [17, 1],
+    [29, 1],
+    [37, 1]
+  ]);
+  assert.deepEqual(factorize(49), [[7, 2]]);
+});
+
+test('factorize of 0 and 1 is empty', () => {
+  assert.deepEqual(factorize(0), []);
+  assert.deepEqual(factorize(1), []);
+});
+
+test('factorize multiplies back to the number', () => {
+  for (const m of [19999999, 20000000, 2 ** 31 - 1, 2 ** 40 + 1, 999983 * 1000003]) {
+    const product = factorize(m).reduce((acc, [p, e]) => acc * p ** e, 1);
+    assert.equal(product, m);
   }
 });
 
