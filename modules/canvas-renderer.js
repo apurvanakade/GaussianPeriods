@@ -2,7 +2,8 @@
 // (plot-layout.js) and the tracked k's ring, plus the box being dragged in
 // box-zoom mode, in the colors canvas-theme.js reads from styles.css. Every
 // function takes the canvas's 2D context; the canvas is ctx.canvas. Nothing
-// here touches the DOM on import.
+// here touches the DOM on import. drawPlot also draws the light PNG download
+// (export.js) on a canvas of its own, in other colors.
 
 import { getColorClass } from './color-utils.js';
 import { plotTransform, drawnPoints, isColorShown } from './plot-layout.js';
@@ -48,10 +49,10 @@ function pixelDrawer(ctx, size) {
 }
 
 // Draw faint grid lines at 1-unit intervals in complex plane
-function drawGrid(ctx, viewport, scale, width, height, centerX, centerY) {
+function drawGrid(ctx, viewport, color, scale, width, height, centerX, centerY) {
   if (!viewport.showGridlines) return;
 
-  ctx.strokeStyle = canvasTheme().grid;
+  ctx.strokeStyle = color;
   ctx.lineWidth = 1 / viewport.zoomFactor;
 
   const gridSpacing = 1 * scale; // 1 unit in complex coords
@@ -84,16 +85,24 @@ function drawGrid(ctx, viewport, scale, width, height, centerX, centerY) {
   }
 }
 
-// Render the plot with the viewport's zoom/pan, the animation's progress and
-// the selected colors
+// Render the plot on the page's canvas with the viewport's zoom/pan, the
+// animation's progress and the selected colors, in the canvas colors and the
+// plot's palette.
 export function draw(ctx, state) {
   const { plot, viewport } = state;
-  const selectedColors = state.selection.colors;
   syncCanvasSize(ctx, viewport);
+  drawPlot(ctx, state, { theme: canvasTheme(), palette: plot.palette });
+}
 
+// Render the plot as draw does, but in the given colors: theme's background,
+// axes, grid and trackedRing, and palette[c] for color class c. ctx's canvas
+// is already the size draw last gave the page's canvas (state.viewport), with
+// the device pixel ratio as its transform.
+export function drawPlot(ctx, state, { theme, palette }) {
+  const { plot, viewport } = state;
+  const selectedColors = state.selection.colors;
   const width = viewport.canvasW;
   const height = viewport.canvasH;
-  const theme = canvasTheme();
 
   ctx.fillStyle = theme.background;
   ctx.fillRect(0, 0, width, height);
@@ -134,7 +143,7 @@ export function draw(ctx, state) {
   const radius = Math.max(1, Math.min(8, scale / 25));
 
   // Draw grid before points
-  drawGrid(ctx, viewport, scale, width, height, centerX, centerY);
+  drawGrid(ctx, viewport, theme.grid, scale, width, height, centerX, centerY);
 
   // A point is a circle, or a one-pixel square in a big plot (much faster
   // for many points). Both keep their screen size at any zoom.
@@ -163,7 +172,7 @@ export function draw(ctx, state) {
     if (wx < minX || wx > maxX || wy < minY || wy > maxY) continue;
 
     if (col !== lastCol) {
-      ctx.fillStyle = plot.palette[col];
+      ctx.fillStyle = palette[col];
       lastCol = col;
     }
 

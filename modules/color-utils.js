@@ -22,14 +22,21 @@ export function hsvToRgb(h, s, v) {
   return rgb;
 }
 
-// Generate evenly-spaced hue palette with given color count
-export function buildPalette(colorCount) {
+// Generate evenly-spaced hue palette with given color count, at HSV value
+// `value` (saturation 0.9). The plot uses value 1: bright colors on black.
+export function buildPalette(colorCount, value = 1.0) {
   const palette = [];
   for (let i = 0; i < colorCount; i++) {
-    palette.push(hsvToRgb((360 * i) / colorCount, 0.9, 1.0));
+    palette.push(hsvToRgb((360 * i) / colorCount, 0.9, value));
   }
   return palette;
 }
+
+// HSV value of the light PNG download's palette: the same hues, darker, so
+// that every one stands out from white. At value 1 yellow is 1.07:1 against
+// white, cyan 1.25:1 and green 1.37:1; at 0.6 the least, yellow, is 3.0:1
+// (WCAG's minimum for graphics).
+export const LIGHT_EXPORT_PALETTE_VALUE = 0.6;
 
 // Interleave opposite sides of the palette so consecutive classes contrast.
 export function buildContrastingClassOrder(colorCount) {
