@@ -6,7 +6,7 @@ import { MAX_N } from './config.js';
 import { gcd } from './math-utils.js';
 
 // Validate n, w, c parameters before computing
-// Rules: w and n coprime (required for primitive root), colors divides n (residue-class coloring)
+// Rules: w and n coprime, colors a proper divisor of n (point k has color k mod colors)
 export function validateInput(n, w, c, statusText) {
   if (!Number.isInteger(n) || !Number.isInteger(w) || !Number.isInteger(c)) {
     statusText.textContent = 'n, w, and colors must be integers.';
@@ -34,14 +34,12 @@ export function validateInput(n, w, c, statusText) {
   }
 
   if (n % c !== 0) {
-    statusText.textContent =
-      `To match the paper's residue-class coloring, colors must divide n. ` +
-      `${c} does not divide ${n}.`;
+    statusText.textContent = `colors must divide n. ${c} does not divide ${n}.`;
     return false;
   }
 
   if (c === n) {
-    statusText.textContent = `Use a proper divisor of n for the paper's coloring rule; colors must be less than n.`;
+    statusText.textContent = 'colors must be less than n.';
     return false;
   }
 
@@ -51,19 +49,17 @@ export function validateInput(n, w, c, statusText) {
 // Validate recoloring with new color count on existing plot
 export function validateRecolorInput(newC, n, statusText) {
   if (!Number.isInteger(newC) || newC < 1) {
-    statusText.textContent = 'The color modulus must be a positive integer.';
+    statusText.textContent = 'colors must be a positive integer.';
     return false;
   }
 
   if (n % newC !== 0) {
-    statusText.textContent =
-      `For the paper's coloring, the color modulus must divide n. ` +
-      `${newC} does not divide ${n}.`;
+    statusText.textContent = `colors must divide n. ${newC} does not divide ${n}.`;
     return false;
   }
 
   if (newC >= n) {
-    statusText.textContent = `The color modulus must be a proper divisor of ${n}.`;
+    statusText.textContent = 'colors must be less than n.';
     return false;
   }
 

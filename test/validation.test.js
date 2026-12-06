@@ -72,13 +72,13 @@ test('validateInput rejects n and w that are not coprime', () => {
 test('validateInput rejects a color count that does not divide n', () => {
   const s = status();
   assert.equal(validateInput(13, 3, 2, s), false);
-  assert.match(s.textContent, /colors must divide n\. 2 does not divide 13\.$/);
+  assert.equal(s.textContent, 'colors must divide n. 2 does not divide 13.');
 });
 
 test('validateInput rejects colors equal to n', () => {
   const s = status();
   assert.equal(validateInput(13, 3, 13, s), false);
-  assert.match(s.textContent, /colors must be less than n\.$/);
+  assert.equal(s.textContent, 'colors must be less than n.');
 });
 
 test('validateRecolorInput accepts proper divisors of n', () => {
@@ -99,18 +99,18 @@ test('validateRecolorInput rejects non-positive or non-integer moduli', () => {
   for (const c of [0, -2, 1.5, NaN]) {
     const s = status();
     assert.equal(validateRecolorInput(c, 12, s), false);
-    assert.equal(s.textContent, 'The color modulus must be a positive integer.');
+    assert.equal(s.textContent, 'colors must be a positive integer.');
   }
 });
 
 test('validateRecolorInput rejects a modulus that does not divide n', () => {
   const s = status();
   assert.equal(validateRecolorInput(5, 12, s), false);
-  assert.match(s.textContent, /must divide n\. 5 does not divide 12\.$/);
+  assert.equal(s.textContent, 'colors must divide n. 5 does not divide 12.');
 });
 
 test('validateRecolorInput rejects a modulus equal to n', () => {
   const s = status();
   assert.equal(validateRecolorInput(12, 12, s), false);
-  assert.equal(s.textContent, 'The color modulus must be a proper divisor of 12.');
+  assert.equal(s.textContent, 'colors must be less than n.');
 });
