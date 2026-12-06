@@ -179,16 +179,45 @@
           </div>
 
           <div class="playback-controls">
-            <div class="playback-buttons">
-              <button id="playButton" type="button">▶ Play</button>
-              <button id="stopButton" type="button" disabled>■ Stop</button>
-            </div>
-            <label>
+            <div class="playback-progress">
               <div class="label-with-info">
-                Progress
+                Animation
                 <span id="progressValue"></span>
               </div>
-              <div class="slider-container">
+              <div class="playback-bar">
+                <button id="playButton" class="icon-btn" type="button" aria-label="Play">
+                  <svg
+                    class="icon-play"
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="currentColor"
+                    aria-hidden="true"
+                  >
+                    <path d="M7 4v16l13-8z" />
+                  </svg>
+                  <svg
+                    class="icon-pause"
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="currentColor"
+                    aria-hidden="true"
+                  >
+                    <path d="M6 4h4v16H6zm8 0h4v16h-4z" />
+                  </svg>
+                </button>
+                <button id="stopButton" class="icon-btn" type="button" aria-label="Stop" disabled>
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="currentColor"
+                    aria-hidden="true"
+                  >
+                    <path d="M5 5h14v14H5z" />
+                  </svg>
+                </button>
                 <input
                   id="progressSlider"
                   type="range"
@@ -196,10 +225,11 @@
                   max="1"
                   step="1"
                   value="1"
+                  aria-label="Points shown"
                   disabled
                 />
               </div>
-            </label>
+            </div>
             <label>
               Speed
               <div class="slider-container">

@@ -57,7 +57,9 @@ export function syncAnimationUI() {
   const n = pointCount(plot);
   const shown = animation.k || n;
 
-  ui.playButton.textContent = animation.isPlaying ? '⏸ Pause' : '▶ Play';
+  const playLabel = animation.isPlaying ? 'Pause' : 'Play';
+  ui.playButton.classList.toggle('is-playing', animation.isPlaying);
+  ui.playButton.setAttribute('aria-label', playLabel);
   ui.stopButton.disabled = animation.k === 0;
 
   ui.progress.disabled = n === 0;

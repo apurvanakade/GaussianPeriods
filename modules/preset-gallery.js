@@ -4,6 +4,7 @@
 // caller.
 
 import { GALLERY_PRESETS } from './config.js';
+import { thumbnailPath } from './home/mosaic.js';
 
 let ui; // the gallery's elements, found by initPresetGallery
 let presetCards = []; // the gallery's card elements
@@ -97,7 +98,7 @@ function buildCards() {
     imageWrap.className = 'preset-card-image';
 
     const image = document.createElement('img');
-    image.src = `images/gaussian-period-n${preset.n}-w${preset.w}-c${preset.c}.png`;
+    image.src = thumbnailPath(preset); // the home page's tile image
     image.alt = '';
     image.loading = 'lazy';
     image.decoding = 'async';

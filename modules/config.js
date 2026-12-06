@@ -32,8 +32,7 @@ export const ANIMATION_POINTS_PER_SECOND = 100;
 
 // The gallery presets: the visualizer's preset gallery shows this list in
 // order, and the home page's mosaic (modules/home/mosaic.js) shows a tile for
-// each. Each preset needs its image in the visualizer's gallery,
-// images/gaussian-period-n<n>-w<w>-c<c>.png, and its tile image, which
+// each. Both show the preset's tile image, which
 // `node scripts/render-thumbnails.mjs` draws.
 export const GALLERY_PRESETS = [
   { n: 16383, w: 2, c: 3 },
