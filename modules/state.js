@@ -113,6 +113,13 @@ export function resetAnimationState(state) {
   animation.lastFrameTime = null;
 }
 
+// While the animation plays, the view (zoom and pan) is fixed: each frame then
+// only adds points to the picture, where a changed view repaints all of it.
+// Pausing or stopping frees the view.
+export function viewLocked(state) {
+  return state.animation.isPlaying;
+}
+
 // Number of points of the plot on screen (n; 0 before the first plot).
 export function pointCount(plot) {
   return plot.orbitOf.length;

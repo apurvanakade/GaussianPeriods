@@ -16,7 +16,9 @@
 // - keyboard.js         keyboard shortcuts
 // - tooltip.js          hover tooltip; hover-index.js finds the point under the pointer
 // - history.js          browser history entries; url-state.js is the URL format
-// - canvas-renderer.js  drawing; plot-layout.js places the points
+// - canvas-renderer.js  drawing; plot-layout.js places the points;
+//                       points-layer.js and pixel-painter.js paint a big plot's
+//                       points
 // - canvas-theme.js     the canvas's colors, from styles.css
 // - state.js            all state; config.js the limits, defaults and presets
 
@@ -33,14 +35,17 @@ import { initKeyboard } from './modules/keyboard.js';
 import { initKTracking } from './modules/k-tracking.js';
 import { initAnimation } from './modules/animation.js';
 import { initTooltip } from './modules/tooltip.js';
+import { createPointsLayer } from './modules/points-layer.js';
 
 const canvas = document.getElementById('canvas');
 const ctx = canvas.getContext('2d');
 const { interaction } = state;
+// A big plot's points, painted off screen and drawn onto the canvas.
+const pointsLayer = createPointsLayer(document.createElement('canvas'));
 
 // Draw the plot, and the box being dragged in box-zoom mode over it.
 function drawFrame() {
-  draw(ctx, state);
+  draw(ctx, state, pointsLayer);
   if (interaction.boxZoom.rect) {
     drawBoxZoomRect(ctx, interaction.boxZoom.rect);
   }

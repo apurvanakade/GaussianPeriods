@@ -2,8 +2,10 @@
 // canvas center, and box zoom (drag a rectangle on the canvas to zoom to it).
 // The box being dragged is state.interaction.boxZoom; the main script draws
 // it over the plot. Wheel, pinch, drag and double-click are canvas-gestures.js's.
+// While the view is locked (state.js's viewLocked: the animation is playing)
+// the buttons are disabled and box-zoom mode is off.
 
-import { state } from './state.js';
+import { state, viewLocked } from './state.js';
 import { zoomAt, resetViewport } from './viewport.js';
 
 const ZOOM_STEP = 1.5; // zoom in/out factor of the + and - buttons
@@ -12,6 +14,8 @@ const BOX_FIT = 0.9; // the box fills this much of the canvas after zooming
 
 let canvas;
 let redraw; // schedules a redraw of the canvas
+let buttons; // the four zoom buttons, by name
+let shownLocked = false; // whether the buttons last showed a locked view
 
 // The rectangle { x, y, width, height } with corners a and b ({ x, y } each).
 export function boxFromCorners(a, b) {
@@ -42,21 +46,25 @@ export function initZoomControls({ canvas: plotCanvas, redraw: requestRedraw }) 
   redraw = requestRedraw;
   const { viewport } = state;
   const { boxZoom } = state.interaction;
-  const boxZoomBtn = document.getElementById('boxZoomBtn');
+  buttons = {
+    reset: document.getElementById('resetAxisBtn'),
+    zoomIn: document.getElementById('zoomInBtn'),
+    zoomOut: document.getElementById('zoomOutBtn'),
+    boxZoom: document.getElementById('boxZoomBtn')
+  };
+  shownLocked = false;
 
-  document.getElementById('resetAxisBtn').addEventListener('click', () => {
+  // A disabled button gets no click; the checks are for a click made by script.
+  buttons.reset.addEventListener('click', () => {
+    if (viewLocked(state)) return;
     resetViewport(viewport);
     redraw();
   });
-  document.getElementById('zoomInBtn').addEventListener('click', () => zoomAtCenter(ZOOM_STEP));
-  document
-    .getElementById('zoomOutBtn')
-    .addEventListener('click', () => zoomAtCenter(1 / ZOOM_STEP));
-
-  boxZoomBtn.addEventListener('click', () => {
-    boxZoom.active = !boxZoom.active;
-    boxZoomBtn.classList.toggle('active', boxZoom.active);
-    canvas.style.cursor = boxZoom.active ? 'crosshair' : 'default';
+  buttons.zoomIn.addEventListener('click', () => zoomAtCenter(ZOOM_STEP));
+  buttons.zoomOut.addEventListener('click', () => zoomAtCenter(1 / ZOOM_STEP));
+  buttons.boxZoom.addEventListener('click', () => {
+    if (viewLocked(state)) return;
+    setBoxZoomMode(!boxZoom.active);
   });
 
   // Capture phase, so these run before the pan handlers on the canvas.
@@ -102,6 +110,28 @@ export function initZoomControls({ canvas: plotCanvas, redraw: requestRedraw }) 
   });
 }
 
+// Make the zoom buttons show whether the view is locked: disabled while it
+// is, and box-zoom mode (with any box being dragged) ended when it locks.
+export function syncZoomControls() {
+  const locked = viewLocked(state);
+  if (locked === shownLocked) return;
+  shownLocked = locked;
+  for (const button of Object.values(buttons)) button.disabled = locked;
+  if (locked && state.interaction.boxZoom.active) setBoxZoomMode(false);
+}
+
+// Turn box-zoom mode on or off; off also drops a box being dragged.
+function setBoxZoomMode(active) {
+  const { boxZoom } = state.interaction;
+  boxZoom.active = active;
+  if (!active) {
+    boxZoom.start = null;
+    boxZoom.rect = null;
+  }
+  buttons.boxZoom.classList.toggle('active', active);
+  canvas.style.cursor = active ? 'crosshair' : 'default';
+}
+
 // The mouse event's position in canvas pixels.
 function canvasPoint(e) {
   const rect = canvas.getBoundingClientRect();
@@ -110,6 +140,7 @@ function canvasPoint(e) {
 
 // Zoom by a factor, keeping the canvas center fixed (zoomAt applies the limits)
 function zoomAtCenter(factor) {
+  if (viewLocked(state)) return;
   const { viewport } = state;
   zoomAt(viewport, viewport.canvasW / 2, viewport.canvasH / 2, viewport.zoomFactor * factor);
   redraw();

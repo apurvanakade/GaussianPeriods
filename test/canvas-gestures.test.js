@@ -1,7 +1,7 @@
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { initCanvasGestures } from '../modules/canvas-gestures.js';
-import { initZoomControls } from '../modules/zoom-controls.js';
+import { initZoomControls, syncZoomControls } from '../modules/zoom-controls.js';
 import { state, createState } from '../modules/state.js';
 import { MIN_ZOOM, MAX_ZOOM } from '../modules/config.js';
 
@@ -27,17 +27,19 @@ function event(type, fields = {}) {
 const mouse = (type, x, y) => event(type, { button: 0, clientX: x, clientY: y });
 
 let canvas;
+let buttons; // the page's elements by id, made when first asked for
 
 // A fresh state and fake page, with zoom-controls.js and canvas-gestures.js
 // attached as visualizer.js attaches them (zoom controls first).
 beforeEach(() => {
   const fresh = createState();
   Object.assign(state.viewport, fresh.viewport, { canvasW: 800, canvasH: 600 });
-  for (const group of ['drag', 'pinch', 'boxZoom']) {
+  for (const group of ['drag', 'pinch', 'wheel', 'boxZoom']) {
     Object.assign(state.interaction[group], fresh.interaction[group]);
   }
+  Object.assign(state.animation, fresh.animation);
   globalThis.window = new EventTarget();
-  const buttons = {};
+  buttons = {};
   globalThis.document = { getElementById: (id) => (buttons[id] ??= fakeElement()) };
   canvas = fakeElement();
   initZoomControls({ canvas, redraw() {} });
@@ -156,4 +158,142 @@ test('a pinch ends when a finger lifts', () => {
   canvas.dispatchEvent(event('touchend'));
   canvas.dispatchEvent(touches('touchmove', [200, 300], [500, 300]));
   assert.equal(state.viewport.zoomFactor, 1);
+});
+
+// The view as [zoomFactor, panX, panY].
+const view = () => [state.viewport.zoomFactor, state.viewport.panX, state.viewport.panY];
+
+// Node has no requestAnimationFrame: give it one for the length of test t.
+function useAnimationFrames(t, requestAnimationFrame) {
+  globalThis.requestAnimationFrame = requestAnimationFrame;
+  t.after(() => delete globalThis.requestAnimationFrame);
+}
+
+// Start or end the animation's play, as animation.js does: the flag, then the
+// zoom buttons.
+function setPlaying(playing) {
+  state.animation.isPlaying = playing;
+  syncZoomControls();
+}
+
+test('while the animation plays, no gesture on the canvas changes the view', (t) => {
+  // The wheel's zoom is applied at the next animation frame: run it at once.
+  useAnimationFrames(t, (callback) => callback());
+  Object.assign(state.viewport, { zoomFactor: 2, panX: 15, panY: -5 });
+  const before = view();
+  const wheel = () => event('wheel', { clientX: 200, clientY: 100, deltaY: -300, deltaMode: 0 });
+  setPlaying(true);
+
+  canvas.dispatchEvent(mouse('mousedown', 100, 100));
+  globalThis.window.dispatchEvent(mouse('mousemove', 130, 90));
+  assert.equal(state.interaction.drag.active, false);
+  globalThis.window.dispatchEvent(mouse('mouseup', 130, 90));
+
+  const wheelEvent = wheel();
+  canvas.dispatchEvent(wheelEvent);
+  assert.equal(wheelEvent.defaultPrevented, true, 'the page does not scroll instead');
+  assert.equal(state.interaction.wheel.delta, 0);
+
+  canvas.dispatchEvent(event('dblclick'));
+  const rightClick = mouse('contextmenu', 300, 300);
+  canvas.dispatchEvent(rightClick);
+  assert.equal(rightClick.defaultPrevented, true);
+
+  canvas.dispatchEvent(touches('touchstart', [300, 300], [400, 300]));
+  canvas.dispatchEvent(touches('touchmove', [250, 300], [450, 300]));
+  canvas.dispatchEvent(event('touchend'));
+  assert.deepEqual(view(), before);
+
+  // Paused, each of them works again.
+  setPlaying(false);
+  canvas.dispatchEvent(mouse('mousedown', 100, 100));
+  globalThis.window.dispatchEvent(mouse('mousemove', 130, 90));
+  globalThis.window.dispatchEvent(mouse('mouseup', 130, 90));
+  assert.deepEqual(view(), [2, 45, -15]);
+  canvas.dispatchEvent(wheel());
+  assert.ok(state.viewport.zoomFactor > 2);
+  canvas.dispatchEvent(mouse('contextmenu', 300, 300));
+  canvas.dispatchEvent(event('dblclick'));
+  assert.deepEqual(view(), [1, 0, 0]);
+});
+
+test('a pan under way when play starts stops moving the plot', () => {
+  canvas.dispatchEvent(mouse('mousedown', 100, 100));
+  globalThis.window.dispatchEvent(mouse('mousemove', 110, 100));
+  setPlaying(true);
+  globalThis.window.dispatchEvent(mouse('mousemove', 200, 200));
+  assert.deepEqual(view(), [1, 10, 0]);
+  globalThis.window.dispatchEvent(mouse('mouseup', 200, 200));
+  assert.equal(state.interaction.drag.active, false);
+});
+
+test('wheel turns waiting for their frame are dropped when play starts', (t) => {
+  const frames = [];
+  useAnimationFrames(t, (callback) => frames.push(callback));
+  canvas.dispatchEvent(event('wheel', { clientX: 200, clientY: 100, deltaY: -300, deltaMode: 0 }));
+  setPlaying(true);
+  frames.shift()();
+  assert.deepEqual(view(), [1, 0, 0]);
+
+  // And they do not zoom later, once the view is free.
+  setPlaying(false);
+  canvas.dispatchEvent(event('wheel', { clientX: 200, clientY: 100, deltaY: 0, deltaMode: 0 }));
+  frames.shift()();
+  assert.deepEqual(view(), [1, 0, 0]);
+});
+
+test('a pinch held while the animation plays carries on from where the fingers are', () => {
+  setPlaying(true);
+  canvas.dispatchEvent(touches('touchstart', [300, 300], [400, 300]));
+  canvas.dispatchEvent(touches('touchmove', [250, 300], [450, 300]));
+  setPlaying(false);
+  // Distance 200 to 300: one and a half times, not three times.
+  canvas.dispatchEvent(touches('touchmove', [200, 300], [500, 300]));
+  near(state.viewport.zoomFactor, 1.5);
+});
+
+test('while the animation plays the zoom buttons are disabled and do nothing', () => {
+  const zoomButtons = ['resetAxisBtn', 'zoomInBtn', 'zoomOutBtn', 'boxZoomBtn'].map(
+    (id) => buttons[id]
+  );
+  Object.assign(state.viewport, { zoomFactor: 2, panX: 15, panY: -5 });
+  setPlaying(true);
+  assert.deepEqual(
+    zoomButtons.map((button) => button.disabled),
+    [true, true, true, true]
+  );
+  // A click made by script reaches a disabled button's listeners here.
+  for (const button of zoomButtons) button.dispatchEvent(event('click'));
+  assert.deepEqual(view(), [2, 15, -5]);
+  assert.equal(state.interaction.boxZoom.active, false);
+
+  setPlaying(false);
+  assert.deepEqual(
+    zoomButtons.map((button) => button.disabled),
+    [false, false, false, false]
+  );
+  buttons.zoomInBtn.dispatchEvent(event('click'));
+  assert.equal(state.viewport.zoomFactor, 3);
+  buttons.resetAxisBtn.dispatchEvent(event('click'));
+  assert.deepEqual(view(), [1, 0, 0]);
+});
+
+test('starting play ends box-zoom mode and drops the box being dragged', () => {
+  canvas.boxZoomButton.dispatchEvent(event('click'));
+  canvas.dispatchEvent(mouse('mousedown', 100, 100));
+  canvas.dispatchEvent(mouse('mousemove', 300, 250));
+  assert.notEqual(state.interaction.boxZoom.rect, null);
+
+  setPlaying(true);
+  const { boxZoom } = state.interaction;
+  assert.deepEqual([boxZoom.active, boxZoom.start, boxZoom.rect], [false, null, null]);
+  assert.equal(canvas.style.cursor, 'default');
+  globalThis.window.dispatchEvent(mouse('mouseup', 300, 250));
+  assert.deepEqual(view(), [1, 0, 0]);
+
+  // Pausing leaves the mode off: left drags pan again.
+  setPlaying(false);
+  assert.equal(boxZoom.active, false);
+  canvas.dispatchEvent(mouse('mousedown', 100, 100));
+  assert.equal(state.interaction.drag.active, true);
 });

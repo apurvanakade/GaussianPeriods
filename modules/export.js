@@ -5,6 +5,8 @@
 import { state, pointCount } from './state.js';
 import { getColorClass, buildPalette, LIGHT_EXPORT_PALETTE_VALUE } from './color-utils.js';
 import { drawPlot } from './canvas-renderer.js';
+import { createPointsLayer } from './points-layer.js';
+import { BIG_PLOT_POINTS } from './config.js';
 import { lightExportTheme } from './canvas-theme.js';
 
 // Firefox and Safari may still be reading the blob when click() returns, so the
@@ -38,7 +40,8 @@ export function downloadFilename(plotInfo, extension, suffix = '') {
 // itself (what is on screen). The light one is a new canvas from
 // createCanvas(), the page's canvas's size and resolution, with the same view
 // drawn on it (drawPlot) in theme's colors and the palette's hues at HSV
-// value LIGHT_EXPORT_PALETTE_VALUE.
+// value LIGHT_EXPORT_PALETTE_VALUE. A big plot's points are painted on one
+// more canvas from createCanvas() (a points layer) on the way.
 export function pngCanvas(light, { canvas: pageCanvas, createCanvas, state: appState, theme }) {
   if (!light) return pageCanvas;
 
@@ -49,7 +52,9 @@ export function pngCanvas(light, { canvas: pageCanvas, createCanvas, state: appS
   const { dpr } = appState.viewport;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   const palette = buildPalette(appState.plot.colorCount, LIGHT_EXPORT_PALETTE_VALUE);
-  drawPlot(ctx, appState, { theme, palette });
+  const layer =
+    pointCount(appState.plot) > BIG_PLOT_POINTS ? createPointsLayer(createCanvas()) : null;
+  drawPlot(ctx, appState, { theme, palette, layer });
   return out;
 }
 

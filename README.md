@@ -40,7 +40,7 @@ Enter `n`, `ω` and `colors`, then press **Plot**.
 You can also:
 
 - follow the point of one `k`
-- animate the plot in order of `k`: 8 seconds, or 0.5 to 64 with the speed slider; play, pause, stop or scrub
+- animate the plot in order of `k`: 8 seconds, or 0.5 to 64 with the speed slider; play, pause, stop or scrub (zoom and pan are off while it plays)
 - show only some colors
 - see the factorizations of `n`, `ω`, `ω - 1` and `colors`, and the order of `ω`
 - download the plot (PNG, optionally on white) or the data (CSV)
@@ -68,6 +68,7 @@ flowchart TD
     controls["Controls<br>zoom, colors, animation,<br>k tracking, keyboard"]
     plotting["plotting.js<br>input to plot"]
     draw["canvas-renderer.js<br>drawing"]
+    paint["points-layer.js, pixel-painter.js<br>painting points as pixels"]
     state["state.js<br>current plot"]
     wm["worker-manager.js"]
   end
@@ -81,6 +82,8 @@ flowchart TD
   vis --> plotting
   vis --> controls
   vis --> draw
+  draw --> paint
+  tiles --> paint
   controls --> state
   plotting --> state
   draw -. reads .-> state

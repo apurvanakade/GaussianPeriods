@@ -97,7 +97,7 @@ Measured on a laptop, in Node:
 
 Two $k$ in the same orbit share one stored number, so their points are equal exactly.
 
-The page uses the same structure when it draws. Painting all $n$ points would paint each orbit's point $d$ times over, so the renderer paints each orbit once, in the color of the last $k$ of the orbit that is shown ([`modules/draw-order.js`](../modules/draw-order.js)). For $n = 6{,}467{,}729$ that takes a frame from 2.5 seconds to 0.09 (headless Chrome).
+The page uses the same structure when it draws a whole plot. Painting all $n$ points would paint each orbit's point $d$ times over, so the renderer paints each orbit once, in the color of the last $k$ of the orbit that is shown ([`modules/draw-order.js`](../modules/draw-order.js)). For $n = 6{,}467{,}729$ that takes a frame from 2.5 seconds to 0.09 (headless Chrome). A plot of more than 8000 points is also painted by writing its pixels directly instead of drawing a shape per point ([`modules/pixel-painter.js`](../modules/pixel-painter.js)), which takes that frame to about 0.013 seconds. The animation, which adds points in order of $k$, paints only the points each frame adds.
 
 ## Counting the distinct points
 

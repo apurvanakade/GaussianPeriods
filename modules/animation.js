@@ -1,7 +1,8 @@
 // Owns the animation that draws the points in order of k: its
 // requestAnimationFrame loop, its timing, and its controls (Play / Pause,
 // Stop, the progress bar, which can be dragged to any k, the k/n counter on
-// the canvas and the speed slider). Its state is state.animation.
+// the canvas and the speed slider). Its state is state.animation. While it
+// plays the view is locked (state.js's viewLocked): no zoom or pan.
 //
 // A run draws the whole plot in a fixed time, whatever n is: the speed is a
 // share of the plot per second, not a number of points per second, so a plot
@@ -12,6 +13,7 @@
 import { state, resetAnimationState, cancelAnimationLoop, pointCount } from './state.js';
 import { ANIMATION_DURATION_MS } from './config.js';
 import { runDuration, animationKAt, elapsedForK } from './animation-timing.js';
+import { syncZoomControls } from './zoom-controls.js';
 
 let ui; // the animation's controls, found by initAnimation
 let redraw; // schedules a redraw of the canvas
@@ -61,8 +63,9 @@ function showSpeed(speed) {
 }
 
 // Make the controls show state.animation and the plot's size: Play or Pause,
-// Stop (only when there is something to stop), the progress bar and the
-// counter (hidden while every point is shown).
+// Stop (only when there is something to stop), the progress bar, the counter
+// (hidden while every point is shown), and the zoom buttons (disabled while
+// it plays).
 export function syncAnimationUI() {
   const { animation, plot } = state;
   const n = pointCount(plot);
@@ -80,6 +83,8 @@ export function syncAnimationUI() {
 
   ui.counter.hidden = animation.k === 0;
   ui.counter.textContent = `${shown}/${n}`;
+
+  syncZoomControls();
 }
 
 // Animation loop for plotting points sequentially

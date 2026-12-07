@@ -18,16 +18,10 @@ export function presetKey({ n, w, c }) {
   return `${n}-${w}-${c}`;
 }
 
-// The live tile draws only presets with n up to this: the worker computes
-// them in under a second on a desktop and keeps under 100 MB for them. The
-// gallery's largest (n = 6467729) takes several seconds and about 250 MB.
-export const LIVE_TILE_MAX_N = 2_000_000;
-
-// The order the live tile draws the presets in: the ones it draws (n up to
-// LIVE_TILE_MAX_N), shuffled (Fisher-Yates). random returns a number in
-// [0, 1), as Math.random.
+// The order the live tile draws the presets in: all of them, shuffled
+// (Fisher-Yates). random returns a number in [0, 1), as Math.random.
 export function liveTileOrder(presets, random = Math.random) {
-  const rest = presets.filter((preset) => preset.n <= LIVE_TILE_MAX_N);
+  const rest = [...presets];
   for (let i = rest.length - 1; i > 0; i--) {
     const j = Math.floor(random() * (i + 1));
     [rest[i], rest[j]] = [rest[j], rest[i]];
