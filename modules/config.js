@@ -23,8 +23,9 @@ export const BIG_PLOT_POINTS = 8000;
 export const HOVER_RADIUS = 10;
 export const BIG_PLOT_HOVER_RADIUS = 5;
 
-// Points the animation adds per second at speed 1.
-export const ANIMATION_POINTS_PER_SECOND = 100;
+// How long the animation takes to draw a whole plot at speed 1, whatever its
+// n. The home page's live tile takes as long (modules/home/live-plot.js).
+export const ANIMATION_DURATION_MS = 8000;
 
 // The gallery presets: the visualizer's preset gallery shows this list in
 // order, and the home page's mosaic (modules/home/mosaic.js) shows a tile for
