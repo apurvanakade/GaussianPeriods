@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { GALLERY_PRESETS } from '../modules/config.js';
+import { EXAMPLES } from '../examples.js';
+import { validateInput } from '../modules/validation.js';
 import {
-  LARGE_TILES,
   liveTileOrder,
   mosaicHtml,
   mosaicTiles,
@@ -12,22 +12,25 @@ import {
 } from '../modules/home/mosaic.js';
 
 const root = new URL('../', import.meta.url);
-const keys = GALLERY_PRESETS.map(presetKey);
+const keys = EXAMPLES.map(presetKey);
 
 test('every preset has its tile image (scripts/render-thumbnails.mjs)', () => {
-  for (const preset of GALLERY_PRESETS) {
+  for (const preset of EXAMPLES) {
     const image = thumbnailPath(preset);
     assert.ok(existsSync(new URL(image, root)), `${image} exists`);
   }
 });
 
-test('the large tiles are gallery presets, each once', () => {
-  assert.equal(new Set(LARGE_TILES).size, LARGE_TILES.length);
-  for (const key of LARGE_TILES) assert.ok(keys.includes(key), `${key} is a preset`);
+test('every example is a valid input, listed once', () => {
+  for (const { n, w, c } of EXAMPLES) {
+    const status = { textContent: '' };
+    assert.ok(validateInput(n, w, c, status), `${n}-${w}-${c}: ${status.textContent}`);
+  }
+  assert.equal(new Set(keys).size, keys.length);
 });
 
 test('the live tile draws every preset, once each', () => {
-  assert.deepEqual(liveTileOrder(GALLERY_PRESETS).map(presetKey).sort(), [...keys].sort());
+  assert.deepEqual(liveTileOrder(EXAMPLES).map(presetKey).sort(), [...keys].sort());
 });
 
 test('the live tile’s order follows the random numbers', () => {
@@ -50,32 +53,31 @@ test('the live tile’s order follows the random numbers', () => {
   );
 });
 
-test('the mosaic shows every preset once, the listed ones large', () => {
-  const tiles = mosaicTiles(GALLERY_PRESETS);
+test('the mosaic shows every preset once, the marked ones large', () => {
+  const tiles = mosaicTiles(EXAMPLES);
   assert.deepEqual(tiles.map(({ preset }) => presetKey(preset)).sort(), [...keys].sort());
-  assert.deepEqual(
-    tiles
-      .filter(({ large }) => large)
-      .map(({ preset }) => presetKey(preset))
-      .sort(),
-    [...LARGE_TILES].sort()
-  );
+  for (const { preset, large } of tiles) assert.equal(large, Boolean(preset.large));
 });
 
 test('small tiles and large tiles each keep the presets’ order', () => {
-  const tiles = mosaicTiles(GALLERY_PRESETS);
+  const tiles = mosaicTiles(EXAMPLES);
   for (const size of [true, false]) {
     const shown = tiles.filter(({ large }) => large === size).map(({ preset }) => preset);
     assert.deepEqual(
       shown,
-      GALLERY_PRESETS.filter((preset) => shown.includes(preset))
+      EXAMPLES.filter((preset) => shown.includes(preset))
     );
   }
 });
 
 test('large tiles are spread out, and small tiles end the wall', () => {
-  const presets = Array.from({ length: 12 }, (_, i) => ({ n: i, w: 1, c: 1 }));
-  const tiles = mosaicTiles(presets, ['3-1-1', '7-1-1']);
+  const presets = Array.from({ length: 12 }, (_, i) => ({
+    n: i,
+    w: 1,
+    c: 1,
+    large: i === 3 || i === 7
+  }));
+  const tiles = mosaicTiles(presets);
   assert.deepEqual(
     tiles.map(({ preset, large }) => (large ? `L${preset.n}` : preset.n)),
     ['L3', 0, 1, 2, 4, 'L7', 5, 6, 8, 9, 10, 11]
@@ -88,7 +90,7 @@ test('no presets, no tiles', () => {
 });
 
 test('a tile links to its preset in the visualizer and shows its image and label', () => {
-  const html = mosaicHtml([{ n: 91205, w: 39626, c: 5 }], ['91205-39626-5']);
+  const html = mosaicHtml([{ n: 91205, w: 39626, c: 5, large: true }]);
   assert.match(html, /<a class="tile tile-large" href="visualizer\.html\?n=91205&w=39626&c=5"/);
   assert.match(html, /<img src="images\/thumbs\/gaussian-period-n91205-w39626-c5\.png" alt=""/);
   assert.match(

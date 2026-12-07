@@ -19,6 +19,7 @@ The [README](README.md#how-the-code-fits-together) has a diagram of how the part
 
 | Path                                                    | What is there                                             |
 | ------------------------------------------------------- | --------------------------------------------------------- |
+| `examples.js`                                           | The example plots                                         |
 | `index.html`, `home.js`, `home.css`                     | Home page: a mosaic of example plots, led by a live tile  |
 | `visualizer.html`, `visualizer.js`, `styles.css`        | The visualizer; `visualizer.js` only connects the modules |
 | `site.css`, `navbar.css`, `theme.js`                    | Shared styling and the light/dark theme                   |
@@ -93,9 +94,9 @@ Tests are `test/<module>.test.js` (and `test/pages.test.js` for the pages' share
 
 ### Presets
 
-- Presets and defaults are in `modules/config.js`; the largest `n` (`MAX_N`) is in `compute/gaussian-periods.js`.
-- After adding a preset, run `node scripts/render-thumbnails.mjs` to draw its tile image.
-- Every preset also appears in the home page's live tile.
+- The example plots are in `examples.js`, whose opening comment says how to add one.
+- Defaults are in `modules/config.js`; the largest `n` (`MAX_N`) is in `compute/gaussian-periods.js`.
+- Every example also appears in the home page's live tile.
 
 ## Prose pages (Quarto)
 

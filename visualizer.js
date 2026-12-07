@@ -20,7 +20,7 @@
 //                       points-layer.js and pixel-painter.js paint a big plot's
 //                       points
 // - canvas-theme.js     the canvas's colors, from styles.css
-// - state.js            all state; config.js the limits, defaults and presets
+// - state.js            all state; config.js the limits and defaults
 
 import { state } from './modules/state.js';
 import { draw, drawBoxZoomRect, syncCanvasSize } from './modules/canvas-renderer.js';

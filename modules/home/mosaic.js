@@ -1,18 +1,7 @@
-// The home page's mosaic: one tile per gallery preset (config.js's list, which
-// the visualizer's preset gallery shows too), a few of them large, after the
-// live tile. Pure functions that return the tiles and their HTML; home.js puts
+// The home page's mosaic: one tile per example (examples.js, which the
+// visualizer's preset gallery shows too), those marked large two cells by two,
+// after the live tile. Pure functions that return the tiles and their HTML; home.js puts
 // them on the page, and scripts/render-thumbnails.mjs draws each tile's image.
-
-// The presets shown as large tiles (two cells by two), as 'n-w-c'.
-export const LARGE_TILES = [
-  '185925-766-25',
-  '273615-184747-51',
-  '352655-54184-5',
-  '477493-2547-31',
-  '478125-3124-9',
-  '1481151-54184-21',
-  '6467729-6085605-401'
-];
 
 export function presetKey({ n, w, c }) {
   return `${n}-${w}-${c}`;
@@ -54,10 +43,9 @@ const LARGE_SPREAD = 0.75;
 // presets' order; the large ones (also in the presets' order) are spread
 // evenly among the first LARGE_SPREAD of them, so the wall never bunches them
 // together.
-export function mosaicTiles(presets, largeKeys = LARGE_TILES) {
-  const isLarge = (preset) => largeKeys.includes(presetKey(preset));
-  const large = presets.filter(isLarge);
-  const small = presets.filter((preset) => !isLarge(preset));
+export function mosaicTiles(presets) {
+  const large = presets.filter((preset) => preset.large);
+  const small = presets.filter((preset) => !preset.large);
 
   const tiles = [];
   let nextLarge = 0;
@@ -86,6 +74,6 @@ function tileHtml({ preset, large }) {
 }
 
 // The mosaic's preset tiles, to follow the live tile inside the grid.
-export function mosaicHtml(presets, largeKeys = LARGE_TILES) {
-  return mosaicTiles(presets, largeKeys).map(tileHtml).join('');
+export function mosaicHtml(presets) {
+  return mosaicTiles(presets).map(tileHtml).join('');
 }
