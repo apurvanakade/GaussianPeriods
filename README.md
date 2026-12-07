@@ -40,7 +40,7 @@ Enter `n`, `ω` and `colors`, then press **Plot**.
 You can also:
 
 - follow the point of one `k`
-- animate the plot in order of `k`: 8 seconds, or 0.5 to 64 with the speed slider; play, pause, stop or scrub
+- animate the plot in order of `k`: 8 seconds, or 0.5 to 64 with the speed slider; play, pause, stop or scrub (zoom and pan are off while it plays)
 - show only some colors
 - see the factorizations of `n`, `ω`, `ω - 1` and `colors`, and the order of `ω`
 - download the plot (PNG, optionally on white) or the data (CSV)
