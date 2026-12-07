@@ -13,9 +13,10 @@ import { GALLERY_PRESETS } from '../modules/config.js';
 import { computeGaussianPeriods } from '../compute/gaussian-periods.js';
 import { countDistinctPoints } from '../compute/distinct-points.js';
 import { plotMaxAbs } from '../modules/plot-layout.js';
-import { buildPalette, getColorClass } from '../modules/color-utils.js';
+import { buildPalette } from '../modules/color-utils.js';
+import { paintPoints, packPalette, unpackRgb } from '../modules/pixel-painter.js';
 import { thumbnailPath } from '../modules/home/mosaic.js';
-import { PLOT_RADIUS_FRACTION, pointSize } from '../modules/home/tile-plot.js';
+import { tileLayout } from '../modules/home/tile-plot.js';
 
 // The image's side in pixels. The largest tile is about this wide on a
 // laptop screen; the others scale it down.
@@ -24,50 +25,36 @@ const SIZE = 640;
 // which smooths the points' edges.
 const SUPERSAMPLE = 2;
 
-// 'rgb(r,g,b)' as [r, g, b].
-function parseRgb(color) {
-  return color.match(/\d+/g).map(Number);
-}
-
 // The plot as SIZE x SIZE RGB bytes, row by row: each point a square in its
-// color class's color, drawn in order of k as the visualizer does.
-function rasterize({ orbitOf, reals, imags }, colorCount) {
+// color class's color, painted in order of k as the live tile paints it.
+function rasterize(points, colorCount) {
+  const { orbitOf, reals, imags } = points;
   const side = SIZE * SUPERSAMPLE;
-  const point = pointSize(countDistinctPoints(reals, imags), SIZE) * SUPERSAMPLE;
-  const drawn = new Uint8Array(side * side * 3);
-  const palette = buildPalette(colorCount).map(parseRgb);
-  const scale = (PLOT_RADIUS_FRACTION * side) / plotMaxAbs(reals, imags);
-  const center = side / 2;
-
-  for (let k = 0; k < orbitOf.length; k++) {
-    const [r, g, b] = palette[getColorClass(k, colorCount)];
-    const orbit = orbitOf[k];
-    const x0 = Math.round(center + reals[orbit] * scale - point / 2);
-    const y0 = Math.round(center - imags[orbit] * scale - point / 2);
-    for (let y = y0; y < y0 + point; y++) {
-      if (y < 0 || y >= side) continue;
-      for (let x = x0; x < x0 + point; x++) {
-        if (x < 0 || x >= side) continue;
-        const i = (y * side + x) * 3;
-        drawn[i] = r;
-        drawn[i + 1] = g;
-        drawn[i + 2] = b;
-      }
-    }
-  }
+  const drawn = new Uint32Array(side * side);
+  const layout = tileLayout(
+    side,
+    side,
+    SUPERSAMPLE,
+    plotMaxAbs(reals, imags),
+    countDistinctPoints(reals, imags)
+  );
+  const colors = packPalette(buildPalette(colorCount));
+  paintPoints(drawn, side, side, points, layout, colors, colorCount, 0, orbitOf.length);
 
   const pixels = new Uint8Array(SIZE * SIZE * 3);
   const samples = SUPERSAMPLE * SUPERSAMPLE;
   for (let y = 0; y < SIZE; y++) {
     for (let x = 0; x < SIZE; x++) {
-      for (let channel = 0; channel < 3; channel++) {
-        let sum = 0;
-        for (let dy = 0; dy < SUPERSAMPLE; dy++) {
-          for (let dx = 0; dx < SUPERSAMPLE; dx++) {
-            sum += drawn[((y * SUPERSAMPLE + dy) * side + x * SUPERSAMPLE + dx) * 3 + channel];
-          }
+      const sum = [0, 0, 0];
+      for (let dy = 0; dy < SUPERSAMPLE; dy++) {
+        for (let dx = 0; dx < SUPERSAMPLE; dx++) {
+          // An unpainted pixel is 0: black.
+          const rgb = unpackRgb(drawn[(y * SUPERSAMPLE + dy) * side + x * SUPERSAMPLE + dx]);
+          for (let channel = 0; channel < 3; channel++) sum[channel] += rgb[channel];
         }
-        pixels[(y * SIZE + x) * 3 + channel] = Math.round(sum / samples);
+      }
+      for (let channel = 0; channel < 3; channel++) {
+        pixels[(y * SIZE + x) * 3 + channel] = Math.round(sum[channel] / samples);
       }
     }
   }

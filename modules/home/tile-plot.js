@@ -1,6 +1,7 @@
 // How a plot is drawn alone in a square, with no axes or grid: in a mosaic
 // tile's image (scripts/render-thumbnails.mjs) and in the live tile
-// (live-plot.js). Pure functions.
+// (live-plot.js). Both paint it with pixel-painter.js, laid out by tileLayout.
+// Pure functions.
 
 // How far the plot's farthest point sits from the center of its square, as a
 // fraction of the square's side.
@@ -18,4 +19,20 @@ export function pointSize(distinctCount, side) {
   if (distinctCount <= 0) return 1;
   const size = Math.sqrt((MIN_COVERAGE * side * side) / distinctCount);
   return Math.max(1, Math.min(MAX_POINT_SIZE, Math.round(size)));
+}
+
+// pixel-painter.js's layout for a plot drawn alone in an image of width by
+// height pixels: centered, its farthest point (maxAbs from 0, plot-layout.js's
+// plotMaxAbs) at PLOT_RADIUS_FRACTION of the smaller side, its points sized
+// for distinctCount distinct ones. ratio is the image's pixels per CSS pixel
+// (or per pixel of the finished image, for one that is scaled down): the
+// points are sized in those, so they look the same at any ratio.
+export function tileLayout(width, height, ratio, maxAbs, distinctCount) {
+  const side = Math.min(width, height);
+  return {
+    originX: width / 2,
+    originY: height / 2,
+    scale: (PLOT_RADIUS_FRACTION * side) / maxAbs,
+    size: Math.max(1, Math.round(pointSize(distinctCount, side / ratio) * ratio))
+  };
 }

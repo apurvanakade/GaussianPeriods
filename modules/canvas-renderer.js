@@ -1,12 +1,22 @@
 // Draws the plot on a canvas: background, axes, grid lines, the points shown
-// (plot-layout.js; one shape per orbit, draw-order.js) and the tracked k's ring, plus the box being dragged in
+// (plot-layout.js) and the tracked k's ring, plus the box being dragged in
 // box-zoom mode, in the colors canvas-theme.js reads from styles.css. Every
 // function takes the canvas's 2D context; the canvas is ctx.canvas. Nothing
 // here touches the DOM on import. drawPlot also draws the light PNG download
 // (export.js) on a canvas of its own, in other colors.
+//
+// The points are drawn in one of two ways:
+// - a plot of up to BIG_PLOT_POINTS points: a circle per orbit (draw-order.js),
+//   all of them again at every draw;
+// - a bigger plot: a square of whole device pixels per point, painted into a
+//   points layer (points-layer.js) that is then drawn over the axes and grid.
+//   The layer keeps its pixels between draws, so the animation paints only
+//   the points it adds, and a draw that changes nothing about the points (the
+//   box being dragged, the tracked k) paints none.
 
 import { getColorClass } from './color-utils.js';
-import { plotTransform } from './plot-layout.js';
+import { packPalette } from './pixel-painter.js';
+import { plotTransform, drawnCount } from './plot-layout.js';
 import { drawOrder } from './draw-order.js';
 import { BIG_PLOT_POINTS } from './config.js';
 import { canvasTheme } from './canvas-theme.js';
@@ -44,9 +54,43 @@ function circleDrawer(ctx, r) {
   };
 }
 
-// drawPoint(wx, wy) for a filled size x size square (world units) at that corner.
-function pixelDrawer(ctx, size) {
-  return (wx, wy) => ctx.fillRect(wx, wy, size, size);
+// The selected color classes as paintPoints' shown and a string naming them
+// (points-layer.js's shownKey): null and '' when every class is shown.
+function shownClasses(selectedColors, colorCount) {
+  if (selectedColors.size === 0) return { shown: null, shownKey: '' };
+  const shown = new Uint8Array(colorCount);
+  for (const color of selectedColors) shown[color] = 1;
+  return { shown, shownKey: [...selectedColors].join(',') };
+}
+
+// Draw a big plot's points: show them in the layer, at the viewport's zoom
+// and pan, and draw the layer over what is on the canvas. ctx's canvas and
+// the layer are in device pixels, so the points land on whole ones.
+function drawBigPlot(ctx, state, layer, palette, { centerX, centerY, scale }) {
+  const { plot, viewport, selection } = state;
+  const { zoomFactor, panX, panY, dpr } = viewport;
+
+  layer.resize(ctx.canvas.width, ctx.canvas.height);
+  layer.show({
+    points: plot,
+    layout: {
+      originX: (centerX * zoomFactor + panX) * dpr,
+      originY: (centerY * zoomFactor + panY) * dpr,
+      scale: scale * zoomFactor * dpr,
+      // One CSS pixel a side at any zoom, and never less than a device pixel.
+      size: Math.max(1, Math.round(dpr))
+    },
+    colors: packPalette(palette),
+    colorCount: plot.colorCount,
+    ...shownClasses(selection.colors, plot.colorCount),
+    count: drawnCount(state),
+    order: () => drawOrder(state)
+  });
+
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.drawImage(layer.canvas, 0, 0);
+  ctx.restore();
 }
 
 // Draw faint grid lines at 1-unit intervals in complex plane
@@ -86,20 +130,57 @@ function drawGrid(ctx, viewport, color, scale, width, height, centerX, centerY) 
   }
 }
 
+// Draw a plot's points as circles: one per orbit, in the color of the last of
+// its k that is shown. ctx has the viewport's zoom and pan as its transform;
+// the circles keep their screen size at any zoom.
+function drawCircles(ctx, state, palette, layout) {
+  const { plot, viewport } = state;
+  const { orbitOf, reals, imags } = plot;
+  const { centerX, centerY, scale, radius, visL, visR, visT, visB } = layout;
+  const drawPoint = circleDrawer(ctx, radius / viewport.zoomFactor);
+
+  // A circle wholly outside the canvas changes no pixel, so it is skipped: it
+  // reaches at most `reach` (its radius, plus a pixel to spare) from (wx, wy).
+  const reach = (radius + 1) / viewport.zoomFactor;
+  const minX = visL - reach,
+    maxX = visR + reach;
+  const minY = visT - reach,
+    maxY = visB + reach;
+  let lastCol = -1;
+
+  const order = drawOrder(state);
+  for (let i = 0; i < order.length; i++) {
+    const k = order[i];
+    const orbit = orbitOf[k];
+    const wx = centerX + reals[orbit] * scale;
+    const wy = centerY - imags[orbit] * scale;
+    if (wx < minX || wx > maxX || wy < minY || wy > maxY) continue;
+
+    const col = getColorClass(k, plot.colorCount);
+    if (col !== lastCol) {
+      ctx.fillStyle = palette[col];
+      lastCol = col;
+    }
+
+    drawPoint(wx, wy);
+  }
+}
+
 // Render the plot on the page's canvas with the viewport's zoom/pan, the
 // animation's progress and the selected colors, in the canvas colors and the
-// plot's palette.
-export function draw(ctx, state) {
+// plot's palette. layer is the page's points layer, kept from draw to draw.
+export function draw(ctx, state, layer) {
   const { plot, viewport } = state;
   syncCanvasSize(ctx, viewport);
-  drawPlot(ctx, state, { theme: canvasTheme(), palette: plot.palette });
+  drawPlot(ctx, state, { theme: canvasTheme(), palette: plot.palette, layer });
 }
 
 // Render the plot as draw does, but in the given colors: theme's background,
 // axes, grid and trackedRing, and palette[c] for color class c. ctx's canvas
 // is already the size draw last gave the page's canvas (state.viewport), with
-// the device pixel ratio as its transform.
-export function drawPlot(ctx, state, { theme, palette }) {
+// the device pixel ratio as its transform. layer is a points layer for a big
+// plot's points (a plot of up to BIG_PLOT_POINTS points needs none).
+export function drawPlot(ctx, state, { theme, palette, layer }) {
   const { plot, viewport } = state;
   const width = viewport.canvasW;
   const height = viewport.canvasH;
@@ -142,39 +223,10 @@ export function drawPlot(ctx, state, { theme, palette }) {
   // Draw grid before points
   drawGrid(ctx, viewport, theme.grid, scale, width, height, centerX, centerY);
 
-  // A point is a circle, or a one-pixel square in a big plot (much faster
-  // for many points). Both keep their screen size at any zoom.
-  const bigPlot = n > BIG_PLOT_POINTS;
-  const drawPoint = bigPlot
-    ? pixelDrawer(ctx, 1 / viewport.zoomFactor)
-    : circleDrawer(ctx, radius / viewport.zoomFactor);
-
-  // A point whose shape lies wholly outside the canvas changes no pixel, so
-  // it is skipped: the shape reaches at most `reach` (its size, plus a pixel
-  // to spare) from (wx, wy).
-  const reach = ((bigPlot ? 1 : radius) + 1) / viewport.zoomFactor;
-  const minX = visL - reach,
-    maxX = visR + reach;
-  const minY = visT - reach,
-    maxY = visB + reach;
-  let lastCol = -1;
-
-  // One shape per orbit, in the color of the last of its k that is shown.
-  const order = drawOrder(state);
-  for (let i = 0; i < order.length; i++) {
-    const k = order[i];
-    const orbit = orbitOf[k];
-    const wx = centerX + reals[orbit] * scale;
-    const wy = centerY - imags[orbit] * scale;
-    if (wx < minX || wx > maxX || wy < minY || wy > maxY) continue;
-
-    const col = getColorClass(k, plot.colorCount);
-    if (col !== lastCol) {
-      ctx.fillStyle = palette[col];
-      lastCol = col;
-    }
-
-    drawPoint(wx, wy);
+  if (n > BIG_PLOT_POINTS) {
+    drawBigPlot(ctx, state, layer, palette, { centerX, centerY, scale });
+  } else {
+    drawCircles(ctx, state, palette, { centerX, centerY, scale, radius, visL, visR, visT, visB });
   }
 
   // Highlight tracked k point with a glowing ring
