@@ -203,3 +203,17 @@ test('pngCanvas: the light PNG with grid lines off and no tracked k', () => {
   ]);
   assert.equal(ctx.calls.filter((call) => call[0] === 'arc').length, 4);
 });
+
+test('pngCanvas: the light PNG with the axes off keeps the grid lines', () => {
+  const ctx = recordingContext();
+  const appState = exportState();
+  appState.plot.trackedK = null;
+  appState.viewport.showAxes = false;
+  pngCanvas(true, {
+    canvas: { width: 600, height: 400 },
+    createCanvas: () => ({ getContext: () => ctx }),
+    state: appState,
+    theme: lightTheme
+  });
+  assert.deepEqual(sets(ctx.calls, 'strokeStyle'), [lightTheme.grid]);
+});

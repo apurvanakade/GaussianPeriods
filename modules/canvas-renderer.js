@@ -204,14 +204,16 @@ export function drawPlot(ctx, state, { theme, palette, layer }) {
   const visT = (0 - viewport.panY) / viewport.zoomFactor;
   const visB = (height - viewport.panY) / viewport.zoomFactor;
 
-  ctx.strokeStyle = theme.axes;
-  ctx.lineWidth = 1 / viewport.zoomFactor;
-  ctx.beginPath();
-  ctx.moveTo(visL, centerY);
-  ctx.lineTo(visR, centerY);
-  ctx.moveTo(centerX, visT);
-  ctx.lineTo(centerX, visB);
-  ctx.stroke();
+  if (viewport.showAxes) {
+    ctx.strokeStyle = theme.axes;
+    ctx.lineWidth = 1 / viewport.zoomFactor;
+    ctx.beginPath();
+    ctx.moveTo(visL, centerY);
+    ctx.lineTo(visR, centerY);
+    ctx.moveTo(centerX, visT);
+    ctx.lineTo(centerX, visB);
+    ctx.stroke();
+  }
 
   if (n === 0) {
     ctx.restore();

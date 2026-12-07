@@ -1,5 +1,5 @@
-// Owns the display options: the grid-line toggle
-// (state.viewport.showGridlines) and fullscreen.
+// Owns the display options: the axes and grid-line toggles
+// (state.viewport.showAxes and showGridlines) and fullscreen.
 
 import { state } from './state.js';
 
@@ -10,19 +10,27 @@ let redraw; // schedules a redraw of the canvas
 export function initDisplayControls({ redraw: requestRedraw }) {
   redraw = requestRedraw;
   ui = {
+    axesBtn: document.getElementById('axesBtn'),
     gridlineBtn: document.getElementById('gridlineBtn'),
     fullscreenBtn: document.getElementById('fullscreenBtn'),
     app: document.querySelector('.app')
   };
 
-  ui.gridlineBtn.addEventListener('click', () => {
-    const { viewport } = state;
-    viewport.showGridlines = !viewport.showGridlines;
-    ui.gridlineBtn.classList.toggle('active', viewport.showGridlines);
-    redraw();
-  });
+  bindToggle(ui.axesBtn, 'showAxes');
+  bindToggle(ui.gridlineBtn, 'showGridlines');
 
   ui.fullscreenBtn.addEventListener('click', toggleFullscreen);
+}
+
+// A click on button flips state.viewport[option]; the button is active while
+// the option is on.
+function bindToggle(button, option) {
+  button.addEventListener('click', () => {
+    const { viewport } = state;
+    viewport[option] = !viewport[option];
+    button.classList.toggle('active', viewport[option]);
+    redraw();
+  });
 }
 
 export function isFullscreen() {
