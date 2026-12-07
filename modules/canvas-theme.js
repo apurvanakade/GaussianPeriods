@@ -1,6 +1,7 @@
-// The colors the plot canvas and the color strip's previews are drawn in. They
-// live in styles.css as custom properties on :root, beside the CSS that uses
-// them too (.canvas-wrap's background). Both site themes use them: the plot
+// The colors the plot canvas is drawn in. They live in styles.css as custom
+// properties on :root, beside the CSS that uses them too (the background of
+// .canvas-wrap and of the color strip's previews, .color-preview-canvas, is
+// var(--canvas-bg)). Both site themes use them: the plot
 // stays dark in light mode, so nothing is redrawn when the theme changes. The
 // PNG download is the canvas, so it has them too. The light PNG download (for
 // printing) is drawn in colors of its own, also custom properties on :root.
