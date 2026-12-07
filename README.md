@@ -68,6 +68,7 @@ flowchart TD
     controls["Controls<br>zoom, colors, animation,<br>k tracking, keyboard"]
     plotting["plotting.js<br>input to plot"]
     draw["canvas-renderer.js<br>drawing"]
+    paint["points-layer.js, pixel-painter.js<br>painting points as pixels"]
     state["state.js<br>current plot"]
     wm["worker-manager.js"]
   end
@@ -81,6 +82,8 @@ flowchart TD
   vis --> plotting
   vis --> controls
   vis --> draw
+  draw --> paint
+  tiles --> paint
   controls --> state
   plotting --> state
   draw -. reads .-> state

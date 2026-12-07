@@ -95,7 +95,7 @@ Tests are `test/<module>.test.js` (and `test/pages.test.js` for the pages' share
 
 - Presets and defaults are in `modules/config.js`; the largest `n` (`MAX_N`) is in `compute/gaussian-periods.js`.
 - After adding a preset, run `node scripts/render-thumbnails.mjs` to draw its tile image.
-- Presets with `n` up to `LIVE_TILE_MAX_N` (`modules/home/mosaic.js`) also appear in the home page's live tile.
+- Every preset also appears in the home page's live tile.
 
 ## Prose pages (Quarto)
 

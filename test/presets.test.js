@@ -4,7 +4,6 @@ import { existsSync, readFileSync } from 'node:fs';
 import { GALLERY_PRESETS } from '../modules/config.js';
 import {
   LARGE_TILES,
-  LIVE_TILE_MAX_N,
   liveTileOrder,
   mosaicHtml,
   mosaicTiles,
@@ -27,18 +26,8 @@ test('the large tiles are gallery presets, each once', () => {
   for (const key of LARGE_TILES) assert.ok(keys.includes(key), `${key} is a preset`);
 });
 
-test('the live tile draws every preset it can, once each', () => {
-  const drawable = GALLERY_PRESETS.filter(({ n }) => n <= LIVE_TILE_MAX_N).map(presetKey);
-  assert.ok(drawable.length > 1);
-  assert.deepEqual(liveTileOrder(GALLERY_PRESETS).map(presetKey).sort(), drawable.sort());
-});
-
-test('the live tile leaves out presets too large to compute quickly', () => {
-  const presets = [
-    { n: LIVE_TILE_MAX_N, w: 1, c: 1 },
-    { n: LIVE_TILE_MAX_N + 1, w: 1, c: 1 }
-  ];
-  assert.deepEqual(liveTileOrder(presets), [presets[0]]);
+test('the live tile draws every preset, once each', () => {
+  assert.deepEqual(liveTileOrder(GALLERY_PRESETS).map(presetKey).sort(), [...keys].sort());
 });
 
 test('the live tile’s order follows the random numbers', () => {

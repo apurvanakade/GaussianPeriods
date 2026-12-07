@@ -1,4 +1,6 @@
-// Which points canvas-renderer.js draws, and in what order.
+// Which points canvas-renderer.js draws when it draws a whole picture, and in
+// what order. (A big plot's animation adds to the picture already painted
+// instead: points-layer.js.)
 //
 // Every k of one orbit is the same point (state.js), and a plot has many
 // fewer orbits than points: n / ord(ω) or so. Drawing the shown points one by
