@@ -37,6 +37,7 @@ export function createState() {
       zoomFactor: 1, // within config.js's MIN_ZOOM..MAX_ZOOM
       panX: 0, // CSS pixels
       panY: 0,
+      showAxes: true,
       showGridlines: true,
       canvasW: 0, // canvas size in CSS pixels
       canvasH: 0,

@@ -68,7 +68,7 @@
         <div id="animationCounter" hidden></div>
         <div id="tooltip"></div>
         <div class="canvas-toolbar">
-          <button class="toolbar-btn" id="resetAxisBtn" title="Reset axes">
+          <button class="toolbar-btn" id="resetAxisBtn" title="Reset view">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
               <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z" />
             </svg>
@@ -99,7 +99,21 @@
               <rect x="6" y="6" width="8" height="8" stroke-dasharray="2,2"></rect>
             </svg>
           </button>
-          <button class="toolbar-btn" id="gridlineBtn" title="Toggle gridlines">
+          <button class="toolbar-btn active" id="axesBtn" title="Toggle axes">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M12 3v18M3 12h18M9 6l3-3 3 3M18 9l3 3-3 3"></path>
+            </svg>
+          </button>
+          <button class="toolbar-btn active" id="gridlineBtn" title="Toggle gridlines">
             <svg
               width="16"
               height="16"
