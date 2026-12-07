@@ -100,6 +100,8 @@ export function initPanelResizer({ redraw }) {
   resizer.addEventListener('dblclick', () => setWidth(null));
 
   resizer.addEventListener('keydown', (event) => {
+    // Modified keys belong to the browser (Alt+←/→ is Back/Forward).
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
     const width = controls.offsetWidth;
     if (event.key === 'ArrowLeft') setWidth(width + PANEL_WIDTH.keyStep);
     else if (event.key === 'ArrowRight') setWidth(width - PANEL_WIDTH.keyStep);

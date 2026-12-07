@@ -3,7 +3,7 @@
 //
 // The work is in modules/:
 // - plotting.js         inputs -> worker -> plot on screen; recoloring; Back/Forward
-// - plot-info.js        the plot's metadata and status text
+// - plot-info.js        the plot's metadata and summary rows
 // - validation.js       checks n, ω and colors
 // - color-filter.js     color strip and color selection
 // - animation.js        point-by-point animation and its controls
