@@ -27,6 +27,7 @@ test('worker posts { computed: true }, then the orbits, their periods, the order
     'orbitOf',
     'reals',
     'imags',
+    'pointOf',
     'order',
     'distinctCount',
     'factors'

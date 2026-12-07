@@ -8,7 +8,7 @@
 // There is no mathematics in this file. It calls, in order:
 //
 //   gaussian-periods.js   the periods, one per orbit
-//   distinct-points.js    how many of them are distinct
+//   distinct-points.js    which of them are equal, and how many are distinct
 //   number-theory.js      the prime factorizations for the plot's summary
 //
 //
@@ -25,14 +25,17 @@
 // or with two messages:
 //
 //   { computed: true }      the periods are computed; the rest is on its way
-//   { orbitOf, reals, imags, order, distinctCount, factors }
+//   { orbitOf, reals, imags, pointOf, order, distinctCount, factors }
 //
 // where
 //
 // - orbitOf, reals, imags, order are what computeGaussianPeriods returns:
 //   the period of k is reals[orbitOf[k]] + i imags[orbitOf[k]], and order is
 //   the order of ω mod N;
-// - distinctCount is the number of distinct periods (countDistinctPoints);
+// - distinctCount is the number of distinct periods, and pointOf[o] the
+//   number of orbit o's period among them, from 0 to distinctCount - 1: two
+//   orbits have the same period exactly when their numbers agree
+//   (labelDistinctPoints);
 // - factors is { n, omega, omegaMinusOne }: the prime factorizations of N, ω
 //   and ω - 1, each a list of [prime, exponent] pairs (factorize).
 //
@@ -43,7 +46,7 @@
 // are done and the page stops its clock there.
 
 import { gaussianPeriodInputError, computeGaussianPeriods } from './gaussian-periods.js';
-import { countDistinctPoints } from './distinct-points.js';
+import { labelDistinctPoints } from './distinct-points.js';
 import { factorize } from './number-theory.js';
 
 self.onmessage = function ({ data: { n, w } }) {
@@ -61,16 +64,17 @@ self.onmessage = function ({ data: { n, w } }) {
   // reals and imags hold one period per orbit, and the points of a plot are
   // exactly these periods, so counting the distinct ones among them counts
   // the distinct points of the plot.
-  const distinctCount = countDistinctPoints(reals, imags);
+  const { count: distinctCount, pointOf } = labelDistinctPoints(reals, imags);
   const factors = { n: factorize(n), omega: factorize(w), omegaMinusOne: factorize(w - 1) };
 
   // The second argument lists the arrays' memory to transfer: it is handed
   // over to the page, not copied. orbitOf alone is 4 bytes per k, 80 MB for
-  // the largest N. After this call the worker can no longer read the three
+  // the largest N. After this call the worker can no longer read the four
   // arrays, and it has nothing left to do with them.
-  self.postMessage({ orbitOf, reals, imags, order, distinctCount, factors }, [
+  self.postMessage({ orbitOf, reals, imags, pointOf, order, distinctCount, factors }, [
     orbitOf.buffer,
     reals.buffer,
-    imags.buffer
+    imags.buffer,
+    pointOf.buffer
   ]);
 };
