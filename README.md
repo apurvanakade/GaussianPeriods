@@ -16,7 +16,7 @@ The goal is simple: make a fairly abstract number-theory object feel concrete, e
 - Pan, zoom, box-zoom, and reset the view
 - Hover over points to inspect coordinates
 - Track a specific `k`: switch tracking on, type `k`, and its point is ringed and its coordinates shown
-- Animate the plot in order of k: a run takes 8 seconds whatever n is, or 1 to 32 seconds with the speed slider; play, pause, stop, or drag the progress bar to any point
+- Animate the plot in order of k: a run takes 8 seconds whatever n is, or 0.5 to 64 seconds with the speed slider; play, pause, stop, or drag the progress bar to any point
 - Read the summary: the prime factorizations of `N`, `ω`, `ω - 1` and `colors`, and the order of `ω`
 - Filter the view by color groups using the preview strip
 - Download the current plot as a PNG, as shown or on a white background for printing

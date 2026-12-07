@@ -995,7 +995,7 @@ input[type='range']::-moz-range-thumb:hover {
 #speedValue {
   font-size: 0.85rem;
   color: #888;
-  min-width: 5.5rem;
+  min-width: 6.5rem;
   text-align: right;
 }
 
