@@ -1,8 +1,8 @@
 // Owns making the plot on screen from the n / ω / colors inputs: reading
 // and validating them, computing the points in the worker behind the loading
-// overlay, recoloring in place when only colors changes, the summary in the
-// status text, and showing a history entry's view on Back/Forward.
-// The plot's data is state.plot; its metadata and status text are plot-info.js's.
+// overlay, recoloring in place when only colors changes, the plot's summary
+// and the status message, and showing a history entry's view on Back/Forward.
+// The plot's data is state.plot; its metadata and summary rows are plot-info.js's.
 
 import { state, resetPlotState, setColorCount, pointCount } from './state.js';
 import { evaluateExpression } from './expression.js';
@@ -10,7 +10,7 @@ import { validateInput, validateRecolorInput } from './validation.js';
 import { resetViewport } from './viewport.js';
 import { computeAsync, terminateWorker } from './worker-manager.js';
 import { getParamsFromUrl } from './url-state.js';
-import { buildPlotInfo, buildStatusText } from './plot-info.js';
+import { buildPlotInfo, buildSummaryRows } from './plot-info.js';
 import { saveView, onHistoryNavigate } from './history.js';
 import { generateColorPreviews } from './color-filter.js';
 import { syncPresetSelection } from './preset-gallery.js';
@@ -19,7 +19,7 @@ import { resetKTracking } from './k-tracking.js';
 
 const RECOLOR_DEBOUNCE_MS = 300;
 
-let ui; // the inputs, Plot button, loading overlay and status text, found by initPlotting
+let ui; // the inputs, Plot button, loading overlay, status message and summary, found by initPlotting
 let redraw; // schedules a redraw of the canvas
 
 // Attach the Plot button, the colors input and Back/Forward; redraw schedules
@@ -32,6 +32,7 @@ export function initPlotting({ redraw: requestRedraw }) {
     cInput: document.getElementById('cInput'),
     plotButton: document.getElementById('plotButton'),
     statusText: document.getElementById('status'),
+    summary: document.getElementById('plotSummary'),
     canvasWrap: document.querySelector('.canvas-wrap'),
     loadingOverlay: document.getElementById('loadingOverlay'),
     loadingN: document.querySelector('[data-loading-n]'),
@@ -110,7 +111,7 @@ export function plot({ url = 'push', selectedColors = [] } = {}) {
     const info = buildPlotInfo({ n, w, c, order, distinctCount, factors });
     state.plot.current = info;
     if (url !== 'none') saveView({ replace: url === 'replace' });
-    statusText.textContent = buildStatusText(info);
+    showSummary(info);
     redraw();
   });
 }
@@ -137,7 +138,7 @@ function recolorCurrentPlot({ save = true, selectedColors = [] } = {}) {
 
   generateColorPreviews(selectedColors);
   if (save) saveView();
-  ui.statusText.textContent = buildStatusText(info);
+  showSummary(info);
   redraw();
 }
 
@@ -149,7 +150,7 @@ function showHistoryEntry() {
   clearTimeout(interaction.recolorTimer);
   terminateWorker();
   setLoadingState(false);
-  if (plotState.current) ui.statusText.textContent = buildStatusText(plotState.current);
+  if (plotState.current) showSummary(plotState.current);
   const params = getParamsFromUrl();
   setInputs(params);
   const { n, w, selectedColors } = params;
@@ -159,6 +160,34 @@ function showHistoryEntry() {
   } else {
     plot({ url: 'none', selectedColors });
   }
+}
+
+// Show the summary of the plot on screen and clear the status message (the
+// summary says the plot was made). A prime power p^e is written with e raised,
+// and read out as p^e.
+function showSummary(info) {
+  const rows = buildSummaryRows(info).flatMap(({ label, title, value }) => {
+    const dt = document.createElement('dt');
+    dt.textContent = label;
+    if (title) dt.title = title;
+
+    const dd = document.createElement('dd');
+    if (value.includes('^')) dd.setAttribute('aria-label', value);
+    value.split(/\^(\d+)/).forEach((part, i) => {
+      if (i % 2 === 0) {
+        dd.append(part);
+      } else {
+        const sup = document.createElement('sup');
+        sup.textContent = part;
+        dd.append(sup);
+      }
+    });
+    return [dt, dd];
+  });
+
+  ui.summary.replaceChildren(...rows);
+  ui.summary.hidden = false;
+  ui.statusText.textContent = '';
 }
 
 // Put n, ω and colors in their inputs.

@@ -22,5 +22,5 @@ test("visualizer.html's speed slider starts with the label of its value", () => 
   const value = Number(slider.match(/\svalue="([^"]*)"/)[1]);
   const label = speedLabel(speedFromSlider(value));
   assert.ok(slider.includes(`aria-valuetext="${label}"`), slider);
-  assert.ok(html.includes(`<span id="speedValue">${label}</span>`));
+  assert.ok(html.includes(`<span id="speedValue" class="value">${label}</span>`));
 });

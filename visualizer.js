@@ -3,7 +3,7 @@
 //
 // The work is in modules/:
 // - plotting.js         inputs -> worker -> plot on screen; recoloring; Back/Forward
-// - plot-info.js        the plot's metadata and status text
+// - plot-info.js        the plot's metadata and summary rows
 // - validation.js       checks n, ω and colors
 // - color-filter.js     color strip and color selection
 // - animation.js        point-by-point animation and its controls
@@ -11,6 +11,7 @@
 // - zoom-controls.js    zoom buttons and box zoom
 // - canvas-gestures.js  pan, wheel, pinch, double-click and right-click on the canvas
 // - display-controls.js axes, grid lines, fullscreen
+// - panel-resizer.js    the draggable divider between the plot and the controls
 // - preset-gallery.js   preset gallery
 // - export.js           PNG and CSV downloads
 // - keyboard.js         keyboard shortcuts
@@ -28,6 +29,7 @@ import { initCanvasGestures } from './modules/canvas-gestures.js';
 import { initPlotting, plotFromUrl, plotPreset } from './modules/plotting.js';
 import { initPresetGallery } from './modules/preset-gallery.js';
 import { initDisplayControls } from './modules/display-controls.js';
+import { initPanelResizer } from './modules/panel-resizer.js';
 import { initExport } from './modules/export.js';
 import { initZoomControls } from './modules/zoom-controls.js';
 import { initColorFilter } from './modules/color-filter.js';
@@ -61,6 +63,8 @@ function redraw() {
   });
 }
 
+// Before the canvas is sized: a stored panel width changes the canvas's.
+initPanelResizer({ redraw });
 syncCanvasSize(ctx, state.viewport);
 
 initDisplayControls({ redraw });
