@@ -1,11 +1,11 @@
 // Metadata of the plot on screen (state.plot.current): n, ω, colors, the
-// order of ω, and the prime factorizations, gcd and inverse of ω
+// order of ω, and the prime factorizations and inverse of ω
 // shown in the status panel, and the status panel's text. Pure functions;
 // plotting.js keeps it current. The factorizations of N, ω and ω - 1 come from
 // the worker; only the color count, a divisor of N, is factored here, since it
 // changes without a new computation.
 
-import { factorize, gcd, modInverse } from './math-utils.js';
+import { factorize, modInverse } from './math-utils.js';
 
 // A whole number m >= 0 as a product of prime powers, e.g. "2^3 · 5", from
 // factors, its factorize pairs [prime, exponent]; a prime is marked
@@ -30,7 +30,6 @@ export function buildPlotInfo({ n, w, c, order, distinctCount, factors }) {
     factorsN: formatFactorization(n, factors.n),
     factorsOmega: formatFactorization(w, factors.omega),
     factorsOmegaMinusOne: formatFactorization(w - 1, factors.omegaMinusOne),
-    gcdOmegaMinusOne: gcd(w - 1, n),
     omegaInverse: modInverse(w, n)
   };
 }
@@ -45,7 +44,6 @@ export function buildStatusText(info) {
     `colors = ${formatFactorization(info.c, factorize(info.c))}`,
     `ord_N(ω): ${info.order}`,
     `visible/total = ${info.distinctCount}/${info.n}`,
-    `gcd(N, ω - 1): ${info.gcdOmegaMinusOne}`,
     `ω⁻¹ mod N: ${info.omegaInverse}`
   ].join('\n');
 }

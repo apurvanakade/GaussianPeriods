@@ -18,7 +18,7 @@ export function createState() {
     plot: {
       reals: new Float64Array(0),
       imags: new Float64Array(0),
-      current: null, // metadata of the plot on screen: n, w, c, order, distinctCount, factorizations, gcdOmegaMinusOne, omegaInverse (no points); null before the first plot
+      current: null, // metadata of the plot on screen: n, w, c, order, distinctCount, factorizations, omegaInverse (no points); null before the first plot
       colorCount: 3, // number of color classes (c)
       palette: [], // CSS color of each color class; buildPalette(colorCount)
       trackedK: null // k highlighted with a ring, or null

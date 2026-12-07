@@ -52,16 +52,14 @@ test('buildPlotInfo computes the status panel numbers', () => {
     factorsN: '13 (prime)',
     factorsOmega: '3 (prime)',
     factorsOmegaMinusOne: '2 (prime)',
-    gcdOmegaMinusOne: 1,
     omegaInverse: 9 // 3 * 9 = 27 = 1 mod 13
   });
 });
 
-test('buildPlotInfo: factorizations and the gcd with ω - 1', () => {
+test('buildPlotInfo: factorizations and the inverse of ω', () => {
   const info = buildPlotInfo({ n: 12, w: 7, c: 4, order: 2, ...origin, factors: factorsOf(12, 7) });
   assert.equal(info.factorsN, '2^2 · 3');
   assert.equal(info.factorsOmegaMinusOne, '2 · 3');
-  assert.equal(info.gcdOmegaMinusOne, 6);
   assert.equal(info.omegaInverse, 7); // 7 * 7 = 49 = 1 mod 12
 });
 
@@ -69,7 +67,6 @@ test('buildPlotInfo: ω = 1 has ω - 1 = 0', () => {
   const info = buildPlotInfo({ n: 12, w: 1, c: 1, order: 1, ...origin, factors: factorsOf(12, 1) });
   assert.equal(info.factorsOmega, '1');
   assert.equal(info.factorsOmegaMinusOne, '0');
-  assert.equal(info.gcdOmegaMinusOne, 12);
 });
 
 test('buildStatusText lists the metadata, one line each', () => {
@@ -90,7 +87,6 @@ test('buildStatusText lists the metadata, one line each', () => {
       'colors = 5 (prime)',
       'ord_N(ω): 4',
       'visible/total = 22801/91205',
-      'gcd(N, ω - 1): 5',
       'ω⁻¹ mod N: ' + info.omegaInverse
     ].join('\n')
   );
