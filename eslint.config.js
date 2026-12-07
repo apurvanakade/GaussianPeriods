@@ -7,7 +7,8 @@ import globals from 'globals';
 const workerModules = ['modules/gaussian-periods.js', 'modules/math-utils.js', 'modules/config.js'];
 
 export default [
-  { ignores: ['node_modules/'] },
+  // site_libs/ and _extensions/ are written by Quarto.
+  { ignores: ['node_modules/', 'site_libs/', '_extensions/', '.quarto/'] },
   js.configs.recommended,
   {
     rules: {

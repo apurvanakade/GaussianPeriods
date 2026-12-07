@@ -1,0 +1,17 @@
+---
+title: About
+description-meta: Who makes the Gaussian Periods site, and the papers behind it.
+nocite: '@*'
+---
+
+Gaussian Periods is an exploratory project by
+[Apurva Nakade](https://apurvanakade.github.io/) and Joshua Dayal.
+It draws Gaussian periods, which are sums of roots of unity, as points in the complex plane.
+The [gallery](index.html) shows a selection of them, and the [visualizer](visualizer.html) draws the plot for any parameters you choose.
+
+The code is released under the [MIT License](https://github.com/apurvanakade/GaussianPeriods/blob/main/LICENSE).
+
+## References
+
+::: {#refs}
+:::

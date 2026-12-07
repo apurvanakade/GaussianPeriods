@@ -1,0 +1,26 @@
+<link rel="icon" type="image/png" href="images/title.png" />
+<script src="theme.js"></script>
+<script>
+  // Quarto swaps its light and dark stylesheets by its own localStorage flag
+  // ("alternate" is the dark theme, "default" the light one). theme.js owns the
+  // choice, so the flag is set from it here, before Quarto's script in <body>
+  // reads it, and Quarto is told again at each press of the navbar's button.
+  (function followSiteTheme() {
+    const isLight = () => document.documentElement.dataset.theme === 'light';
+
+    try {
+      window.localStorage.setItem('quarto-color-scheme', isLight() ? 'default' : 'alternate');
+    } catch {
+      // Without storage both theme.js and Quarto start dark (dark is the first
+      // theme in _quarto.yml).
+    }
+
+    window.addEventListener('themechange', () => {
+      if (!window.quartoToggleColorScheme || !document.body) return;
+      if (document.body.classList.contains('quarto-light') !== isLight()) {
+        window.quartoToggleColorScheme();
+      }
+    });
+  })();
+</script>
+<link rel="stylesheet" href="navbar.css" />

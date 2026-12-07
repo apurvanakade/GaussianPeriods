@@ -6,6 +6,7 @@ It includes:
 
 - a home page that is the gallery: a wall of example plots, each opening in the visualizer
 - an interactive visualizer for plotting and inspecting points
+- an About page: who makes the site, and the papers it builds on
 
 The goal is simple: make a fairly abstract number-theory object feel concrete, explorable, and a little beautiful.
 
@@ -32,8 +33,14 @@ For larger computations, the visualizer now shows a loading placeholder instead 
 - `visualizer.html`  
   The main interactive plotting interface.
 
+- `about.qmd` / `about.html`  
+  The About page, written in [Quarto](https://quarto.org); `about.html` is its rendered output. `_quarto.yml`, `_pages/`, `_extensions/`, `site_libs/` and `references.bib` belong to the Quarto pages. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+- `navbar.css`  
+  The navbar, in both themes. Every page loads it.
+
 - `site.css`  
-  Styling every page shares: the reset, the page's base colors and type, and the navbar, in both themes. Each page loads it before its own stylesheet.
+  Styling the hand-written pages share: the reset and the page's base colors and type, in both themes. Each loads it before `navbar.css` and its own stylesheet.
 
 - `home.js` / `home.css`  
   Entry point and styling for the home page. `home.js` builds the mosaic's tiles from the presets in `modules/config.js` and starts the live tile, both in `modules/home/`.
@@ -58,7 +65,7 @@ For larger computations, the visualizer now shows a loading placeholder instead 
 
 ## Quick Start
 
-This project does not need a build step.
+The gallery and the visualizer need no build step. (The About page is rendered with Quarto, and its output is committed.)
 
 1. Serve the folder with a local server (for example `python3 -m http.server`), then open `index.html` to browse the gallery, or `visualizer.html` directly.
 2. Enter values for:

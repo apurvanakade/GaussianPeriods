@@ -11,12 +11,13 @@
     }
   }
 
+  // The navbar's switch: "Dark mode", on in the dark theme. navbar.css draws
+  // it from data-theme; this keeps what assistive technology reads in step.
   function updateButtons(theme) {
     document.querySelectorAll('[data-theme-toggle]').forEach((button) => {
       const nextTheme = theme === 'dark' ? 'light' : 'dark';
-      button.textContent = `${nextTheme[0].toUpperCase()}${nextTheme.slice(1)} mode`;
-      button.setAttribute('aria-label', `Switch to ${nextTheme} mode`);
-      button.setAttribute('aria-pressed', String(theme === 'light'));
+      button.setAttribute('aria-checked', String(theme === 'dark'));
+      button.title = `Switch to ${nextTheme} mode`;
     });
   }
 

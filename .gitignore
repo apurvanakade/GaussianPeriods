@@ -1,1 +1,7 @@
 node_modules/
+
+/.quarto/
+**/*.quarto_ipynb
+
+# Quarto writes it on every render; the site has no search.
+/search.json

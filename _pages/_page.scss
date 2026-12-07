@@ -1,0 +1,24 @@
+// Rules for both color schemes, imported by theme-dark.scss and
+// theme-light.scss.
+
+// The site's navbar (navbar.css) is fixed to the top of the window, so the
+// page starts below it. Not as padding on <body>: Quarto's script sets that
+// inline, to the height of a Quarto navbar (none here, so 0).
+#quarto-content {
+  padding-top: calc(var(--nav-height) + 1rem);
+}
+
+// Quarto's own switch between the color schemes: the navbar's button does it.
+.quarto-color-scheme-toggle {
+  display: none;
+}
+
+// Headings a link jumps to stop below the navbar, not under it.
+html {
+  scroll-padding-top: calc(var(--nav-height) + 1rem);
+}
+
+// The text is read at 17px, in a column of about 70 characters.
+main.content {
+  font-size: 1.0625rem;
+}
