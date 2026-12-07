@@ -18,6 +18,7 @@
 // - history.js          browser history entries; url-state.js is the URL format
 // - canvas-renderer.js  drawing; plot-layout.js places the points;
 //                       points-layer.js and pixel-painter.js paint a big plot's
+//                       points
 // - canvas-theme.js     the canvas's colors, from styles.css
 // - state.js            all state; config.js the limits, defaults and presets
 
