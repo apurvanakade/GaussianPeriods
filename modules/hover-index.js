@@ -83,8 +83,7 @@ export function hoverGrid(plot) {
 // The shown point nearest to (mouseX, mouseY) in canvas pixels, as
 // { sx, sy, k, color, real, imag } with (sx, sy) its canvas pixel, or null if
 // none is within the hover radius (smaller for dense plots, so neighbors don't
-// crowd each other out). Of points equally near, the one drawn first (the
-// lowest k).
+// crowd each other out). Of points equally near, the one with the lowest k.
 export function findHoverPoint(state, mouseX, mouseY) {
   const { plot, selection, viewport } = state;
   const { orbitOf, reals, imags, colorCount } = plot;
@@ -127,7 +126,7 @@ export function findHoverPoint(state, mouseX, mouseY) {
         const sx = (centerX + reals[orbit] * scale) * zoomFactor + panX;
         const sy = (centerY - imags[orbit] * scale) * zoomFactor + panY;
         // A point at the best one's place (plots often repeat a point many
-        // times) is as near: it wins only if drawn first.
+        // times) is as near: it wins only if its k is lower.
         if (sx === bestSx && sy === bestSy) {
           if (k < bestK) bestK = k;
           continue;

@@ -97,7 +97,7 @@ test('findHoverPoint uses a 5-pixel radius above 8000 points', () => {
   assert.equal(findHoverPoint(state, 188, 100)?.k, 0);
 });
 
-test('findHoverPoint: of points at one place, the one drawn first', () => {
+test('findHoverPoint: of points at one place, the one with the lowest k', () => {
   const state = plot4();
   resetPlotState(
     state,
