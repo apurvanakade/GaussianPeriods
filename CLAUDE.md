@@ -1,0 +1,42 @@
+# CLAUDE.md
+
+## What this is
+
+Static site (GitHub Pages serves the repository root, `CNAME` → www.gaussianperiods.com) for visualizing Gaussian periods in the complex plane. Plain HTML, CSS and ES modules with no bundler; the prose pages are Quarto documents whose rendered HTML is committed. `README.md` introduces the project, `CONTRIBUTING.md` has the file layout and conventions: read both before changing anything.
+
+## Commands
+
+```sh
+python3 -m http.server 8000   # serve; ES modules and the worker need http, not file://
+npm ci                        # once: ESLint and Prettier
+npm test                      # node --test, files in test/
+npm run lint
+npm run format:check          # npm run format fixes
+npm run pages                 # empty site_libs/ and quarto render (Quarto 1.11.9)
+```
+
+CI (`.github/workflows/test.yml`) runs lint, format:check, test, and a Quarto render.
+
+## Layout
+
+- **Gallery** (home): `index.html` + `home.js` + `home.css`; modules in `modules/home/`.
+- **Visualizer**: `visualizer.html` + `visualizer.js` + `styles.css`; UI modules in `modules/`. Defaults and presets are in `modules/config.js`.
+- **Computation**: `compute/` holds all the mathematics and imports nothing outside itself (`test/compute.test.js` enforces it); `compute/README.md` explains the method. `gaussian-periods.js` computes one period per orbit of multiplication by ω and returns `{ orbitOf, reals, imags, order }` (point k is `reals[orbitOf[k]] + i·imags[orbitOf[k]]`); `MAX_N` is there. `distinct-points.js` counts distinct points, `number-theory.js` has gcd, inverses and factorization, `worker.js` runs them off the main thread. The page draws one shape per orbit (`modules/draw-order.js`).
+- **Shared by the hand-written pages**: `site.css` (reset, base colors and type), then `navbar.css`, then the page's own stylesheet.
+- **Navbar**: the same markup on every page (links, GitHub icon, theme switch), styled only in `navbar.css`. A new button goes into `index.html`, `visualizer.html` and `_pages/navbar.html`; `test/pages.test.js` compares them.
+- **Theme**: `theme.js` (classic script in `<head>`; localStorage key `gaussian-periods-theme`, default dark, sets `data-theme` on `<html>`, fires `themechange`). The switch is drawn by `navbar.css` from `data-theme`.
+- **Quarto pages**: `_quarto.yml` (website project, `output-dir: .`, pages listed under `render`), `about.qmd` → `about.html`, `references.bib`.
+  - `_pages/`: `navbar.html`, `head.html` (loads `theme.js` and `navbar.css`; sets Quarto's `quarto-color-scheme` flag from `theme.js`, where "alternate" is dark, and toggles Quarto's stylesheets on `themechange`), `theme-dark.scss` / `theme-light.scss` / `_page.scss` (site colors over the mathviz theme, content offset below the fixed navbar).
+  - `_extensions/apurvanakade/mathviz`: used for its Quarto theme and fonts only (`css: false`, `plotly: false`). Its filter still loads `mathviz.min.js` on every page.
+  - `site_libs/`, `about.html`: Quarto's output, committed, never edited by hand. Stylesheet hashes differ between macOS and Linux, so CI only checks that the render succeeds.
+  - Quarto puts `_pages/navbar.html` inside `<main>`; it is `position: fixed`, so this only matters to the skip link.
+  - `.nojekyll`: Pages serves the files as they are.
+
+## Math / input rules
+
+For each k in [0, n), the period is Σ over r in ⟨ω⟩ ⊂ (Z/nZ)^× of e^{2πi·k·r/n}. Inputs: `n ≥ 2`, `ω ≥ 1` with gcd(n, ω) = 1, and `colors` must divide n (points colored by residue class of k mod colors). Validation is in `modules/validation.js`.
+
+## TODO
+
+- `math/`: a listing page and math-heavy pages in the same Quarto project. Pages in a subfolder need root-relative paths in `_pages/navbar.html` and `_pages/head.html` (they are relative to the repo root now).
+- Figures in Quarto pages: a shortcode drawing a live plot with `compute/worker.js` and `modules/canvas-renderer.js`, static PNGs for large n.
