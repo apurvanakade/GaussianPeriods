@@ -1,29 +1,25 @@
 // The home page's live tile: draws one preset after another on a canvas, point
 // by point in order of k, as the visualizer's animation does, with the
 // worker's points and the visualizer's colors. Each plot is drawn over
-// DRAW_MS, held for HOLD_MS, then faded out for the next.
+// ANIMATION_DURATION_MS (the visualizer's time at speed 1, with its timing:
+// animation-timing.js), held for HOLD_MS, then faded out for the next.
 //
 // It runs only while the canvas is on screen and the tab is visible, and not
 // at all with reduced motion (animation-loop.js): the page then keeps showing
 // the image under the canvas. The same holds if the worker fails.
 
 import { createAnimationLoop } from '../animation-loop.js';
+import { animationKAt } from '../animation-timing.js';
 import { fitCanvas, onPixelRatioChange, MAX_PIXEL_RATIO } from '../canvas-resolution.js';
 import { buildPalette, getColorClass } from '../color-utils.js';
+import { ANIMATION_DURATION_MS } from '../config.js';
 import { plotMaxAbs } from '../plot-layout.js';
 import { computeAsync, terminateWorker } from '../worker-manager.js';
 import { PLOT_RADIUS_FRACTION, pointSize } from './tile-plot.js';
 
-const DRAW_MS = 8000;
 const HOLD_MS = 5000;
 // The canvas's opacity transition in home.css takes as long.
 export const FADE_MS = 700;
-
-// How many of n points are drawn elapsed ms into the drawing.
-export function pointsDrawnAt(elapsed, n, drawMs = DRAW_MS) {
-  if (elapsed >= drawMs) return n;
-  return Math.max(0, Math.floor((n * elapsed) / drawMs));
-}
 
 // canvas: the tile's canvas, over the image it replaces.
 // presets: the presets to draw, in turn and then over again, as { n, w, c }.
@@ -95,7 +91,7 @@ export function startLivePlot({ canvas, presets, onShow, onLive }) {
     } else if (phase === 'loading') {
       if (next) begin(next, time);
     } else if (phase === 'drawing') {
-      const target = pointsDrawnAt(time - phaseStart, current.orbitOf.length);
+      const target = animationKAt(time - phaseStart, current.orbitOf.length, ANIMATION_DURATION_MS);
       drawPoints(drawn, target);
       drawn = target;
       if (drawn === current.orbitOf.length) {

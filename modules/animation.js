@@ -1,28 +1,30 @@
-// Owns the animation that draws the points one k at a time: its
+// Owns the animation that draws the points in order of k: its
 // requestAnimationFrame loop, its timing, and its controls (Play / Pause,
 // Stop, the progress bar, which can be dragged to any k, the k/n counter on
 // the canvas and the speed slider). Its state is state.animation.
+//
+// A run draws the whole plot in a fixed time, whatever n is: the speed is a
+// share of the plot per second, not a number of points per second, so a plot
+// of twenty million points takes as long as one of twenty. The slider halves
+// or doubles that time at each step. The timing itself is animation-timing.js,
+// shared with the home page's live tile.
 
 import { state, resetAnimationState, cancelAnimationLoop, pointCount } from './state.js';
-import { ANIMATION_POINTS_PER_SECOND } from './config.js';
+import { ANIMATION_DURATION_MS } from './config.js';
+import { runDuration, animationKAt, elapsedForK } from './animation-timing.js';
 
 let ui; // the animation's controls, found by initAnimation
 let redraw; // schedules a redraw of the canvas
 
-// Milliseconds each point takes at pointsPerSecond times speed.
-export function pointDuration(pointsPerSecond, speed) {
-  return 1000 / (pointsPerSecond * speed);
+// The speed a position of the speed slider stands for: each step doubles it.
+export function speedFromSlider(value) {
+  return 2 ** value;
 }
 
-// Number of points shown elapsed ms into a run: the first point shows at once.
-export function animationKAt(elapsed, pointsPerSecond, speed) {
-  return Math.floor(elapsed / pointDuration(pointsPerSecond, speed)) + 1;
-}
-
-// Milliseconds into a run at which it starts showing k points (k >= 1), so a
-// run can carry on from k after a seek or a speed change.
-export function elapsedForK(k, pointsPerSecond, speed) {
-  return (k - 1) * pointDuration(pointsPerSecond, speed);
+// The speed slider's label: the speed and how long a run takes at it.
+export function speedLabel(speed, baseMs = ANIMATION_DURATION_MS) {
+  const seconds = runDuration(speed, baseMs) / 1000;
+  return `${speed}x · ${seconds} s`;
 }
 
 // Attach the animation's controls; redraw schedules a redraw of the canvas.
@@ -47,6 +49,15 @@ export function initAnimation({ redraw: requestRedraw }) {
   ui.progress.addEventListener('input', seekFromProgress);
   ui.progress.addEventListener('change', endSeek);
   ui.speedSlider.addEventListener('input', setSpeedFromSlider);
+  showSpeed(state.animation.speed);
+}
+
+// Show the speed on the slider's label and, since the slider's value is an
+// exponent, as the slider's aria-valuetext for screen readers.
+function showSpeed(speed) {
+  const label = speedLabel(speed);
+  ui.speedValue.textContent = label;
+  ui.speedSlider.setAttribute('aria-valuetext', label);
 }
 
 // Make the controls show state.animation and the plot's size: Play or Pause,
@@ -82,9 +93,10 @@ function animationFrame(timestamp) {
   }
 
   const elapsed = timestamp - animation.startTime;
-  const newK = animationKAt(elapsed, ANIMATION_POINTS_PER_SECOND, animation.speed);
+  const n = pointCount(plot);
+  const newK = animationKAt(elapsed, n, runDuration(animation.speed));
 
-  if (newK >= pointCount(plot)) {
+  if (newK >= n) {
     stopAnimation(); // finished: every point is shown
     return;
   }
@@ -139,9 +151,9 @@ function stopAnimation() {
 
 // Put the animation at k points (1..n), playing or not.
 function seek(k) {
-  const { animation } = state;
+  const { animation, plot } = state;
   animation.k = k;
-  animation.elapsedTime = elapsedForK(k, ANIMATION_POINTS_PER_SECOND, animation.speed);
+  animation.elapsedTime = elapsedForK(k, pointCount(plot), runDuration(animation.speed));
   animation.startTime = null;
   animation.lastFrameTime = null;
 }
@@ -169,9 +181,8 @@ function endSeek() {
 
 function setSpeedFromSlider() {
   const { animation } = state;
-  const speed = parseFloat(ui.speedSlider.value);
-  animation.speed = speed;
-  ui.speedValue.textContent = speed.toFixed(1) + 'x';
+  animation.speed = speedFromSlider(parseFloat(ui.speedSlider.value));
+  showSpeed(animation.speed);
 
   // Carry on from the current point at the new speed.
   if (animation.k > 0) seek(animation.k);
