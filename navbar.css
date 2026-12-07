@@ -46,11 +46,9 @@
   text-decoration: none;
 }
 
-/* The navbar's buttons: links to the pages, then the theme toggle. The
-   selectors carry .navbar so a page's own button and link rules don't reach
-   them. */
-.navbar .nav-link,
-.navbar .theme-toggle {
+/* The navbar's buttons: links to the pages. The selectors carry .navbar so a
+   page's own button and link rules don't reach them. */
+.navbar .nav-link {
   width: 7rem;
   height: 2.35rem;
   margin: 0;
@@ -84,18 +82,73 @@
   border-color: #fff;
 }
 
-.navbar .theme-toggle {
-  border-color: #888;
-  background: #111;
-  letter-spacing: 0.04em;
-  cursor: pointer;
+/* The link to the source code: GitHub's mark, between the links and the theme
+   switch. */
+.navbar .nav-icon {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: 0 0 0 0.25rem;
+  display: inline-flex;
+  color: #fff;
+  transition: color 0.2s ease;
 }
 
-.navbar .theme-toggle:hover,
-.navbar .theme-toggle:active {
+.navbar .nav-icon svg {
+  width: 100%;
+  height: 100%;
+  fill: currentColor;
+}
+
+.navbar .nav-icon:hover {
   color: #aaa;
-  border-color: #444;
+}
+
+/* The theme switch, last: a track with a knob. Dark is "on": the
+   knob sits at the right and is drawn as a crescent moon; in the light theme
+   it sits at the left as a disc. Its position follows data-theme on <html>,
+   which theme.js sets before the page is drawn. */
+.navbar .theme-toggle {
+  position: relative;
+  flex: none;
+  width: 3rem;
+  height: 1.6rem;
+  margin: 0 0 0 0.25rem;
+  padding: 0;
+  border: 1px solid #888;
+  border-radius: 999px;
+  background: #111;
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+
+.navbar .theme-toggle::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: calc(100% - 1.3rem);
+  width: 1.1rem;
+  height: 1.1rem;
+  margin-top: -0.55rem;
+  border-radius: 50%;
   background: transparent;
+  box-shadow: inset -0.32rem -0.1rem 0 0 #fff;
+  transition:
+    left 0.2s ease,
+    background 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.navbar .theme-toggle:hover {
+  border-color: #ccc;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navbar .theme-toggle::before {
+    transition: none;
+  }
 }
 
 .navbar a:focus-visible,
@@ -125,9 +178,9 @@
     justify-content: center;
   }
 
-  .navbar .nav-link,
-  .navbar .theme-toggle {
-    width: min(7rem, calc((100vw - 4.25rem) / 4));
+  /* Three links share the row with the icon and the switch. */
+  .navbar .nav-link {
+    width: min(7rem, calc((100vw - 10rem) / 3));
   }
 }
 
@@ -145,9 +198,8 @@
     gap: 0.4rem;
   }
 
-  .navbar .nav-link,
-  .navbar .theme-toggle {
-    width: min(5.4rem, calc((100vw - 3.2rem) / 4));
+  .navbar .nav-link {
+    width: min(5.4rem, calc((100vw - 8.65rem) / 3));
     height: 2rem;
     padding: 0.3rem 0.4rem;
     font-size: 0.72rem;
@@ -178,15 +230,25 @@ html[data-theme='light'] .navbar .nav-link[aria-current='page'] {
   border-color: #1c1a17;
 }
 
+html[data-theme='light'] .navbar .nav-icon {
+  color: #1c1a17;
+}
+
+html[data-theme='light'] .navbar .nav-icon:hover {
+  color: #6e685e;
+}
+
 html[data-theme='light'] .navbar .theme-toggle {
-  color: #161411;
   border-color: #777064;
   background: #e8e3d8;
 }
 
-html[data-theme='light'] .navbar .theme-toggle:hover,
-html[data-theme='light'] .navbar .theme-toggle:active {
-  color: #5d574e;
-  border-color: #bcb5a8;
-  background: transparent;
+html[data-theme='light'] .navbar .theme-toggle::before {
+  left: 0.2rem;
+  background: #1c1a17;
+  box-shadow: none;
+}
+
+html[data-theme='light'] .navbar .theme-toggle:hover {
+  border-color: #27241f;
 }

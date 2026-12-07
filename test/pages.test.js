@@ -17,13 +17,21 @@ const read = (file) => readFileSync(new URL(`../${file}`, import.meta.url), 'utf
 
 // The page's <nav>, with the mark of the current page taken out, and without
 // what differs between a hand-written page and Quarto's output of the same
-// markup: indentation, and `data-theme-toggle` written as `data-theme-toggle=""`.
+// markup: line breaks and indentation (Quarto writes a tag on one line), and
+// `data-theme-toggle` written as `data-theme-toggle=""`.
 function navbar(html) {
   const [nav] = html.match(/<nav class="navbar">[\s\S]*?<\/nav>/);
-  return nav
-    .replace(' aria-current="page"', '')
-    .replace('data-theme-toggle=""', 'data-theme-toggle')
-    .replace(/\s*\n\s*/g, '\n');
+  return (
+    nav
+      .replace(' aria-current="page"', '')
+      .replace('data-theme-toggle=""', 'data-theme-toggle')
+      // Quarto writes attribute names in lower case; a browser reads an SVG's
+      // `viewbox` in an HTML page as `viewBox`.
+      .replace('<svg viewbox=', '<svg viewBox=')
+      .replace(/\s+/g, ' ')
+      .replace(/ >/g, '>')
+      .replace(/> </g, '><')
+  );
 }
 
 test('every page has the same navbar', () => {
@@ -86,7 +94,7 @@ test('the navbar is styled in navbar.css only', () => {
   for (const css of ['site.css', ...PAGES.map((page) => page.css), '_pages/_page.scss']) {
     assert.doesNotMatch(
       read(css),
-      /\.(nav-link|nav-container|nav-actions|theme-toggle|logo)\b/,
+      /\.(nav-link|nav-icon|nav-container|nav-actions|theme-toggle|logo)\b/,
       css
     );
   }
