@@ -23,8 +23,8 @@ export const BIG_PLOT_POINTS = 8000;
 export const HOVER_RADIUS = 10;
 export const BIG_PLOT_HOVER_RADIUS = 5;
 
-// How long the animation takes to draw a whole plot at speed 1, whatever its
-// n. The home page's live tile takes as long (modules/home/live-plot.js).
+// How long an animation takes to draw a whole plot, whatever its n: the
+// visualizer's at speed 1, and the home page's live tile.
 export const ANIMATION_DURATION_MS = 8000;
 
 // The gallery presets: the visualizer's preset gallery shows this list in

@@ -6,32 +6,15 @@
 // A run draws the whole plot in a fixed time, whatever n is: the speed is a
 // share of the plot per second, not a number of points per second, so a plot
 // of twenty million points takes as long as one of twenty. The slider halves
-// or doubles that time at each step.
+// or doubles that time at each step. The timing itself is animation-timing.js,
+// shared with the home page's live tile.
 
 import { state, resetAnimationState, cancelAnimationLoop, pointCount } from './state.js';
 import { ANIMATION_DURATION_MS } from './config.js';
+import { runDuration, animationKAt, elapsedForK } from './animation-timing.js';
 
 let ui; // the animation's controls, found by initAnimation
 let redraw; // schedules a redraw of the canvas
-
-// Milliseconds a run takes to draw a whole plot at the given speed.
-export function runDuration(speed, baseMs = ANIMATION_DURATION_MS) {
-  return baseMs / speed;
-}
-
-// Number of the n points shown elapsed ms into a run that takes duration ms:
-// the first point shows at once, the last when the run's last n-th begins.
-export function animationKAt(elapsed, n, duration) {
-  return Math.min(n, Math.floor((elapsed * n) / duration) + 1);
-}
-
-// Milliseconds into a run of n points over duration ms at which it shows k
-// points (k >= 1), so a run can carry on from k after a seek or a speed
-// change. It is the middle of the time k points are shown, so that float
-// rounding can't make animationKAt answer k - 1.
-export function elapsedForK(k, n, duration) {
-  return ((k - 0.5) * duration) / n;
-}
 
 // The speed a position of the speed slider stands for: each step doubles it.
 export function speedFromSlider(value) {
