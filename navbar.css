@@ -6,6 +6,8 @@
 :root {
   /* The fixed navbar's height: pages start their content below it. */
   --nav-height: 4.5rem;
+  /* The width of a link in the navbar. */
+  --nav-link-width: 7rem;
 }
 
 .navbar {
@@ -49,7 +51,7 @@
 /* The navbar's buttons: links to the pages. The selectors carry .navbar so a
    page's own button and link rules don't reach them. */
 .navbar .nav-link {
-  width: 7rem;
+  width: var(--nav-link-width);
   height: 2.35rem;
   margin: 0;
   padding: 0.4rem 0.65rem;
@@ -80,6 +82,71 @@
 
 .navbar .nav-link[aria-current='page'] {
   border-color: #fff;
+}
+
+/* The Gallery link and, after it, a toggle with a down arrow: one split
+   button as wide as a link. The toggle shows only on a page with a menu for
+   it to open (the visualizer's examples: modules/preset-gallery.js marks the
+   split button with .has-menu); elsewhere the link is the whole button. */
+.navbar .nav-split {
+  width: var(--nav-link-width);
+  display: inline-flex;
+}
+
+.navbar .nav-split .nav-link {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+}
+
+.navbar .nav-split.has-menu .nav-link {
+  border-radius: 4px 0 0 4px;
+}
+
+.navbar .nav-menu-toggle {
+  flex: none;
+  width: 1.75rem;
+  margin: 0 0 0 -1px;
+  padding: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #666;
+  border-radius: 0 4px 4px 0;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.navbar .nav-split.has-menu .nav-menu-toggle {
+  display: inline-flex;
+}
+
+.navbar .nav-menu-toggle svg {
+  width: 0.75rem;
+  height: 0.75rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.2s ease;
+}
+
+.navbar .nav-menu-toggle:hover {
+  color: #ccc;
+  border-color: #999;
+}
+
+.navbar .nav-menu-toggle[aria-expanded='true'] {
+  border-color: #fff;
+}
+
+.navbar .nav-menu-toggle[aria-expanded='true'] svg {
+  transform: rotate(180deg);
 }
 
 /* The link to the source code: GitHub's mark, between the links and the theme
@@ -146,7 +213,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .navbar .theme-toggle::before {
+  .navbar .theme-toggle::before,
+  .navbar .nav-menu-toggle svg {
     transition: none;
   }
 }
@@ -179,8 +247,8 @@
   }
 
   /* Three links share the row with the icon and the switch. */
-  .navbar .nav-link {
-    width: min(7rem, calc((100vw - 10rem) / 3));
+  :root {
+    --nav-link-width: min(7rem, calc((100vw - 10rem) / 3));
   }
 }
 
@@ -198,8 +266,15 @@
     gap: 0.4rem;
   }
 
+  :root {
+    --nav-link-width: min(5.4rem, calc((100vw - 8.65rem) / 3));
+  }
+
+  .navbar .nav-menu-toggle {
+    width: 1.4rem;
+  }
+
   .navbar .nav-link {
-    width: min(5.4rem, calc((100vw - 8.65rem) / 3));
     height: 2rem;
     padding: 0.3rem 0.4rem;
     font-size: 0.72rem;
@@ -221,12 +296,19 @@ html[data-theme='light'] .navbar .nav-link {
   border-color: #aaa397;
 }
 
-html[data-theme='light'] .navbar .nav-link:hover {
+html[data-theme='light'] .navbar .nav-menu-toggle {
+  color: #27241f;
+  border-color: #aaa397;
+}
+
+html[data-theme='light'] .navbar .nav-link:hover,
+html[data-theme='light'] .navbar .nav-menu-toggle:hover {
   color: #000;
   border-color: #6e685e;
 }
 
-html[data-theme='light'] .navbar .nav-link[aria-current='page'] {
+html[data-theme='light'] .navbar .nav-link[aria-current='page'],
+html[data-theme='light'] .navbar .nav-menu-toggle[aria-expanded='true'] {
   border-color: #1c1a17;
 }
 

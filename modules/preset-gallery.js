@@ -1,10 +1,14 @@
-// Owns the preset gallery: the panel of cards for examples.js's plots over
-// the canvas (opened and closed by the Examples button in the controls,
-// marking the card of the plot on screen), and handing a picked card to the
-// caller.
+// Owns the preset gallery: the panel of cards for examples.js's plots, a
+// dropdown under the navbar (opened and closed by the arrow beside the
+// navbar's Gallery link, marking the card of the plot on screen), and handing
+// a picked card to the caller.
 
 import { EXAMPLES } from '../examples.js';
 import { thumbnailPath } from './home/mosaic.js';
+
+// Space in px between the toggle and the panel, and between the panel and
+// the window's edges.
+const PANEL_GAP = 8;
 
 let ui; // the gallery's elements, found by initPresetGallery
 let presetCards = []; // the gallery's card elements
@@ -14,15 +18,21 @@ let presetCards = []; // the gallery's card elements
 // panel has closed.
 export function initPresetGallery({ onPick }) {
   ui = {
-    gallery: document.getElementById('presetGallery'),
-    toggle: document.getElementById('presetGalleryToggle'),
+    toggle: document.querySelector('.nav-menu-toggle'),
     panel: document.getElementById('presetGalleryPanel'),
     close: document.getElementById('presetGalleryClose'),
-    grid: document.getElementById('presetGalleryGrid'),
-    canvasWrap: document.querySelector('.canvas-wrap')
+    grid: document.getElementById('presetGalleryGrid')
   };
 
   buildCards();
+
+  // The toggle is in every page's navbar and shown only where it has a panel
+  // to open: its split button (the Gallery link and the toggle) is marked.
+  ui.toggle.setAttribute('aria-controls', ui.panel.id);
+  ui.toggle.parentElement.classList.add('has-menu');
+  window.addEventListener('resize', () => {
+    if (!ui.panel.hidden) positionPanel();
+  });
 
   ui.toggle.addEventListener('click', () => {
     setPresetGalleryOpen(ui.panel.hidden);
@@ -38,11 +48,7 @@ export function initPresetGallery({ onPick }) {
   });
   // A press anywhere outside the panel and its toggle closes the panel.
   document.addEventListener('pointerdown', (event) => {
-    if (
-      !ui.panel.hidden &&
-      !ui.gallery.contains(event.target) &&
-      !ui.toggle.contains(event.target)
-    ) {
+    if (!ui.panel.hidden && !ui.panel.contains(event.target) && !ui.toggle.contains(event.target)) {
       setPresetGalleryOpen(false);
     }
   });
@@ -71,11 +77,20 @@ export function syncPresetSelection(n, w, c) {
 function setPresetGalleryOpen(isOpen) {
   ui.panel.hidden = !isOpen;
   ui.toggle.setAttribute('aria-expanded', String(isOpen));
-  ui.canvasWrap.classList.toggle('is-preset-gallery-open', isOpen);
 
   if (isOpen) {
+    positionPanel();
     ui.close.focus();
   }
+}
+
+// Put the open panel under the split button, its left edge on the button's,
+// moved left as far as it takes to stay inside the window.
+function positionPanel() {
+  const anchor = ui.toggle.parentElement.getBoundingClientRect();
+  const maxLeft = window.innerWidth - ui.panel.offsetWidth - PANEL_GAP;
+  ui.panel.style.top = `${anchor.bottom + PANEL_GAP}px`;
+  ui.panel.style.left = `${Math.max(PANEL_GAP, Math.min(anchor.left, maxLeft))}px`;
 }
 
 function buildCards() {

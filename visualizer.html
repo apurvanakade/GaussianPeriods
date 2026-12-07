@@ -16,7 +16,20 @@
       <div class="nav-container">
         <a href="index.html" class="logo">Gaussian Periods</a>
         <div class="nav-actions">
-          <a href="index.html" class="nav-link">Gallery</a>
+          <span class="nav-split">
+            <a href="index.html" class="nav-link">Gallery</a>
+            <button
+              class="nav-menu-toggle"
+              type="button"
+              aria-label="Examples"
+              aria-haspopup="dialog"
+              aria-expanded="false"
+            >
+              <svg viewBox="0 0 12 12" aria-hidden="true">
+                <path d="M2.5 4.5 6 8l3.5-3.5"></path>
+              </svg>
+            </button>
+          </span>
           <a href="visualizer.html" class="nav-link" aria-current="page">Visualizer</a>
           <a href="about.html" class="nav-link">About</a>
           <a
@@ -42,6 +55,39 @@
         </div>
       </div>
     </nav>
+
+    <section
+      class="preset-gallery-panel"
+      id="presetGalleryPanel"
+      role="dialog"
+      aria-modal="false"
+      aria-labelledby="presetGalleryTitle"
+      hidden
+    >
+      <div class="preset-gallery-header">
+        <h2 id="presetGalleryTitle">Examples</h2>
+        <button
+          class="preset-gallery-close"
+          id="presetGalleryClose"
+          type="button"
+          aria-label="Close examples"
+        >
+          <svg
+            width="12"
+            height="12"
+            viewBox="0 0 12 12"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <path d="M1 1l10 10M11 1L1 11"></path>
+          </svg>
+        </button>
+      </div>
+      <div class="preset-gallery-grid" id="presetGalleryGrid"></div>
+    </section>
 
     <main class="app">
       <section class="canvas-wrap">
@@ -139,43 +185,6 @@
             </svg>
           </button>
         </div>
-        <div class="preset-gallery" id="presetGallery">
-          <section
-            class="preset-gallery-panel"
-            id="presetGalleryPanel"
-            role="dialog"
-            aria-modal="false"
-            aria-labelledby="presetGalleryTitle"
-            hidden
-          >
-            <div class="preset-gallery-header">
-              <div>
-                <p class="preset-gallery-kicker">Ready to render</p>
-                <h2 id="presetGalleryTitle">Gallery examples</h2>
-              </div>
-              <button
-                class="preset-gallery-close"
-                id="presetGalleryClose"
-                type="button"
-                aria-label="Close gallery examples"
-              >
-                <svg
-                  width="12"
-                  height="12"
-                  viewBox="0 0 12 12"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.5"
-                  stroke-linecap="round"
-                  aria-hidden="true"
-                >
-                  <path d="M1 1l10 10M11 1L1 11"></path>
-                </svg>
-              </button>
-            </div>
-            <div class="preset-gallery-grid" id="presetGalleryGrid"></div>
-          </section>
-        </div>
         <div class="color-previews-container">
           <div class="color-previews-scroll">
             <div id="colorPreviewsWrapper" class="color-previews-wrapper"></div>
@@ -184,108 +193,105 @@
         </div>
       </section>
 
-      <section class="controls">
-        <div class="grid">
-          <label>N<input id="nInput" type="text" min="2" /></label>
+      <section class="controls" aria-label="Plot controls">
+        <div class="panel-section">
+          <label for="nInput">N</label>
+          <input id="nInput" type="text" autocomplete="off" />
 
-          <label>ω<input id="wInput" type="text" min="1" /></label>
+          <label for="wInput">ω</label>
+          <input id="wInput" type="text" autocomplete="off" />
 
-          <div class="plot-row">
-            <label>colors<input id="cInput" type="text" min="1" /></label>
-            <button id="plotButton">Plot</button>
+          <label for="cInput">colors</label>
+          <input id="cInput" type="text" autocomplete="off" />
+
+          <button id="plotButton" class="primary" type="button">Plot</button>
+          <p id="status" role="status" aria-live="polite">Enter coprime N and ω, then plot.</p>
+        </div>
+
+        <div class="panel-section">
+          <label for="trackToggle">Track k</label>
+          <div class="track-k-row">
+            <input id="trackToggle" class="switch" type="checkbox" />
+            <input
+              id="kInput"
+              type="text"
+              autocomplete="off"
+              value="0"
+              aria-label="k to track"
+              disabled
+            />
+          </div>
+          <p id="trackedPoint" class="tracked-point" role="status" hidden></p>
+        </div>
+
+        <div class="panel-section animation">
+          <div class="panel-row">
+            <span class="panel-label">Animation</span>
+            <div class="icon-buttons">
+              <button id="playButton" class="icon-btn" type="button" aria-label="Play">
+                <svg
+                  class="icon-play"
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                  aria-hidden="true"
+                >
+                  <path d="M7 4v16l13-8z" />
+                </svg>
+                <svg
+                  class="icon-pause"
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                  aria-hidden="true"
+                >
+                  <path d="M6 4h4v16H6zm8 0h4v16h-4z" />
+                </svg>
+              </button>
+              <button id="stopButton" class="icon-btn" type="button" aria-label="Stop" disabled>
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                  aria-hidden="true"
+                >
+                  <path d="M5 5h14v14H5z" />
+                </svg>
+              </button>
+            </div>
           </div>
 
-          <button
-            id="presetGalleryToggle"
-            type="button"
-            aria-expanded="false"
-            aria-haspopup="dialog"
-            aria-controls="presetGalleryPanel"
-          >
-            Examples
-          </button>
-
-          <div class="track-k">
-            <div class="track-k-row">
-              <label class="switch"><input id="trackToggle" type="checkbox" />Track k</label>
-              <input id="kInput" type="text" value="0" aria-label="k to track" disabled />
+          <div class="slider-field">
+            <div class="panel-row">
+              <label for="progressSlider">Points shown</label>
+              <span id="progressValue" class="value"></span>
             </div>
-            <p id="trackedPoint" class="tracked-point" role="status" hidden></p>
+            <input id="progressSlider" type="range" min="1" max="1" step="1" value="1" disabled />
           </div>
 
-          <div class="playback-controls">
-            <div class="playback-progress">
-              <div class="label-with-info">
-                Animation
-                <span id="progressValue"></span>
-              </div>
-              <div class="playback-bar">
-                <button id="playButton" class="icon-btn" type="button" aria-label="Play">
-                  <svg
-                    class="icon-play"
-                    width="14"
-                    height="14"
-                    viewBox="0 0 24 24"
-                    fill="currentColor"
-                    aria-hidden="true"
-                  >
-                    <path d="M7 4v16l13-8z" />
-                  </svg>
-                  <svg
-                    class="icon-pause"
-                    width="14"
-                    height="14"
-                    viewBox="0 0 24 24"
-                    fill="currentColor"
-                    aria-hidden="true"
-                  >
-                    <path d="M6 4h4v16H6zm8 0h4v16h-4z" />
-                  </svg>
-                </button>
-                <button id="stopButton" class="icon-btn" type="button" aria-label="Stop" disabled>
-                  <svg
-                    width="14"
-                    height="14"
-                    viewBox="0 0 24 24"
-                    fill="currentColor"
-                    aria-hidden="true"
-                  >
-                    <path d="M5 5h14v14H5z" />
-                  </svg>
-                </button>
-                <input
-                  id="progressSlider"
-                  type="range"
-                  min="1"
-                  max="1"
-                  step="1"
-                  value="1"
-                  aria-label="Points shown"
-                  disabled
-                />
-              </div>
+          <div class="slider-field">
+            <div class="panel-row">
+              <label for="speedSlider">Speed</label>
+              <span id="speedValue" class="value">1x · 8 s</span>
             </div>
-            <label>
-              Speed
-              <div class="slider-container">
-                <input
-                  id="speedSlider"
-                  type="range"
-                  min="-3"
-                  max="4"
-                  step="1"
-                  value="0"
-                  aria-valuetext="1x · 8 s"
-                />
-                <span id="speedValue">1x · 8 s</span>
-              </div>
-            </label>
+            <input
+              id="speedSlider"
+              type="range"
+              min="-3"
+              max="4"
+              step="1"
+              value="0"
+              aria-valuetext="1x · 8 s"
+            />
           </div>
         </div>
 
-        <div class="downloads">
-          <span class="downloads-label">Download</span>
-          <div class="downloads-buttons">
+        <div class="panel-section">
+          <span id="downloadsLabel" class="panel-label">Download</span>
+          <div class="button-group" role="group" aria-labelledby="downloadsLabel">
             <button id="downloadPngBtn" type="button" title="Download the plot as a PNG">
               PNG
             </button>
@@ -302,7 +308,7 @@
           </div>
         </div>
 
-        <p id="status" role="status" aria-live="polite">Enter coprime N and ω, then plot.</p>
+        <dl id="plotSummary" class="panel-section summary" aria-label="Plot summary" hidden></dl>
       </section>
     </main>
 

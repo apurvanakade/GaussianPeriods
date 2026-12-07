@@ -29,6 +29,7 @@ Enter `n`, `ω` and `colors`, then press **Plot**.
 | To                  | Do this                                  |
 | ------------------- | ---------------------------------------- |
 | Plot                | Enter in `n`, `ω` or `colors`            |
+| Load an example     | the arrow beside Gallery in the navbar   |
 | Pan                 | drag                                     |
 | Zoom                | scroll or pinch                          |
 | Zoom into a box     | the toolbar's box-zoom button, then drag |
@@ -42,7 +43,7 @@ You can also:
 - follow the point of one `k`
 - animate the plot in order of `k`: 8 seconds, or 0.5 to 64 with the speed slider; play, pause, stop or scrub (zoom and pan are off while it plays)
 - show only some colors
-- see the factorizations of `n`, `ω`, `ω - 1` and `colors`, and the order of `ω`
+- see the factorizations of `n`, `ω`, `ω - 1` and `colors`, the order and inverse of `ω`, and the number of distinct points
 - download the plot (PNG, optionally on white) or the data (CSV)
 - share a plot by copying its URL
 

@@ -27,7 +27,7 @@ function navbar(html) {
       .replace('data-theme-toggle=""', 'data-theme-toggle')
       // Quarto writes attribute names in lower case; a browser reads an SVG's
       // `viewbox` in an HTML page as `viewBox`.
-      .replace('<svg viewbox=', '<svg viewBox=')
+      .replaceAll('<svg viewbox=', '<svg viewBox=')
       .replace(/\s+/g, ' ')
       .replace(/ >/g, '>')
       .replace(/> </g, '><')
@@ -94,7 +94,7 @@ test('the navbar is styled in navbar.css only', () => {
   for (const css of ['site.css', ...PAGES.map((page) => page.css), '_pages/_page.scss']) {
     assert.doesNotMatch(
       read(css),
-      /\.(nav-link|nav-icon|nav-container|nav-actions|theme-toggle|logo)\b/,
+      /\.(nav-link|nav-split|nav-menu-toggle|nav-icon|nav-container|nav-actions|theme-toggle|logo)\b/,
       css
     );
   }

@@ -83,6 +83,8 @@ Tests are `test/<module>.test.js` (and `test/pages.test.js` for the pages' share
 
 - Every page has the same navbar markup; only `aria-current="page"` moves.
 - To change it, edit every hand-written page and `_pages/navbar.html`.
+- The arrow beside Gallery (`.nav-menu-toggle`) is in every page's markup and hidden until a script marks its `.nav-split` with `has-menu`; only the visualizer does, to open its examples.
+- The visualizer's controls panel is a column of `.panel-section` grids with one shared label column; its colors are custom properties on `.controls`, so a new control needs no light-theme rules.
 - Stylesheets load in this order: `site.css`, `navbar.css`, the page's own.
 - `theme.js` stays a classic script in `<head>`, so the saved theme applies before the page renders.
 

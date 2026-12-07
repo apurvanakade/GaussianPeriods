@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildPlotInfo, buildStatusText, formatFactorization } from '../modules/plot-info.js';
+import { buildPlotInfo, buildSummaryRows, formatFactorization } from '../modules/plot-info.js';
 import { computeGaussianPeriods } from '../compute/gaussian-periods.js';
 import { countDistinctPoints } from '../compute/distinct-points.js';
 import { factorize } from '../compute/number-theory.js';
@@ -42,7 +42,7 @@ test('formatFactorization only formats the factors it is given', () => {
   );
 });
 
-test('buildPlotInfo computes the status panel numbers', () => {
+test('buildPlotInfo computes the summary numbers', () => {
   const info = buildPlotInfo({ n: 13, w: 3, c: 1, ...plot13() });
   assert.deepEqual(info, {
     n: 13,
@@ -70,7 +70,11 @@ test('buildPlotInfo: ω = 1 has ω - 1 = 0', () => {
   assert.equal(info.factorsOmegaMinusOne, '0');
 });
 
-test('buildStatusText lists the metadata, one line each', () => {
+// The rows as "label: value" lines.
+const summaryLines = (info) =>
+  buildSummaryRows(info).map(({ label, value }) => `${label}: ${value}`);
+
+test('buildSummaryRows lists the metadata, one row each', () => {
   const info = buildPlotInfo({
     n: 91205,
     w: 39626,
@@ -79,18 +83,24 @@ test('buildStatusText lists the metadata, one line each', () => {
     distinctCount: 22801,
     factors: factorsOf(91205, 39626)
   });
-  assert.equal(
-    buildStatusText(info),
-    [
-      'N = 5 · 17 · 29 · 37',
-      'ω = 2 · 19813',
-      'ω - 1 = 5^3 · 317',
-      'colors = 5 (prime)',
-      'ord_N(ω): 4',
-      'ω⁻¹ mod N: ' + info.omegaInverse,
-      'visible/total = 22801/91205'
-    ].join('\n')
-  );
-  // Recoloring changes only info.c; the colors line follows it.
-  assert.match(buildStatusText({ ...info, c: 1 }), /^colors = 1$/m);
+  assert.deepEqual(summaryLines(info), [
+    'N: 5 · 17 · 29 · 37',
+    'ω: 2 · 19813',
+    'ω − 1: 5^3 · 317',
+    'colors: 5 (prime)',
+    'ord(ω): 4',
+    'ω⁻¹: ' + info.omegaInverse,
+    'points: 22801 distinct of 91205'
+  ]);
+  // Recoloring changes only info.c; the colors row follows it.
+  assert.ok(summaryLines({ ...info, c: 1 }).includes('colors: 1'));
+});
+
+test('buildSummaryRows: every value is a string, and a short label has a title', () => {
+  const info = buildPlotInfo({ n: 13, w: 3, c: 1, ...plot13() });
+  const rows = buildSummaryRows(info);
+  for (const { label, value } of rows) assert.equal(typeof value, 'string', label);
+  for (const label of ['ord(ω)', 'ω⁻¹', 'points']) {
+    assert.ok(rows.find((row) => row.label === label).title, label);
+  }
 });
