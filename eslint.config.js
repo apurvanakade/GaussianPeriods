@@ -1,10 +1,6 @@
 import js from '@eslint/js';
 import globals from 'globals';
 
-// compute/ holds the mathematics. Its modules run in the worker
-// (compute/worker.js), in Node and on a page, so they get only the globals
-// all three share: no window or document.
-
 export default [
   // site_libs/ and _extensions/ are written by Quarto.
   { ignores: ['node_modules/', 'site_libs/', '_extensions/', '.quarto/'] },
@@ -34,6 +30,9 @@ export default [
     languageOptions: { sourceType: 'module', globals: globals.worker }
   },
   {
+    // compute/ holds the mathematics. Its modules run in the worker, in Node
+    // and on a page, so they get only the globals all three share: no window
+    // or document.
     files: ['compute/**/*.js'],
     ignores: ['compute/worker.js'],
     languageOptions: { sourceType: 'module', globals: globals['shared-node-browser'] }

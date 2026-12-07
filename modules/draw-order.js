@@ -4,10 +4,11 @@
 // fewer orbits than points: n / ord(ω) or so. Drawing the shown points one by
 // one in order of k paints each orbit's place once for every k in it, and
 // only the last one stays visible. So only that last k of each orbit is
-// drawn. Drawing those in increasing order of k gives the picture that
-// drawing every k would: a pixel covered by the shapes of several orbits
-// shows the largest k that covers it either way, and that k is the last of
-// its orbit.
+// drawn. Drawing those in increasing order of k keeps every color where
+// drawing every k would put it: a pixel covered by the shapes of several
+// orbits shows the largest k that covers it either way, and that k is the
+// last of its orbit. (A shape's antialiased edge is painted once, so it is a
+// little lighter than if every k were drawn over it.)
 
 import { drawnCount } from './plot-layout.js';
 
