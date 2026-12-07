@@ -1,9 +1,9 @@
-// Owns the preset gallery: the panel of cards for config.js's presets over
+// Owns the preset gallery: the panel of cards for examples.js's plots over
 // the canvas (opened and closed by the Examples button in the controls,
 // marking the card of the plot on screen), and handing a picked card to the
 // caller.
 
-import { GALLERY_PRESETS } from './config.js';
+import { EXAMPLES } from '../examples.js';
 import { thumbnailPath } from './home/mosaic.js';
 
 let ui; // the gallery's elements, found by initPresetGallery
@@ -81,7 +81,7 @@ function setPresetGalleryOpen(isOpen) {
 function buildCards() {
   const fragment = document.createDocumentFragment();
 
-  GALLERY_PRESETS.forEach((preset) => {
+  EXAMPLES.forEach((preset) => {
     const card = document.createElement('button');
     card.type = 'button';
     card.className = 'preset-card';

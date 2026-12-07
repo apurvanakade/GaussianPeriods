@@ -1,15 +1,15 @@
-// Renders the home page's tile image for every gallery preset:
-//   node scripts/render-thumbnails.mjs [--force]
-// writes images/thumbs/gaussian-period-n<n>-w<w>-c<c>.png for each preset in
-// modules/config.js that has none yet (--force: for every preset). Run it
-// after adding a preset. It needs only Node: the points come from the
+// Renders the home page's tile image for every example:
+//   npm run thumbnails [-- --force]
+// writes images/thumbs/gaussian-period-n<n>-w<w>-c<c>.png for each example in
+// examples.js that has none yet (--force: for every example). Run it after
+// adding one. It needs only Node: the points come from the
 // worker's own computation and the PNG is written here.
 //
 // A tile shows the plot alone, filling a black square: no axes or grid.
 
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { deflateSync, crc32 } from 'node:zlib';
-import { GALLERY_PRESETS } from '../modules/config.js';
+import { EXAMPLES } from '../examples.js';
 import { computeGaussianPeriods } from '../compute/gaussian-periods.js';
 import { countDistinctPoints } from '../compute/distinct-points.js';
 import { plotMaxAbs } from '../modules/plot-layout.js';
@@ -95,7 +95,7 @@ const root = new URL('../', import.meta.url);
 const force = process.argv.includes('--force');
 mkdirSync(new URL('images/thumbs/', root), { recursive: true });
 
-for (const preset of GALLERY_PRESETS) {
+for (const preset of EXAMPLES) {
   const file = new URL(thumbnailPath(preset), root);
   if (!force && existsSync(file)) continue;
   const { n, w, c } = preset;

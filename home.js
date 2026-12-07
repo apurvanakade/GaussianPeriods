@@ -1,7 +1,7 @@
 // The home page's entry point (index.html): fills the mosaic with the gallery
 // presets' tiles and starts the live tile.
 
-import { GALLERY_PRESETS } from './modules/config.js';
+import { EXAMPLES } from './examples.js';
 import {
   liveTileOrder,
   mosaicHtml,
@@ -16,7 +16,7 @@ const liveCanvas = document.getElementById('liveCanvas');
 const liveCaption = document.getElementById('liveCaption');
 const liveOpen = document.getElementById('liveOpen');
 
-liveTile.insertAdjacentHTML('afterend', mosaicHtml(GALLERY_PRESETS));
+liveTile.insertAdjacentHTML('afterend', mosaicHtml(EXAMPLES));
 
 // The image under the canvas. It is made here, not in index.html, because the
 // first preset is picked at random: index.html has no image to name.
@@ -36,7 +36,7 @@ function show(preset) {
 }
 
 // A new order on every visit, first preset included.
-const presets = liveTileOrder(GALLERY_PRESETS);
+const presets = liveTileOrder(EXAMPLES);
 show(presets[0]);
 
 startLivePlot({
