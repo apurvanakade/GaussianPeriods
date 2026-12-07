@@ -1,10 +1,9 @@
 import js from '@eslint/js';
 import globals from 'globals';
 
-// The modules worker.js imports (directly or through each other). They also
-// run in the worker, so they get only the globals browsers, workers and Node
-// share: no window or document.
-const workerModules = ['modules/gaussian-periods.js', 'modules/math-utils.js', 'modules/config.js'];
+// compute/ holds the mathematics. Its modules run in the worker
+// (compute/worker.js), in Node and on a page, so they get only the globals
+// all three share: no window or document.
 
 export default [
   // site_libs/ and _extensions/ are written by Quarto.
@@ -18,7 +17,7 @@ export default [
   {
     // The site's ES modules, loaded by the pages with <script type="module">.
     files: ['*.js', 'modules/**/*.js'],
-    ignores: ['worker.js', 'eslint.config.js', ...workerModules],
+    ignores: ['eslint.config.js'],
     languageOptions: {
       sourceType: 'module',
       globals: globals.browser
@@ -31,11 +30,12 @@ export default [
   },
   {
     // A module worker, started by modules/worker-manager.js.
-    files: ['worker.js'],
+    files: ['compute/worker.js'],
     languageOptions: { sourceType: 'module', globals: globals.worker }
   },
   {
-    files: workerModules,
+    files: ['compute/**/*.js'],
+    ignores: ['compute/worker.js'],
     languageOptions: { sourceType: 'module', globals: globals['shared-node-browser'] }
   },
   {

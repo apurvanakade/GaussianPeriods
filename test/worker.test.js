@@ -1,15 +1,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { MAX_N } from '../modules/config.js';
+import { MAX_N } from '../compute/gaussian-periods.js';
 
-// worker.js talks to `self`; a stub records what it posts.
+// compute/worker.js talks to `self`; a stub records what it posts.
 const posted = [];
 globalThis.self = {
   postMessage(message, transfer) {
     posted.push({ message, transfer });
   }
 };
-await import('../worker.js');
+await import('../compute/worker.js');
 
 // The messages the worker posts for data.
 function send(data) {
@@ -18,15 +18,15 @@ function send(data) {
   return [...posted];
 }
 
-test('worker posts { computed: true }, then the points, residues, order, distinct count and factorizations, transferring the buffers', () => {
+test('worker posts { computed: true }, then the orbits, their periods, the order, distinct count and factorizations, transferring the buffers', () => {
   const messages = send({ n: 13, w: 3 });
   assert.equal(messages.length, 2);
   assert.deepEqual(messages[0], { message: { computed: true }, transfer: undefined });
   const { message, transfer } = messages[1];
   assert.deepEqual(Object.keys(message), [
+    'orbitOf',
     'reals',
     'imags',
-    'residues',
     'order',
     'distinctCount',
     'factors'
@@ -35,11 +35,12 @@ test('worker posts { computed: true }, then the points, residues, order, distinc
   assert.equal(message.distinctCount, 5); // the period at k = 0 and the 4 coset periods
   assert.ok(message.reals instanceof Float64Array);
   assert.ok(message.imags instanceof Float64Array);
-  assert.ok(message.residues instanceof Int32Array);
-  assert.deepEqual([...message.residues], [1, 3, 9]);
+  assert.ok(message.orbitOf instanceof Int32Array);
+  assert.equal(message.orbitOf.length, 13);
   assert.equal(message.order, 3);
-  assert.equal(message.reals.length, 13);
-  assert.deepEqual(transfer, [message.reals.buffer, message.imags.buffer, message.residues.buffer]);
+  assert.equal(message.reals.length, 5); // one period per orbit
+  assert.equal(message.imags.length, 5);
+  assert.deepEqual(transfer, [message.orbitOf.buffer, message.reals.buffer, message.imags.buffer]);
 });
 
 test('worker factors N, ω and ω - 1, including ω = 1 and a large prime ω', () => {

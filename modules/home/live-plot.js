@@ -53,14 +53,14 @@ export function startLivePlot({ canvas, presets, onShow, onLive }) {
         failed = true;
         return;
       }
-      const { reals, imags, distinctCount } = result;
-      done({ preset, reals, imags, distinctCount, palette: buildPalette(preset.c) });
+      const { orbitOf, reals, imags, distinctCount } = result;
+      done({ preset, orbitOf, reals, imags, distinctCount, palette: buildPalette(preset.c) });
     });
   }
 
   // Draw points from..to of the current plot, each a square in its color.
   function drawPoints(from, to) {
-    const { reals, imags, palette, distinctCount, preset } = current;
+    const { orbitOf, reals, imags, palette, distinctCount, preset } = current;
     const side = Math.min(width, height);
     const scale = (PLOT_RADIUS_FRACTION * side) / plotMaxAbs(reals, imags);
     const size = pointSize(distinctCount, side);
@@ -68,7 +68,8 @@ export function startLivePlot({ canvas, presets, onShow, onLive }) {
     const top = height / 2 - size / 2;
     for (let k = from; k < to; k++) {
       ctx.fillStyle = palette[getColorClass(k, preset.c)];
-      ctx.fillRect(left + reals[k] * scale, top - imags[k] * scale, size, size);
+      const orbit = orbitOf[k];
+      ctx.fillRect(left + reals[orbit] * scale, top - imags[orbit] * scale, size, size);
     }
   }
 
@@ -94,10 +95,10 @@ export function startLivePlot({ canvas, presets, onShow, onLive }) {
     } else if (phase === 'loading') {
       if (next) begin(next, time);
     } else if (phase === 'drawing') {
-      const target = pointsDrawnAt(time - phaseStart, current.reals.length);
+      const target = pointsDrawnAt(time - phaseStart, current.orbitOf.length);
       drawPoints(drawn, target);
       drawn = target;
-      if (drawn === current.reals.length) {
+      if (drawn === current.orbitOf.length) {
         phase = 'holding';
         phaseStart = time;
         load((index + 1) % presets.length, (plot) => {

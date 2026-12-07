@@ -2,8 +2,8 @@
 // colors for a new plot, and a new color count for the plot on screen. Each
 // check writes the reason for a rejection to the status element it is given.
 
-import { MAX_N } from './config.js';
-import { gcd } from './math-utils.js';
+import { MAX_N } from '../compute/gaussian-periods.js';
+import { gcd } from '../compute/number-theory.js';
 
 // Validate n, w, c parameters before computing
 // Rules: w and n coprime, colors a proper divisor of n (point k has color k mod colors)

@@ -3,9 +3,10 @@ import assert from 'node:assert/strict';
 import { plotTransform, plotMaxAbs, drawnCount, isColorShown } from '../modules/plot-layout.js';
 import { createState, resetPlotState } from '../modules/state.js';
 
-// Points k = 0, 1, ... at the given [real, imag], as the worker returns them.
+// Points k = 0, 1, ... at the given [real, imag], each k an orbit of its own.
 function pts(...coords) {
   return {
+    orbitOf: Int32Array.from(coords, (_, k) => k),
     reals: Float64Array.from(coords, ([real]) => real),
     imags: Float64Array.from(coords, ([, imag]) => imag)
   };
@@ -47,6 +48,15 @@ test('drawnCount: every point, unless the animation is part way', () => {
   assert.equal(drawnCount(state), 3);
   state.animation.k = 0;
   assert.equal(drawnCount(state), 4);
+
+  // The points are counted, not the orbits.
+  const orbits = {
+    orbitOf: Int32Array.of(0, 1, 1, 1, 0),
+    reals: Float64Array.of(1, 0),
+    imags: Float64Array.of(0, 1)
+  };
+  resetPlotState(state, orbits, 1);
+  assert.equal(drawnCount(state), 5);
 });
 
 test('isColorShown: every class when none is selected, otherwise the selected ones', () => {

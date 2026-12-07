@@ -5,11 +5,20 @@ import { createState, resetPlotState, setColorCount } from '../modules/state.js'
 import { plotTransform, drawnCount, isColorShown } from '../modules/plot-layout.js';
 import { getColorClass } from '../modules/color-utils.js';
 
-// Points k = 0, 1, ... at the given [real, imag], as the worker returns them.
+// Points k = 0, 1, ... at the given [real, imag], as the worker returns them:
+// the k at one place are one orbit, and reals and imags hold each orbit's place.
 function pts(coords) {
+  const orbits = new Map(); // 'real,imag' -> orbit number
+  const orbitOf = Int32Array.from(coords, ([real, imag]) => {
+    const key = `${real},${imag}`;
+    if (!orbits.has(key)) orbits.set(key, orbits.size);
+    return orbits.get(key);
+  });
+  const places = [...orbits.keys()].map((key) => key.split(',').map(Number));
   return {
-    reals: Float64Array.from(coords, ([real]) => real),
-    imags: Float64Array.from(coords, ([, imag]) => imag)
+    orbitOf,
+    reals: Float64Array.from(places, ([real]) => real),
+    imags: Float64Array.from(places, ([, imag]) => imag)
   };
 }
 
@@ -172,9 +181,12 @@ function lcg(seed) {
 test('buildHoverGrid puts every point once in its cell, by increasing k in each cell', () => {
   const rand = lcg(7);
   const n = 500;
-  const reals = Float64Array.from({ length: n }, () => Math.round(rand() * 20) - 10);
-  const imags = Float64Array.from({ length: n }, () => rand() * 3);
-  const { minRe, minIm, inv, cols, rows, start, ks } = buildHoverGrid(reals, imags);
+  // 500 points in 120 orbits.
+  const orbitCount = 120;
+  const reals = Float64Array.from({ length: orbitCount }, () => Math.round(rand() * 20) - 10);
+  const imags = Float64Array.from({ length: orbitCount }, () => rand() * 3);
+  const orbitOf = Int32Array.from({ length: n }, () => (rand() * orbitCount) | 0);
+  const { minRe, minIm, inv, cols, rows, start, ks } = buildHoverGrid(orbitOf, reals, imags);
   assert.equal(start.length, cols * rows + 1);
   assert.equal(start[cols * rows], n);
   assert.deepEqual(
@@ -184,8 +196,8 @@ test('buildHoverGrid puts every point once in its cell, by increasing k in each 
   for (let cell = 0; cell < cols * rows; cell++) {
     for (let j = start[cell]; j < start[cell + 1]; j++) {
       const k = ks[j];
-      const col = Math.floor((reals[k] - minRe) * inv);
-      const row = Math.floor((imags[k] - minIm) * inv);
+      const col = Math.floor((reals[orbitOf[k]] - minRe) * inv);
+      const row = Math.floor((imags[orbitOf[k]] - minIm) * inv);
       assert.equal(row * cols + col, cell);
       if (j > start[cell]) assert.ok(ks[j] > ks[j - 1]);
     }
@@ -193,9 +205,9 @@ test('buildHoverGrid puts every point once in its cell, by increasing k in each 
 });
 
 test('buildHoverGrid: no points, or all at one place, is one cell', () => {
-  const empty = buildHoverGrid(new Float64Array(0), new Float64Array(0));
+  const empty = buildHoverGrid(new Int32Array(0), new Float64Array(0), new Float64Array(0));
   assert.equal(empty.cols * empty.rows, 1);
-  const same = buildHoverGrid(Float64Array.of(2, 2), Float64Array.of(1, 1));
+  const same = buildHoverGrid(Int32Array.of(0, 0), Float64Array.of(2), Float64Array.of(1));
   assert.deepEqual([same.cols, same.rows, [...same.start], [...same.ks]], [1, 1, [0, 2], [0, 1]]);
 });
 
@@ -203,7 +215,7 @@ test('buildHoverGrid: no points, or all at one place, is one cell', () => {
 // distance within the radius, the first drawn of equally near points.
 function bruteForce(state, mouseX, mouseY) {
   const { plot, selection, viewport } = state;
-  const { reals, imags } = plot;
+  const { orbitOf, reals, imags } = plot;
   const { centerX, centerY, scale } = plotTransform(reals, imags, viewport);
   const count = drawnCount(state);
   const { zoomFactor, panX, panY } = viewport;
@@ -212,8 +224,8 @@ function bruteForce(state, mouseX, mouseY) {
   for (let k = 0; k < count; k++) {
     const color = getColorClass(k, plot.colorCount);
     if (!isColorShown(selection.colors, color)) continue;
-    const real = reals[k],
-      imag = imags[k];
+    const real = reals[orbitOf[k]],
+      imag = imags[orbitOf[k]];
     const sx = (centerX + real * scale) * zoomFactor + panX;
     const sy = (centerY - imag * scale) * zoomFactor + panY;
     const d = Math.hypot(mouseX - sx, mouseY - sy);
@@ -222,7 +234,7 @@ function bruteForce(state, mouseX, mouseY) {
       best = { sx, sy, k, color, real, imag };
     }
   }
-  const radius = reals.length > 8000 ? 5 : 10;
+  const radius = orbitOf.length > 8000 ? 5 : 10;
   return bestDist <= radius ? best : null;
 }
 
@@ -262,11 +274,11 @@ test('findHoverPoint matches the brute-force nearest point within the radius', (
         const { centerX, centerY, scale } = plotTransform(plot.reals, plot.imags, viewport);
         const k = (rand() * n) | 0;
         mx =
-          (centerX + plot.reals[k] * scale) * viewport.zoomFactor +
+          (centerX + plot.reals[plot.orbitOf[k]] * scale) * viewport.zoomFactor +
           viewport.panX +
           (rand() - 0.5) * 24;
         my =
-          (centerY - plot.imags[k] * scale) * viewport.zoomFactor +
+          (centerY - plot.imags[plot.orbitOf[k]] * scale) * viewport.zoomFactor +
           viewport.panY +
           (rand() - 0.5) * 24;
       }

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { validateInput, validateRecolorInput } from '../modules/validation.js';
-import { MAX_N } from '../modules/config.js';
+import { MAX_N } from '../compute/gaussian-periods.js';
 
 // validateInput and validateRecolorInput report through a status element;
 // a plain object with textContent stands in for it.

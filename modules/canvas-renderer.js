@@ -1,12 +1,13 @@
 // Draws the plot on a canvas: background, axes, grid lines, the points shown
-// (plot-layout.js) and the tracked k's ring, plus the box being dragged in
+// (plot-layout.js; one shape per orbit, draw-order.js) and the tracked k's ring, plus the box being dragged in
 // box-zoom mode, in the colors canvas-theme.js reads from styles.css. Every
 // function takes the canvas's 2D context; the canvas is ctx.canvas. Nothing
 // here touches the DOM on import. drawPlot also draws the light PNG download
 // (export.js) on a canvas of its own, in other colors.
 
 import { getColorClass } from './color-utils.js';
-import { plotTransform, drawnCount, isColorShown } from './plot-layout.js';
+import { plotTransform } from './plot-layout.js';
+import { drawOrder } from './draw-order.js';
 import { BIG_PLOT_POINTS } from './config.js';
 import { canvasTheme } from './canvas-theme.js';
 
@@ -100,7 +101,6 @@ export function draw(ctx, state) {
 // the device pixel ratio as its transform.
 export function drawPlot(ctx, state, { theme, palette }) {
   const { plot, viewport } = state;
-  const selectedColors = state.selection.colors;
   const width = viewport.canvasW;
   const height = viewport.canvasH;
 
@@ -113,8 +113,8 @@ export function drawPlot(ctx, state, { theme, palette }) {
 
   // Where the complex plane's origin is and its scale (plot-layout.js, as for
   // the hover index)
-  const { reals, imags } = plot;
-  const n = reals.length;
+  const { orbitOf, reals, imags } = plot;
+  const n = orbitOf.length;
   const { centerX, centerY, scale } = plotTransform(reals, imags, viewport);
 
   // Draw crosshairs (adjust for visible viewport)
@@ -136,9 +136,6 @@ export function drawPlot(ctx, state, { theme, palette }) {
     ctx.restore();
     return;
   }
-
-  // The points to draw, in order: k = 0 .. maxK - 1
-  const maxK = drawnCount(state);
 
   const radius = Math.max(1, Math.min(8, scale / 25));
 
@@ -162,14 +159,16 @@ export function drawPlot(ctx, state, { theme, palette }) {
     maxY = visB + reach;
   let lastCol = -1;
 
-  for (let k = 0; k < maxK; k++) {
-    const col = getColorClass(k, plot.colorCount);
-    if (!isColorShown(selectedColors, col)) continue;
-
-    const wx = centerX + reals[k] * scale;
-    const wy = centerY - imags[k] * scale;
+  // One shape per orbit, in the color of the last of its k that is shown.
+  const order = drawOrder(state);
+  for (let i = 0; i < order.length; i++) {
+    const k = order[i];
+    const orbit = orbitOf[k];
+    const wx = centerX + reals[orbit] * scale;
+    const wy = centerY - imags[orbit] * scale;
     if (wx < minX || wx > maxX || wy < minY || wy > maxY) continue;
 
+    const col = getColorClass(k, plot.colorCount);
     if (col !== lastCol) {
       ctx.fillStyle = palette[col];
       lastCol = col;
@@ -181,8 +180,8 @@ export function drawPlot(ctx, state, { theme, palette }) {
   // Highlight tracked k point with a glowing ring
   const { trackedK } = plot;
   if (trackedK !== null && trackedK >= 0 && trackedK < n) {
-    const wx = centerX + reals[trackedK] * scale;
-    const wy = centerY - imags[trackedK] * scale;
+    const wx = centerX + reals[orbitOf[trackedK]] * scale;
+    const wy = centerY - imags[orbitOf[trackedK]] * scale;
 
     ctx.strokeStyle = theme.trackedRing;
     ctx.lineWidth = 3 / viewport.zoomFactor;

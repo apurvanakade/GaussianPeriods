@@ -51,13 +51,17 @@ export function initColorFilter({ redraw: requestRedraw }) {
 // indices (indices outside 0..colorCount-1 are dropped). Does not touch the
 // URL: the caller writes it.
 export function generateColorPreviews(selectedColors = []) {
-  const { colorCount, reals, imags, palette } = state.plot;
-  const n = reals.length;
+  const { colorCount, orbitOf, reals, imags, palette } = state.plot;
+  const n = orbitOf.length;
   strip.innerHTML = '';
   setSelectedColors(state, selectedColors);
 
   const previewSize = 80;
   const canvasScale = 2;
+
+  // Every k of one orbit is the same point: a preview draws it once.
+  // drawnIn[orbit] is the last color class whose preview drew the orbit.
+  const drawnIn = new Int32Array(reals.length).fill(-1);
 
   // Add start divider
   const startDivider = document.createElement('div');
@@ -79,7 +83,7 @@ export function generateColorPreviews(selectedColors = []) {
 
     if (colorIdx < n) {
       for (let k = colorIdx; k < n; k += colorCount) {
-        const a = Math.hypot(reals[k], imags[k]);
+        const a = Math.hypot(reals[orbitOf[k]], imags[orbitOf[k]]);
         if (a > maxAbs) maxAbs = a;
       }
       if (maxAbs === 0) maxAbs = 1;
@@ -91,8 +95,11 @@ export function generateColorPreviews(selectedColors = []) {
 
       ctx.fillStyle = palette[colorIdx];
       for (let k = colorIdx; k < n; k += colorCount) {
-        const wx = centerX + reals[k] * scale;
-        const wy = centerY - imags[k] * scale;
+        const orbit = orbitOf[k];
+        if (drawnIn[orbit] === colorIdx) continue;
+        drawnIn[orbit] = colorIdx;
+        const wx = centerX + reals[orbit] * scale;
+        const wy = centerY - imags[orbit] * scale;
         ctx.beginPath();
         ctx.arc(wx, wy, radius, 0, 2 * Math.PI);
         ctx.fill();

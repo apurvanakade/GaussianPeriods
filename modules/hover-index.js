@@ -1,6 +1,7 @@
 // Finds the drawn point under the pointer, for the tooltip.
 //
-// Every point of the plot goes into a grid of square cells in plot
+// Point k is reals[o] + i imags[o] for o = orbitOf[k] (state.js). Every
+// point of the plot goes into a grid of square cells in plot
 // coordinates (real, imag), built on the first lookup after the points change
 // (a new plot). Pan, zoom, canvas size, selection, animation and a recolor
 // (colors are read at lookup) leave it as it is: a lookup turns the pointer
@@ -21,20 +22,21 @@ import { BIG_PLOT_POINTS, HOVER_RADIUS, BIG_PLOT_HOVER_RADIUS } from './config.j
 const POINTS_PER_CELL = 4;
 
 // The grid and the arrays it was built from; private to this module.
-let cache = { reals: null, imags: null, grid: null };
+let cache = { orbitOf: null, reals: null, imags: null, grid: null };
 
-// The grid of points reals[k] + i imags[k]:
+// The grid of the points k = 0 .. orbitOf.length - 1:
 // { minRe, minIm, inv, cols, rows, start, ks }, where the point (re, im) is in
 // column floor((re - minRe) * inv), row floor((im - minIm) * inv).
-export function buildHoverGrid(reals, imags) {
-  const n = reals.length;
+export function buildHoverGrid(orbitOf, reals, imags) {
+  const n = orbitOf.length;
+  const orbitCount = reals.length;
   let minRe = Infinity,
     maxRe = -Infinity,
     minIm = Infinity,
     maxIm = -Infinity;
-  for (let k = 0; k < n; k++) {
-    const re = reals[k],
-      im = imags[k];
+  for (let o = 0; o < orbitCount; o++) {
+    const re = reals[o],
+      im = imags[o];
     if (re < minRe) minRe = re;
     if (re > maxRe) maxRe = re;
     if (im < minIm) minIm = im;
@@ -47,8 +49,13 @@ export function buildHoverGrid(reals, imags) {
   const inv = span > 0 ? side / span : 1;
   const cols = Math.floor((maxRe - minRe) * inv) + 1;
   const rows = Math.floor((maxIm - minIm) * inv) + 1;
-  const cellOf = (k) =>
-    Math.floor((imags[k] - minIm) * inv) * cols + Math.floor((reals[k] - minRe) * inv);
+  // The cell of each orbit's point, then of each k.
+  const orbitCell = new Uint32Array(orbitCount);
+  for (let o = 0; o < orbitCount; o++) {
+    orbitCell[o] =
+      Math.floor((imags[o] - minIm) * inv) * cols + Math.floor((reals[o] - minRe) * inv);
+  }
+  const cellOf = (k) => orbitCell[orbitOf[k]];
 
   // Count the points of each cell into start[c + 1], then sum: start[c] is
   // where cell c begins in ks.
@@ -66,9 +73,9 @@ export function buildHoverGrid(reals, imags) {
 // The grid of the plot on screen, built if its points changed since the last
 // call.
 export function hoverGrid(plot) {
-  const { reals, imags } = plot;
-  if (cache.reals !== reals || cache.imags !== imags) {
-    cache = { reals, imags, grid: buildHoverGrid(reals, imags) };
+  const { orbitOf, reals, imags } = plot;
+  if (cache.orbitOf !== orbitOf || cache.reals !== reals || cache.imags !== imags) {
+    cache = { orbitOf, reals, imags, grid: buildHoverGrid(orbitOf, reals, imags) };
   }
   return cache.grid;
 }
@@ -80,8 +87,8 @@ export function hoverGrid(plot) {
 // lowest k).
 export function findHoverPoint(state, mouseX, mouseY) {
   const { plot, selection, viewport } = state;
-  const { reals, imags, colorCount } = plot;
-  const n = reals.length;
+  const { orbitOf, reals, imags, colorCount } = plot;
+  const n = orbitOf.length;
   if (n === 0) return null;
 
   const grid = hoverGrid(plot);
@@ -116,8 +123,9 @@ export function findHoverPoint(state, mouseX, mouseY) {
         if (k >= count) break; // not drawn yet, nor the rest of the cell
         if (!allShown && !isColorShown(selection.colors, getColorClass(k, colorCount))) continue;
 
-        const sx = (centerX + reals[k] * scale) * zoomFactor + panX;
-        const sy = (centerY - imags[k] * scale) * zoomFactor + panY;
+        const orbit = orbitOf[k];
+        const sx = (centerX + reals[orbit] * scale) * zoomFactor + panX;
+        const sy = (centerY - imags[orbit] * scale) * zoomFactor + panY;
         // A point at the best one's place (plots often repeat a point many
         // times) is as near: it wins only if drawn first.
         if (sx === bestSx && sy === bestSy) {
@@ -150,7 +158,7 @@ export function findHoverPoint(state, mouseX, mouseY) {
     sy: bestSy,
     k: bestK,
     color: getColorClass(bestK, colorCount),
-    real: reals[bestK],
-    imag: imags[bestK]
+    real: reals[orbitOf[bestK]],
+    imag: imags[orbitOf[bestK]]
   };
 }

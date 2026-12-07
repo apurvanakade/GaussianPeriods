@@ -5,7 +5,7 @@
 // the worker; only the color count, a divisor of N, is factored here, since it
 // changes without a new computation.
 
-import { factorize, modInverse } from './math-utils.js';
+import { factorize, modInverse } from '../compute/number-theory.js';
 
 // A whole number m >= 0 as a product of prime powers, e.g. "2^3 · 5", from
 // factors, its factorize pairs [prime, exponent]; a prime is marked

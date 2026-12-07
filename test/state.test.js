@@ -11,8 +11,9 @@ import {
 } from '../modules/state.js';
 import { buildPalette } from '../modules/color-utils.js';
 
-// n points k + 0i, as the worker returns them.
+// n points k + 0i, each k an orbit of its own.
 const pts = (n) => ({
+  orbitOf: Int32Array.from({ length: n }, (_, k) => k),
   reals: Float64Array.from({ length: n }, (_, k) => k),
   imags: new Float64Array(n)
 });
@@ -83,6 +84,7 @@ test("resetPlotState sets the points and colors, and forgets the old plot's k an
   state.plot.trackedK = 3;
   const points = pts(6);
   resetPlotState(state, points, 4);
+  assert.equal(state.plot.orbitOf, points.orbitOf);
   assert.equal(state.plot.reals, points.reals);
   assert.equal(state.plot.imags, points.imags);
   assert.equal(pointCount(state.plot), 6);
@@ -100,6 +102,7 @@ test('setColorCount updates the color count and the palette, and keeps the point
   setColorCount(state, 2);
   assert.equal(state.plot.colorCount, 2);
   assert.deepEqual(state.plot.palette, buildPalette(2));
+  assert.equal(state.plot.orbitOf, points.orbitOf);
   assert.equal(state.plot.reals, points.reals);
   assert.equal(state.plot.imags, points.imags);
 });
