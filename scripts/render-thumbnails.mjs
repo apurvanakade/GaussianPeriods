@@ -1,4 +1,4 @@
-// Renders the home page's tile image for every gallery preset:
+// Renders the home page's tile image for every example:
 //   npm run thumbnails [-- --force]
 // writes images/thumbs/gaussian-period-n<n>-w<w>-c<c>.png for each example in
 // examples.js that has none yet (--force: for every example). Run it after
