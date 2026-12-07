@@ -1,6 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { countDistinctPoints, roundedKey } from '../compute/distinct-points.js';
+import {
+  countDistinctPoints,
+  labelDistinctPoints,
+  roundedKey
+} from '../compute/distinct-points.js';
 import { computeGaussianPeriods } from '../compute/gaussian-periods.js';
 
 // The rule countDistinctPoints must follow, with a Set of strings.
@@ -88,7 +92,24 @@ test('countDistinctPoints equals the number of distinct pairs of rounded coordin
   }
   for (const [reals, imags] of cases) {
     assert.equal(countDistinctPoints(reals, imags), countByKeys(reals, imags));
+
+    // labelDistinctPoints numbers the points 0, 1, ... in order of first
+    // appearance, equal points alike.
+    const { count, pointOf } = labelDistinctPoints(reals, imags);
+    assert.equal(count, countByKeys(reals, imags));
+    const numberOf = new Map();
+    for (let i = 0; i < reals.length; i++) {
+      const key = `${roundedKey(reals[i])},${roundedKey(imags[i])}`;
+      if (!numberOf.has(key)) numberOf.set(key, numberOf.size);
+      if (pointOf[i] !== numberOf.get(key)) assert.fail(`entry ${i} of ${reals.length}`);
+    }
   }
+});
+
+test('labelDistinctPoints: no points', () => {
+  const { count, pointOf } = labelDistinctPoints(new Float64Array(0), new Float64Array(0));
+  assert.equal(count, 0);
+  assert.deepEqual(pointOf, new Int32Array(0));
 });
 
 test('Gaussian periods: at most one distinct point per orbit', () => {

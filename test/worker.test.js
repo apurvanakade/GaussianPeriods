@@ -27,6 +27,7 @@ test('worker posts { computed: true }, then the orbits, their periods, the order
     'orbitOf',
     'reals',
     'imags',
+    'pointOf',
     'order',
     'distinctCount',
     'factors'
@@ -40,7 +41,15 @@ test('worker posts { computed: true }, then the orbits, their periods, the order
   assert.equal(message.order, 3);
   assert.equal(message.reals.length, 5); // one period per orbit
   assert.equal(message.imags.length, 5);
-  assert.deepEqual(transfer, [message.orbitOf.buffer, message.reals.buffer, message.imags.buffer]);
+  assert.ok(message.pointOf instanceof Int32Array);
+  assert.equal(message.pointOf.length, 5); // one number per orbit
+  assert.deepEqual([...message.pointOf].sort(), [0, 1, 2, 3, 4]); // five different points
+  assert.deepEqual(transfer, [
+    message.orbitOf.buffer,
+    message.reals.buffer,
+    message.imags.buffer,
+    message.pointOf.buffer
+  ]);
 });
 
 test('worker factors N, ω and ω - 1, including ω = 1 and a large prime ω', () => {

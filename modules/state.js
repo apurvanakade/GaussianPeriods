@@ -21,6 +21,7 @@ export function createState() {
       orbitOf: new Int32Array(0), // length n
       reals: new Float64Array(0), // one entry per orbit
       imags: new Float64Array(0),
+      pointOf: new Int32Array(0), // per orbit: the number of its point among the distinct ones (two orbits can be the same point)
       current: null, // metadata of the plot on screen: n, w, c, order, distinctCount, factorizations, omegaInverse (no points); null before the first plot
       colorCount: 3, // number of color classes (c)
       palette: [], // CSS color of each color class; buildPalette(colorCount)
@@ -129,10 +130,11 @@ export function pointCount(plot) {
 // Show new points (orbitOf, reals and imags as in state.plot) with c colors:
 // forget the tracked k and rewind the animation. The selection and
 // plot.current are the caller's to set.
-export function resetPlotState(state, { orbitOf, reals, imags }, colorCount) {
+export function resetPlotState(state, { orbitOf, reals, imags, pointOf }, colorCount) {
   state.plot.orbitOf = orbitOf;
   state.plot.reals = reals;
   state.plot.imags = imags;
+  state.plot.pointOf = pointOf;
   state.plot.trackedK = null;
   resetAnimationState(state);
   setColorCount(state, colorCount);

@@ -5,7 +5,7 @@ This folder holds all the mathematics of the site. Nothing in it knows about the
 | File                                         | What it does                                                             |
 | -------------------------------------------- | ------------------------------------------------------------------------ |
 | [`gaussian-periods.js`](gaussian-periods.js) | The periods: the orbits of multiplication by ω, and one period per orbit |
-| [`distinct-points.js`](distinct-points.js)   | Counts the distinct periods                                              |
+| [`distinct-points.js`](distinct-points.js)   | Counts the distinct periods and says which orbits share one              |
 | [`number-theory.js`](number-theory.js)       | gcd, inverses mod n, prime factorizations                                |
 | [`worker.js`](worker.js)                     | Runs the three above off the page's main thread; it only passes messages |
 
@@ -103,7 +103,7 @@ The page uses the same structure when it draws a whole plot. Painting all $n$ po
 
 There is at most one point per orbit, but different orbits can have the same period: with $n = 185{,}925$ and $\omega = 766$ there are 22,329 orbits and 12,406 distinct periods. Equal periods of different orbits are computed by different sums, and come out a few $10^{-16}$ apart.
 
-So [`countDistinctPoints`](distinct-points.js) rounds each coordinate to the nearest multiple of $10^{-6}$ and counts the distinct pairs, in a hash table of pairs of integers. It reads one point per orbit, not one per $k$.
+So [`labelDistinctPoints`](distinct-points.js) rounds each coordinate to the nearest multiple of $10^{-6}$ and numbers the distinct pairs, in a hash table of pairs of integers. It reads one point per orbit, not one per $k$, and returns the count and, for each orbit, the number of its point (`pointOf`). Two orbits are the same point exactly when their numbers agree, which is how the visualizer counts the distinct points of each color class without hashing again.
 
 ## Limits
 

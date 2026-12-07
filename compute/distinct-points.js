@@ -1,5 +1,5 @@
-// Counts the distinct points of a plot: the number the summary shows as
-// "visible".
+// Counts the distinct points of a plot (the number the summary shows as
+// "visible"), and says which entries are the same point.
 //
 //
 // WHY THIS IS NOT JUST THE NUMBER OF ORBITS
@@ -18,8 +18,9 @@
 //
 // 1. Round each coordinate to the nearest multiple of 10^-6 (roundedKey).
 //    Two points are counted as the same when both rounded coordinates agree.
-// 2. Put the pairs of rounded coordinates into a hash table, and count how
-//    many were not there already (countDistinctPoints).
+// 2. Put the pairs of rounded coordinates into a hash table, and number the
+//    ones that were not there already (labelDistinctPoints). The count is how
+//    many numbers were given out (countDistinctPoints).
 //
 // Rounding to the NEAREST multiple, not down, matters. Many periods are
 // exactly 0 or an integer. Their computed copies are scattered a few 1e-16 on
@@ -55,14 +56,22 @@ export function roundedKey(x) {
   return Math.round(x * SCALE) + 0;
 }
 
-// The number of distinct points reals[i] + i imags[i], to 6 decimal places.
+// Numbers the distinct points reals[i] + i imags[i], to 6 decimal places.
 // reals and imags are arrays of the same length; the worker passes the two
 // arrays computeGaussianPeriods returns, one entry per orbit.
+//
+// Returns { count, pointOf }: count is the number of distinct points, and
+// pointOf[i] (an Int32Array) the number of point i, from 0 to count - 1 in
+// order of first appearance. Two entries are the same point exactly when
+// their numbers agree, so a caller can count the distinct points of any
+// subset of the entries without a hash table of its own (the color strip
+// counts each color class's).
 //
 // The hash table. Each point becomes a pair of integers (roundedKey of its
 // real and imaginary parts). The table is one Float64Array of `size` slots,
 // two numbers per slot: slot s holds a pair at positions 2s and 2s + 1, and
-// NaN at 2s marks an empty slot (no key is NaN).
+// NaN at 2s marks an empty slot (no key is NaN). A second array, ids, holds
+// the number of the point in each used slot.
 //
 // - To insert a pair, hash it to a starting slot and step forward, wrapping
 //   around at the end, until the pair itself is found (seen before) or an
@@ -74,30 +83,46 @@ export function roundedKey(x) {
 //   size, and every pair is inserted again. Staying at most half full keeps
 //   the walks short: a few slots on average.
 //
-// Memory: 16 bytes per slot and at most half the slots used, so 32 to 64
-// bytes per distinct point, and half as much again while the table grows.
-// A JavaScript Set of strings such as "0.500000,-1.250000" would do the same
+// Memory: 20 bytes per slot and at most half the slots used, so 40 to 80
+// bytes per distinct point, and half as much again while the table grows;
+// and 4 bytes per entry for pointOf.
+// A JavaScript Map of strings such as "0.500000,-1.250000" would do the same
 // job with several times the memory and the cost of building each string.
-export function countDistinctPoints(reals, imags) {
+export function labelDistinctPoints(reals, imags) {
+  const pointOf = new Int32Array(reals.length);
   let size = 1024;
   let keys = emptyTable(size);
+  let ids = new Int32Array(size);
   let count = 0;
   for (let i = 0; i < reals.length; i++) {
-    const isNew = insertKeyPair(keys, size, roundedKey(reals[i]), roundedKey(imags[i]));
-    if (!isNew) continue;
+    const found = insertKeyPair(keys, size, roundedKey(reals[i]), roundedKey(imags[i]));
+    if (found >= 0) {
+      pointOf[i] = ids[found];
+      continue;
+    }
+    ids[~found] = count;
+    pointOf[i] = count;
     count++;
 
     // More than half full: move every pair to a table of twice the size.
     if (2 * count > size) {
-      const old = keys;
+      const oldKeys = keys;
+      const oldIds = ids;
       size *= 2;
       keys = emptyTable(size);
-      for (let s = 0; s < old.length; s += 2) {
-        if (!Number.isNaN(old[s])) insertKeyPair(keys, size, old[s], old[s + 1]);
+      ids = new Int32Array(size);
+      for (let s = 0; s < oldIds.length; s++) {
+        if (Number.isNaN(oldKeys[2 * s])) continue;
+        ids[~insertKeyPair(keys, size, oldKeys[2 * s], oldKeys[2 * s + 1])] = oldIds[s];
       }
     }
   }
-  return count;
+  return { count, pointOf };
+}
+
+// The number of distinct points reals[i] + i imags[i], to 6 decimal places.
+export function countDistinctPoints(reals, imags) {
+  return labelDistinctPoints(reals, imags).count;
 }
 
 // A table of `size` empty slots (two numbers each, all NaN).
@@ -105,11 +130,12 @@ function emptyTable(size) {
   return new Float64Array(2 * size).fill(NaN);
 }
 
-// Adds the pair (re, im) to the table `keys` of `size` slots, unless it is
-// there already. Returns true if it was added, false if it was there.
+// Looks the pair (re, im) up in the table `keys` of `size` slots, adding it
+// if it is not there. Returns its slot s if it was there, and ~s (a negative
+// number; ~~s is s again) if it was added at slot s.
 //
 // The table must have an empty slot, or the walk would never end;
-// countDistinctPoints keeps it at most half full.
+// labelDistinctPoints keeps it at most half full.
 function insertKeyPair(keys, size, re, im) {
   const mask = size - 1;
   let slot = hashPair(re, im) & mask;
@@ -118,9 +144,9 @@ function insertKeyPair(keys, size, re, im) {
     if (Number.isNaN(keys[i])) {
       keys[i] = re;
       keys[i + 1] = im;
-      return true;
+      return ~slot;
     }
-    if (keys[i] === re && keys[i + 1] === im) return false;
+    if (keys[i] === re && keys[i + 1] === im) return slot;
     slot = (slot + 1) & mask; // the next slot, wrapping around
   }
 }
