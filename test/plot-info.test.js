@@ -87,10 +87,13 @@ test('buildStatusText lists the metadata, one line each', () => {
       'N = 5 · 17 · 29 · 37',
       'ω = 2 · 19813',
       'ω - 1 = 5^3 · 317',
+      'colors = 5 (prime)',
       'ord_N(ω): 4',
-      'distinct visible: 22801 / 91205',
+      'visible/total = 22801/91205',
       'gcd(N, ω - 1): 5',
-      'ω inverse mod N: ' + info.omegaInverse
+      'ω⁻¹ mod N: ' + info.omegaInverse
     ].join('\n')
   );
+  // Recoloring changes only info.c; the colors line follows it.
+  assert.match(buildStatusText({ ...info, c: 1 }), /^colors = 1$/m);
 });

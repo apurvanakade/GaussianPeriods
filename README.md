@@ -17,7 +17,7 @@ The goal is simple: make a fairly abstract number-theory object feel concrete, e
 - Hover over points to inspect coordinates
 - Track a specific `k`: switch tracking on, type `k`, and its point is ringed and its coordinates shown
 - Animate the plot point-by-point with adjustable speed: play, pause, stop, or drag the progress bar to any point
-- Read the summary: the prime factorizations of `N`, `ω` and `ω - 1`, the order of `ω`, and `gcd(N, ω - 1)`
+- Read the summary: the prime factorizations of `N`, `ω`, `ω - 1` and `colors`, the order of `ω`, and `gcd(N, ω - 1)`
 - Filter the view by color groups using the preview strip
 - Download the current plot as a PNG, as shown or on a white background for printing
 - Download the computed data as a CSV
