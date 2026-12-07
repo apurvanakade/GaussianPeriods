@@ -99,8 +99,8 @@ export function plot({ url = 'push', selectedColors = [] } = {}) {
       return;
     }
 
-    const { reals, imags, order, distinctCount, factors } = result;
-    resetPlotState(state, { reals, imags }, c);
+    const { orbitOf, reals, imags, order, distinctCount, factors } = result;
+    resetPlotState(state, { orbitOf, reals, imags }, c);
     resetKTracking();
     syncAnimationUI();
 

@@ -1,11 +1,7 @@
-// The visualizer's limits, defaults and tuning constants, for the modules and
-// the worker. A constant only one module uses, and that a reader would look
-// for there (a debounce, a button's zoom step), stays in that module.
-
-// Largest n the visualizer computes. The worker keeps about 36 bytes per point,
-// then, while it counts the distinct points, 32 to 64 bytes per distinct point
-// (up to half as much again while its table grows), and k * r (both below n) must stay below Number.MAX_SAFE_INTEGER (n < 9.4e7).
-export const MAX_N = 20_000_000;
+// The visualizer's defaults and tuning constants, for the modules. A constant
+// only one module uses, and that a reader would look for there (a debounce, a
+// button's zoom step), stays in that module. The largest n, MAX_N, is the
+// computation's: compute/gaussian-periods.js.
 
 // A computation still running after this long is stopped.
 export const COMPUTE_TIMEOUT_MS = 30_000;

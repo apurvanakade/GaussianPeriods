@@ -7,6 +7,7 @@ import { buildPalette, LIGHT_EXPORT_PALETTE_VALUE } from '../modules/color-utils
 // A plot of 4 points with colorCount colors.
 function plot(colorCount) {
   return {
+    orbitOf: Int32Array.of(0, 1, 2, 3),
     reals: Float64Array.of(1, -0.5, -0.5, 0.25),
     imags: Float64Array.of(0, 0.8660254037844386, -0.8660254037844386, 1 / 3),
     colorCount
@@ -36,6 +37,21 @@ test('buildCsv: header, then one quoted row per point with 10 decimals', () => {
   ]);
 });
 
+test("buildCsv writes every k of an orbit, each with the orbit's point", () => {
+  const orbits = {
+    orbitOf: Int32Array.of(0, 1, 1, 0),
+    reals: Float64Array.of(2, -0.5),
+    imags: Float64Array.of(0, 0.25),
+    colorCount: 2
+  };
+  assert.deepEqual(buildCsv(orbits, new Set()).split('\n').slice(1), [
+    '"0","2.0000000000","0.0000000000","0"',
+    '"1","-0.5000000000","0.2500000000","1"',
+    '"2","-0.5000000000","0.2500000000","0"',
+    '"3","2.0000000000","0.0000000000","1"'
+  ]);
+});
+
 test('buildCsv keeps only the selected color classes', () => {
   const lines = buildCsv(plot(2), new Set([1])).split('\n');
   assert.deepEqual(
@@ -47,6 +63,7 @@ test('buildCsv keeps only the selected color classes', () => {
 
 test('buildCsv with no points is the header alone', () => {
   const empty = {
+    orbitOf: new Int32Array(0),
     reals: new Float64Array(0),
     imags: new Float64Array(0),
     colorCount: 3
@@ -83,6 +100,7 @@ function recordingContext() {
 function exportState() {
   const appState = createState();
   Object.assign(appState.plot, {
+    orbitOf: Int32Array.of(0, 1, 2, 3),
     reals: Float64Array.of(1, -0.5, -0.5, 0.25),
     imags: Float64Array.of(0, 0.8660254037844386, -0.8660254037844386, 1 / 3),
     colorCount: 2,

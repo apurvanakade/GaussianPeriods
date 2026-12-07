@@ -1,7 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { computeGaussianPeriods, gaussianPeriodInputError } from '../modules/gaussian-periods.js';
-import { MAX_N } from '../modules/config.js';
+import {
+  computeGaussianPeriods,
+  gaussianPeriodInputError,
+  labelOrbits,
+  MAX_N
+} from '../compute/gaussian-periods.js';
 
 const EPS = 1e-9;
 
@@ -32,28 +36,86 @@ function assertClose(actual, expected, label) {
   assert.ok(Math.abs(actual - expected) < EPS, `${label}: got ${actual}, expected ${expected}`);
 }
 
+// The periods as one value per k: reals[k] + i imags[k], with the order of w.
+function periodsByK(n, w) {
+  const { orbitOf, reals, imags, order } = computeGaussianPeriods(n, w);
+  return {
+    reals: Array.from(orbitOf, (o) => reals[o]),
+    imags: Array.from(orbitOf, (o) => imags[o]),
+    order
+  };
+}
+
 function assertMatchesDefinition(n, w) {
-  const { reals, imags, residues, order } = computeGaussianPeriods(n, w);
-  const h = subgroup(n, w);
-  assert.equal(order, h.length, `order of ${w} mod ${n}`);
-  assert.deepEqual(
-    [...residues].sort((a, b) => a - b),
-    [...h].sort((a, b) => a - b)
-  );
-  assert.equal(reals.length, n);
-  assert.equal(imags.length, n);
+  const { orbitOf, reals, imags, order } = computeGaussianPeriods(n, w);
+  assert.equal(order, subgroup(n, w).length, `order of ${w} mod ${n}`);
+  assert.equal(orbitOf.length, n);
+  assert.equal(reals.length, imags.length);
   for (let k = 0; k < n; k++) {
     const [re, im] = periodByDefinition(n, w, k);
-    assertClose(reals[k], re, `n=${n} w=${w} k=${k} real`);
-    assertClose(imags[k], im, `n=${n} w=${w} k=${k} imag`);
+    assertClose(reals[orbitOf[k]], re, `n=${n} w=${w} k=${k} real`);
+    assertClose(imags[orbitOf[k]], im, `n=${n} w=${w} k=${k} imag`);
   }
 }
 
-test('n = 13, w = 3: subgroup {1, 3, 9} in order of powers', () => {
-  const { residues, order } = computeGaussianPeriods(13, 3);
-  assert.ok(residues instanceof Int32Array);
-  assert.deepEqual([...residues], [1, 3, 9]);
+// The orbits of multiplication by w on Z/nZ, by brute force: sorted lists of
+// their elements, in order of their smallest element.
+function orbitsByDefinition(n, w) {
+  const seen = new Set();
+  const orbits = [];
+  const h = subgroup(n, w);
+  for (let k = 0; k < n; k++) {
+    if (seen.has(k)) continue;
+    const orbit = [...new Set(h.map((r) => (k * r) % n))].sort((a, b) => a - b);
+    for (const j of orbit) seen.add(j);
+    orbits.push(orbit);
+  }
+  return orbits;
+}
+
+const MODULI = [
+  [2, 1],
+  [8, 3],
+  [12, 5],
+  [12, 7],
+  [15, 2],
+  [21, 4],
+  [31, 5],
+  [97, 10],
+  [100, 3],
+  [360, 7],
+  [1001, 10]
+];
+
+test('labelOrbits numbers the orbits of multiplication by w, by smallest element', () => {
+  const { orbitOf, orbitCount } = labelOrbits(13, 3);
+  assert.ok(orbitOf instanceof Int32Array);
+  // {0}, {1, 3, 9}, {2, 6, 5}, {4, 12, 10}, {7, 8, 11}
+  assert.deepEqual([...orbitOf], [0, 1, 2, 1, 3, 2, 2, 4, 4, 1, 3, 4, 3]);
+  assert.equal(orbitCount, 5);
+
+  for (const [n, w] of MODULI) {
+    const { orbitOf, orbitCount } = labelOrbits(n, w);
+    const expected = orbitsByDefinition(n, w);
+    assert.equal(orbitCount, expected.length, `n=${n} w=${w}`);
+    expected.forEach((orbit, o) => {
+      for (const k of orbit) assert.equal(orbitOf[k], o, `n=${n} w=${w} k=${k}`);
+    });
+  }
+});
+
+test('labelOrbits: w = 1 puts every k in an orbit of its own', () => {
+  const { orbitOf, orbitCount } = labelOrbits(10, 1);
+  assert.deepEqual([...orbitOf], [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  assert.equal(orbitCount, 10);
+});
+
+test('n = 13, w = 3: one period per orbit, and the order of w', () => {
+  const { orbitOf, reals, imags, order } = computeGaussianPeriods(13, 3);
   assert.equal(order, 3);
+  assert.deepEqual([...orbitOf], [...labelOrbits(13, 3).orbitOf]);
+  assert.equal(reals.length, 5);
+  assert.equal(imags.length, 5);
 });
 
 test('n = 13, w = 3: every period matches the definition', () => {
@@ -61,7 +123,7 @@ test('n = 13, w = 3: every period matches the definition', () => {
 });
 
 test('n = 13, w = 3: four distinct periods, roots of x^4 + x^3 + 2x^2 - 4x + 3, summing to -1', () => {
-  const { reals, imags } = computeGaussianPeriods(13, 3);
+  const { reals, imags } = periodsByK(13, 3);
   // k = 0 gives |H| = 3. The four cosets of H in (Z/13Z)* give four periods;
   // -1 is not in H, so they are complex: real parts (-1 +- sqrt 13) / 4.
   assertClose(reals[0], 3, 'k=0 real');
@@ -87,15 +149,10 @@ test('n = 13, w = 3: four distinct periods, roots of x^4 + x^3 + 2x^2 - 4x + 3, 
   assertClose(sumIm, 0, 'sum of the four periods, imag part');
   for (const k of [1, 4]) assertClose(reals[k], (-1 + Math.sqrt(13)) / 4, `real k=${k}`);
   for (const k of [2, 7]) assertClose(reals[k], (-1 - Math.sqrt(13)) / 4, `real k=${k}`);
-  // Periods are constant on cosets: k and 3k give the same value.
-  for (let k = 1; k < 13; k++) {
-    assertClose(reals[k], reals[(3 * k) % 13], `real k=${k} vs 3k`);
-    assertClose(imags[k], imags[(3 * k) % 13], `imag k=${k} vs 3k`);
-  }
 });
 
 test('n = 7, w = 2: periods are (-1 +- i sqrt 7) / 2', () => {
-  const { reals, imags } = computeGaussianPeriods(7, 2);
+  const { reals, imags } = periodsByK(7, 2);
   assertClose(reals[0], 3, 'k=0 real');
   assertClose(imags[0], 0, 'k=0 imag');
   const s = Math.sqrt(7) / 2;
@@ -110,15 +167,14 @@ test('n = 7, w = 2: periods are (-1 +- i sqrt 7) / 2', () => {
 });
 
 test('n = 5, w = 4: periods are (-1 +- sqrt 5) / 2', () => {
-  const { reals, imags } = computeGaussianPeriods(5, 4);
+  const { reals } = periodsByK(5, 4);
   assertClose(reals[0], 2, 'k=0');
   for (const k of [1, 4]) assertClose(reals[k], (Math.sqrt(5) - 1) / 2, `k=${k}`);
   for (const k of [2, 3]) assertClose(reals[k], (-Math.sqrt(5) - 1) / 2, `k=${k}`);
-  for (let k = 0; k < 5; k++) assertClose(imags[k], 0, `imag k=${k}`);
 });
 
 test('n = 13, w = 2 (a primitive root): every nonzero k gives -1', () => {
-  const { reals, imags, order } = computeGaussianPeriods(13, 2);
+  const { reals, imags, order } = periodsByK(13, 2);
   assert.equal(order, 12);
   assertClose(reals[0], 12, 'k=0');
   for (let k = 1; k < 13; k++) {
@@ -128,8 +184,8 @@ test('n = 13, w = 2 (a primitive root): every nonzero k gives -1', () => {
 });
 
 test('w = 1: the periods are the n-th roots of unity', () => {
-  const { reals, imags, residues } = computeGaussianPeriods(10, 1);
-  assert.deepEqual([...residues], [1]);
+  const { reals, imags, order } = periodsByK(10, 1);
+  assert.equal(order, 1);
   for (let k = 0; k < 10; k++) {
     assertClose(reals[k], Math.cos((2 * Math.PI * k) / 10), `k=${k} real`);
     assertClose(imags[k], Math.sin((2 * Math.PI * k) / 10), `k=${k} imag`);
@@ -137,34 +193,62 @@ test('w = 1: the periods are the n-th roots of unity', () => {
 });
 
 test('w is reduced mod n first', () => {
-  const a = computeGaussianPeriods(13, 3);
-  const b = computeGaussianPeriods(13, 16);
-  assert.deepEqual([...b.residues], [...a.residues]);
-  assert.deepEqual([...b.reals], [...a.reals]);
-  assert.deepEqual([...b.imags], [...a.imags]);
+  assert.deepEqual(computeGaussianPeriods(13, 16), computeGaussianPeriods(13, 3));
 });
 
 test('composite and prime moduli match the definition', () => {
-  for (const [n, w] of [
-    [2, 1],
-    [8, 3],
-    [12, 5],
-    [12, 7],
-    [15, 2],
-    [21, 4],
-    [31, 5],
-    [97, 10],
-    [100, 3]
-  ]) {
-    assertMatchesDefinition(n, w);
+  for (const [n, w] of MODULI) assertMatchesDefinition(n, w);
+});
+
+test('a k that is not a unit: a smaller orbit, and still the sum over all of H', () => {
+  // n = 12, w = 5: H = {1, 5}. k = 3 has orbit {3} (3 * 5 = 15 = 3), so the
+  // sum over H counts ζ^3 = i twice.
+  const { reals, imags } = periodsByK(12, 5);
+  assertClose(reals[3], 0, 'k=3 real');
+  assertClose(imags[3], 2, 'k=3 imag');
+  // k = 6 has orbit {6}: ζ^6 = -1, twice.
+  assertClose(reals[6], -2, 'k=6 real');
+  assertClose(imags[6], 0, 'k=6 imag');
+});
+
+test('the periods of k and n - k are exact conjugates', () => {
+  for (const [n, w] of [...MODULI, [91205, 39626]]) {
+    const { orbitOf, reals, imags } = computeGaussianPeriods(n, w);
+    for (let k = 1; k < n; k++) {
+      const a = orbitOf[k],
+        b = orbitOf[n - k];
+      assert.equal(reals[a], reals[b], `n=${n} w=${w} k=${k} real`);
+      // + 0 turns -0 into 0, which assert.equal tells apart.
+      assert.equal(imags[a] + 0, -imags[b] + 0, `n=${n} w=${w} k=${k} imag`);
+    }
   }
 });
 
+test('a period whose orbit holds k and n - k has imaginary part exactly 0', () => {
+  // -1 is in H, so every period is real.
+  for (const [n, w] of [
+    [5, 4],
+    [13, 2],
+    [13, 12],
+    [100, 99]
+  ]) {
+    const { imags } = computeGaussianPeriods(n, w);
+    assert.ok(
+      imags.every((im) => im === 0),
+      `n=${n} w=${w}`
+    );
+  }
+  // k = 0, and k = n / 2 for even n, are their own conjugates for any w.
+  const { orbitOf, imags } = computeGaussianPeriods(100, 3);
+  assert.equal(imags[orbitOf[0]], 0);
+  assert.equal(imags[orbitOf[50]], 0);
+});
+
 test('results are independent typed arrays', () => {
-  const { reals, imags, residues } = computeGaussianPeriods(13, 3);
+  const { orbitOf, reals, imags } = computeGaussianPeriods(13, 3);
+  assert.ok(orbitOf instanceof Int32Array);
   assert.ok(reals instanceof Float64Array);
   assert.ok(imags instanceof Float64Array);
-  assert.equal(residues.buffer.byteLength, residues.byteLength, 'residues own their buffer');
   assert.notEqual(reals.buffer, imags.buffer);
 });
 

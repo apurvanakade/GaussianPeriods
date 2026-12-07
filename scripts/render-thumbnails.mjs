@@ -10,8 +10,8 @@
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { deflateSync, crc32 } from 'node:zlib';
 import { GALLERY_PRESETS } from '../modules/config.js';
-import { computeGaussianPeriods } from '../modules/gaussian-periods.js';
-import { countDistinctPoints } from '../modules/math-utils.js';
+import { computeGaussianPeriods } from '../compute/gaussian-periods.js';
+import { countDistinctPoints } from '../compute/distinct-points.js';
 import { plotMaxAbs } from '../modules/plot-layout.js';
 import { buildPalette, getColorClass } from '../modules/color-utils.js';
 import { thumbnailPath } from '../modules/home/mosaic.js';
@@ -31,7 +31,7 @@ function parseRgb(color) {
 
 // The plot as SIZE x SIZE RGB bytes, row by row: each point a square in its
 // color class's color, drawn in order of k as the visualizer does.
-function rasterize({ reals, imags }, colorCount) {
+function rasterize({ orbitOf, reals, imags }, colorCount) {
   const side = SIZE * SUPERSAMPLE;
   const point = pointSize(countDistinctPoints(reals, imags), SIZE) * SUPERSAMPLE;
   const drawn = new Uint8Array(side * side * 3);
@@ -39,10 +39,11 @@ function rasterize({ reals, imags }, colorCount) {
   const scale = (PLOT_RADIUS_FRACTION * side) / plotMaxAbs(reals, imags);
   const center = side / 2;
 
-  for (let k = 0; k < reals.length; k++) {
+  for (let k = 0; k < orbitOf.length; k++) {
     const [r, g, b] = palette[getColorClass(k, colorCount)];
-    const x0 = Math.round(center + reals[k] * scale - point / 2);
-    const y0 = Math.round(center - imags[k] * scale - point / 2);
+    const orbit = orbitOf[k];
+    const x0 = Math.round(center + reals[orbit] * scale - point / 2);
+    const y0 = Math.round(center - imags[orbit] * scale - point / 2);
     for (let y = y0; y < y0 + point; y++) {
       if (y < 0 || y >= side) continue;
       for (let x = x0; x < x0 + point; x++) {

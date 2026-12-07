@@ -6,17 +6,20 @@
 // - DOM elements (canvas, inputs, buttons, preset cards): references, not state.
 // - Constants (config.js).
 // - Private working data of a module that nothing else reads: hover-index.js's
-//   hover grid and plot-layout.js's largest |point| (rebuilt when the plot's
-//   arrays are replaced) and worker-manager.js's running job (the worker and
-//   its timeout).
+//   hover grid, plot-layout.js's largest |point| and draw-order.js's list of
+//   the k to draw (rebuilt when the plot's arrays are replaced) and
+//   worker-manager.js's running job (the worker and its timeout).
 
 import { buildPalette } from './color-utils.js';
 
 export function createState() {
   return {
-    // The plot on screen: point k, for k in 0..n-1, is reals[k] + i imags[k].
+    // The plot on screen, as compute/gaussian-periods.js returns it: point k,
+    // for k in 0..n-1, is reals[o] + i imags[o] with o = orbitOf[k], the
+    // number of k's orbit. Every k of one orbit is the same point.
     plot: {
-      reals: new Float64Array(0),
+      orbitOf: new Int32Array(0), // length n
+      reals: new Float64Array(0), // one entry per orbit
       imags: new Float64Array(0),
       current: null, // metadata of the plot on screen: n, w, c, order, distinctCount, factorizations, omegaInverse (no points); null before the first plot
       colorCount: 3, // number of color classes (c)
@@ -112,13 +115,14 @@ export function resetAnimationState(state) {
 
 // Number of points of the plot on screen (n; 0 before the first plot).
 export function pointCount(plot) {
-  return plot.reals.length;
+  return plot.orbitOf.length;
 }
 
-// Show new points (Float64Arrays of the same length: point k is
-// reals[k] + i imags[k]) with c colors: forget the tracked k and rewind the
-// animation. The selection and plot.current are the caller's to set.
-export function resetPlotState(state, { reals, imags }, colorCount) {
+// Show new points (orbitOf, reals and imags as in state.plot) with c colors:
+// forget the tracked k and rewind the animation. The selection and
+// plot.current are the caller's to set.
+export function resetPlotState(state, { orbitOf, reals, imags }, colorCount) {
+  state.plot.orbitOf = orbitOf;
   state.plot.reals = reals;
   state.plot.imags = imags;
   state.plot.trackedK = null;

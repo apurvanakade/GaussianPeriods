@@ -1,8 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { buildPlotInfo, buildStatusText, formatFactorization } from '../modules/plot-info.js';
-import { computeGaussianPeriods } from '../modules/gaussian-periods.js';
-import { countDistinctPoints, factorize } from '../modules/math-utils.js';
+import { computeGaussianPeriods } from '../compute/gaussian-periods.js';
+import { countDistinctPoints } from '../compute/distinct-points.js';
+import { factorize } from '../compute/number-theory.js';
 
 // The worker's factorizations of n, w and w - 1.
 function factorsOf(n, w) {

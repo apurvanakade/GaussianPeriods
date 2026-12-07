@@ -48,11 +48,11 @@ For larger computations, the visualizer now shows a loading placeholder instead 
 - `visualizer.js` / `styles.css`  
   Entry point and styling for the visualizer. `visualizer.js` only connects the modules.
 
-- `worker.js`  
-  Runs the Gaussian period computation off the main thread.
+- `compute/`  
+  The mathematics, apart from the pages: the Gaussian periods (`gaussian-periods.js`), the count of distinct points (`distinct-points.js`), gcd, inverses and factorizations (`number-theory.js`), and the worker that runs them off the main thread (`worker.js`). [compute/README.md](compute/README.md) explains the computation and why it takes about `n` steps.
 
 - `modules/`  
-  The modules. `modules/home/` holds the home page's: the mosaic's tiles (`mosaic.js`), the live tile (`live-plot.js`) and how a plot is fitted into a tile (`tile-plot.js`). The live tile uses `animation-loop.js`, which runs an animation only while its canvas is on screen and the tab is visible, and not when the reader prefers reduced motion, and `canvas-resolution.js`, which sizes a canvas for the screen's pixel density. The rest are the visualizer's, each owning one part of it: plotting from the inputs (`plotting.js`), input checks (`validation.js`), the plot's metadata and status text (`plot-info.js`), the color strip (`color-filter.js`), the animation, k tracking, zoom controls, pan and zoom gestures on the canvas (`canvas-gestures.js`), display options, the preset gallery, downloads (`export.js`), keyboard shortcuts, the tooltip and the point under the pointer (`hover-index.js`), browser history and the URL format (`url-state.js`), drawing (`canvas-renderer.js`, with `plot-layout.js` placing the points and `canvas-theme.js` reading its colors from `styles.css`), state, the Gaussian period computation, math helpers, viewport logic, and the limits, defaults and presets (`config.js`). `visualizer.js` finds the canvas and hands it to the modules that need it; no module touches the page when it is imported.
+  The pages' modules; none of the mathematics is here. `modules/home/` holds the home page's: the mosaic's tiles (`mosaic.js`), the live tile (`live-plot.js`) and how a plot is fitted into a tile (`tile-plot.js`). The live tile uses `animation-loop.js`, which runs an animation only while its canvas is on screen and the tab is visible, and not when the reader prefers reduced motion, and `canvas-resolution.js`, which sizes a canvas for the screen's pixel density. The rest are the visualizer's, each owning one part of it: plotting from the inputs (`plotting.js`), input checks (`validation.js`), the plot's metadata and status text (`plot-info.js`), the color strip (`color-filter.js`), the animation, k tracking, zoom controls, pan and zoom gestures on the canvas (`canvas-gestures.js`), display options, the preset gallery, downloads (`export.js`), keyboard shortcuts, the tooltip and the point under the pointer (`hover-index.js`), browser history and the URL format (`url-state.js`), drawing (`canvas-renderer.js`, with `plot-layout.js` placing the points, `draw-order.js` choosing the one point drawn for each orbit, and `canvas-theme.js` reading its colors from `styles.css`), state, starting the worker (`worker-manager.js`), viewport logic, and the defaults and presets (`config.js`). `visualizer.js` finds the canvas and hands it to the modules that need it; no module touches the page when it is imported.
 
 - `test/` / `package.json`  
   Unit tests for the pure functions, run with `npm test` (Node's built-in `node --test`; Node 24), plus ESLint and Prettier as development tools. See [CONTRIBUTING.md](CONTRIBUTING.md).
@@ -106,7 +106,7 @@ If an input is invalid, the visualizer explains the issue in the summary panel.
 
 The visualizer started as a single script and has been split into smaller modules so the rendering logic, event handling, computation, and state management are easier to reason about independently.
 
-That makes it easier to keep experimenting with the interface without turning the math code into a mess.
+The mathematics is in `compute/` and the interface in `modules/`: `compute/` imports nothing from the pages, so the computation can be read, tested and run on its own.
 
 ## Deployment
 

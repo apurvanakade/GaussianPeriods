@@ -53,21 +53,22 @@ export function pngCanvas(light, { canvas: pageCanvas, createCanvas, state: appS
   return out;
 }
 
-// CSV text of a plot's points (state.plot's reals, imags and colorCount): a
+// CSV text of a plot's points (state.plot's orbitOf, reals, imags and colorCount): a
 // header row, then one row per point in order of k (k, real part, imaginary
 // part, color class), every cell quoted. An empty selectedColors keeps every
 // point; otherwise only those classes.
-export function buildCsv({ reals, imags, colorCount }, selectedColors) {
+export function buildCsv({ orbitOf, reals, imags, colorCount }, selectedColors) {
   const rows = [['k', 'Real Part', 'Imaginary Part', 'Color']];
   const showAll = selectedColors.size === 0;
 
-  for (let k = 0; k < reals.length; k++) {
+  for (let k = 0; k < orbitOf.length; k++) {
     const color = getColorClass(k, colorCount);
 
     // Only include points if showing all colors or if this color is selected
     if (!showAll && !selectedColors.has(color)) continue;
 
-    rows.push([k, reals[k].toFixed(10), imags[k].toFixed(10), color]);
+    const orbit = orbitOf[k];
+    rows.push([k, reals[orbit].toFixed(10), imags[orbit].toFixed(10), color]);
   }
 
   return rows.map((row) => row.map((cell) => `"${cell}"`).join(',')).join('\n');

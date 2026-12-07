@@ -83,7 +83,8 @@ function updateTracking() {
 
   const { k, error } = parseTrackedK(ui.kInput.value, pointCount(plot));
   plot.trackedK = error ? null : k;
-  readout.textContent = error || describePoint(plot.reals[k], plot.imags[k]);
+  const orbit = plot.orbitOf[k];
+  readout.textContent = error || describePoint(plot.reals[orbit], plot.imags[orbit]);
   readout.classList.toggle('is-error', Boolean(error));
   readout.hidden = false;
   redraw();
