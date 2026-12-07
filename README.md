@@ -6,6 +6,7 @@ It includes:
 
 - a home page that is the gallery: a wall of example plots, each opening in the visualizer
 - an interactive visualizer for plotting and inspecting points
+- an About page: who makes the site, and the papers it builds on
 
 The goal is simple: make a fairly abstract number-theory object feel concrete, explorable, and a little beautiful.
 
