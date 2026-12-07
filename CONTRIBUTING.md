@@ -1,6 +1,6 @@
 # Contributing
 
-The site is plain HTML, CSS and ES modules with no build step. GitHub Pages serves the repository root as it is.
+The site is plain HTML, CSS and ES modules. GitHub Pages serves the repository root as it is, so nothing is built when the site is deployed. The gallery and the visualizer are hand-written; the prose pages (About) are written in [Quarto](https://quarto.org) and their rendered HTML is committed (see [Prose pages](#prose-pages-quarto)).
 
 ## Run it locally
 
@@ -39,10 +39,28 @@ Tests are `test/<module>.test.js` (and `test/pages.test.js` for the pages' share
 
 - Code that can run without a page (the computation, the math helpers, input checks, plot metadata) lives in its own module under `modules/` and should have unit tests.
 - No module touches the page when it is imported. `visualizer.js` and `home.js` find the page's elements and hand them to the modules. `theme.js` is a classic script in `<head>` that applies the saved theme before the page renders.
-- Every page has the same navbar markup (only `aria-current="page"` moves) and loads `site.css`, which styles it, before its own stylesheet. A new page copies the navbar; a new navbar button goes into every page.
+- Every page has the same navbar markup (only `aria-current="page"` moves) and loads `navbar.css`, which styles it. The hand-written pages load `site.css` (the reset and the base colors and type), then `navbar.css`, then their own stylesheet. A new hand-written page copies the navbar; a new navbar button goes into every page and into `_pages/navbar.html`.
 - `worker.js` runs `modules/gaussian-periods.js`, `modules/math-utils.js` and `modules/config.js` in a module worker, so those may use only globals that browsers, workers and Node share (no `window` or `document`). If `worker.js` gains an import, add the module to `workerModules` in `eslint.config.js`.
 - Limits, defaults and the gallery presets live in `modules/config.js`. The home page's mosaic is built from those presets, and its live tile draws every one with n up to `LIVE_TILE_MAX_N` (`modules/home/mosaic.js`): a new preset that small joins the live tile on its own. A new preset needs its tile image, which the mosaic and the visualizer's Examples panel both show: run `node scripts/render-thumbnails.mjs`, which draws the missing ones into `images/thumbs/`.
 - The visualizer's canvas colors (background, axes, grid, tracked ring, box zoom) are CSS custom properties in `styles.css`, read by `modules/canvas-theme.js`. Point colors come from `buildPalette` in `modules/color-utils.js`. The light PNG download (for printing) has its own colors, the `--canvas-export-light-*` properties, and draws the points with `buildPalette` at `LIGHT_EXPORT_PALETTE_VALUE` (the same hues, darker).
+
+## Prose pages (Quarto)
+
+The pages that are mostly text and mathematics are Quarto documents: `about.qmd` becomes `about.html` beside it. `_quarto.yml` lists them under `render`.
+
+You need Quarto 1.11.9, the version CI uses. After editing a `.qmd` file, `references.bib`, `_quarto.yml` or anything in `_pages/`, run:
+
+```sh
+quarto render
+```
+
+and commit the changed `.qmd` together with what the render wrote: the `.html` page and `site_libs/`. CI renders again and fails if the committed files differ.
+
+- `_pages/` holds what the Quarto pages share: `navbar.html` (the site's navbar), `head.html` (loads `theme.js` and `navbar.css`, and keeps Quarto's light and dark stylesheets in step with `theme.js`), and `theme-dark.scss` / `theme-light.scss` with `_page.scss` (the site's colors and the page layout).
+- The look comes from the [mathviz](https://github.com/apurvanakade/mathviz) Quarto theme, installed in `_extensions/`. Update it with `quarto update extension apurvanakade/mathviz`, then render.
+- Never edit a rendered `.html` page, `site_libs/` or `_extensions/` by hand.
+- A new page: add `<name>.qmd`, list it under `render` in `_quarto.yml` and in `QUARTO_PAGES` in `test/pages.test.js`. Its navbar marks About as the current page unless it gets a navbar button of its own.
+- `references.bib` is the bibliography. The About page lists every entry in it.
 
 ## Git blame
 

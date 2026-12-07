@@ -1,0 +1,42 @@
+# The site's prose pages are written in Quarto: each *.qmd listed under
+# `render` becomes an *.html file beside it, which is committed (GitHub Pages
+# serves the repository as it is). The gallery (index.html) and the visualizer
+# are hand-written and Quarto leaves them alone. See CONTRIBUTING.md.
+project:
+  type: website
+  output-dir: .
+  render:
+    - about.qmd
+
+website:
+  title: 'Gaussian Periods'
+  search: false
+  page-footer: '&copy; 2026 Gaussian Periods Visualizer.'
+
+bibliography: references.bib
+
+# mathviz (https://github.com/apurvanakade/mathviz) is used for its Quarto
+# theme and its fonts only: no apps, so neither its stylesheet nor Plotly.
+filters:
+  - mathviz
+mathviz:
+  css: false
+  plotly: false
+  # Inter + JetBrains Mono from site_libs/ (the theme names them).
+  fonts: true
+
+format:
+  html:
+    # Dark first: it is the site's default (theme.js). mathviz's theme, then
+    # the site's colors and layout.
+    theme:
+      dark: [_extensions/apurvanakade/mathviz/theme/mathviz-dark.scss, _pages/theme-dark.scss]
+      light: [_extensions/apurvanakade/mathviz/theme/mathviz-light.scss, _pages/theme-light.scss]
+    # theme.js, the bridge from it to Quarto's color schemes, and navbar.css.
+    include-in-header: _pages/head.html
+    include-before-body: _pages/navbar.html
+    grid:
+      body-width: 680px
+    callout-icon: false
+    anchor-sections: true
+    link-external-newwindow: true

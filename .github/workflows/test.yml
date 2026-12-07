@@ -19,3 +19,14 @@ jobs:
       - run: npm run lint
       - run: npm run format:check
       - run: npm test
+
+  # The Quarto pages' rendered HTML is committed: render again and compare.
+  quarto:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: quarto-dev/quarto-actions/setup@v2
+        with:
+          version: 1.11.9
+      - run: quarto render
+      - run: git diff --exit-code

@@ -1,0 +1,192 @@
+/* The navbar, on every page and in both themes (theme.js sets data-theme on
+   <html>). The hand-written pages load it after site.css; the Quarto pages load
+   it on top of Bootstrap, which has a .navbar and a .nav-link of its own, so
+   every rule here sets all it needs and leans on neither stylesheet. */
+
+:root {
+  /* The fixed navbar's height: pages start their content below it. */
+  --nav-height: 4.5rem;
+}
+
+.navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  display: block;
+  width: 100%;
+  padding: 1rem 0;
+  font-family: Georgia, 'Times New Roman', serif;
+  line-height: 1.6;
+  background: rgba(0, 0, 0, 0.95);
+  border-bottom: 1px solid #333;
+  z-index: 1000;
+}
+
+.nav-container {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.navbar .logo {
+  color: #fff;
+  font-size: 1.3rem;
+  font-weight: 400;
+  letter-spacing: 0.15em;
+  text-decoration: none;
+}
+
+/* The navbar's buttons: links to the pages, then the theme toggle. The
+   selectors carry .navbar so a page's own button and link rules don't reach
+   them. */
+.navbar .nav-link,
+.navbar .theme-toggle {
+  width: 7rem;
+  height: 2.35rem;
+  margin: 0;
+  padding: 0.4rem 0.65rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #666;
+  border-radius: 4px;
+  background: transparent;
+  color: #fff;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: normal;
+  text-decoration: none;
+  text-transform: none;
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+
+.navbar .nav-link:hover {
+  color: #ccc;
+  border-color: #999;
+}
+
+.navbar .nav-link[aria-current='page'] {
+  border-color: #fff;
+}
+
+.navbar .theme-toggle {
+  border-color: #888;
+  background: #111;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.navbar .theme-toggle:hover,
+.navbar .theme-toggle:active {
+  color: #aaa;
+  border-color: #444;
+  background: transparent;
+}
+
+.navbar a:focus-visible,
+.navbar button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+/* Narrow screens: the title above the buttons. */
+@media (max-width: 560px) {
+  :root {
+    --nav-height: 6.5rem;
+  }
+
+  .navbar {
+    padding: 0.7rem 0;
+  }
+
+  .nav-container {
+    padding: 0 1rem;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+
+  .nav-actions {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .navbar .nav-link,
+  .navbar .theme-toggle {
+    width: min(7rem, calc((100vw - 4.25rem) / 4));
+  }
+}
+
+@media (max-width: 480px) {
+  :root {
+    --nav-height: 5.5rem;
+  }
+
+  .navbar .logo {
+    font-size: 0.9rem;
+    letter-spacing: 0.06em;
+  }
+
+  .nav-actions {
+    gap: 0.4rem;
+  }
+
+  .navbar .nav-link,
+  .navbar .theme-toggle {
+    width: min(5.4rem, calc((100vw - 3.2rem) / 4));
+    height: 2rem;
+    padding: 0.3rem 0.4rem;
+    font-size: 0.72rem;
+  }
+}
+
+/* Light theme. */
+html[data-theme='light'] .navbar {
+  background: rgba(244, 241, 232, 0.96);
+  border-bottom-color: #d5d0c4;
+}
+
+html[data-theme='light'] .navbar .logo {
+  color: #1c1a17;
+}
+
+html[data-theme='light'] .navbar .nav-link {
+  color: #27241f;
+  border-color: #aaa397;
+}
+
+html[data-theme='light'] .navbar .nav-link:hover {
+  color: #000;
+  border-color: #6e685e;
+}
+
+html[data-theme='light'] .navbar .nav-link[aria-current='page'] {
+  border-color: #1c1a17;
+}
+
+html[data-theme='light'] .navbar .theme-toggle {
+  color: #161411;
+  border-color: #777064;
+  background: #e8e3d8;
+}
+
+html[data-theme='light'] .navbar .theme-toggle:hover,
+html[data-theme='light'] .navbar .theme-toggle:active {
+  color: #5d574e;
+  border-color: #bcb5a8;
+  background: transparent;
+}

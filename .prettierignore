@@ -3,3 +3,9 @@ images/
 package-lock.json
 CNAME
 LICENSE
+# Written by Quarto: the rendered pages, their libraries, and the installed
+# extension.
+about.html
+site_libs/
+_extensions/
+.quarto/

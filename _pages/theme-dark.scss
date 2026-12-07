@@ -1,0 +1,14 @@
+// The Quarto pages' own layer over mathviz's dark theme (see _quarto.yml):
+// the page colors of the hand-written pages (site.css), and the layout rules
+// both schemes share.
+
+/*-- scss:defaults --*/
+
+$vm-bg: #000;
+$vm-text: #f2f0ea;
+// 16px, as on the hand-written pages: navbar.css is sized in rem.
+$vm-font-size-root: 16px;
+
+/*-- scss:rules --*/
+
+@import 'page';
