@@ -20,7 +20,9 @@ jobs:
       - run: npm run format:check
       - run: npm test
 
-  # The Quarto pages' rendered HTML is committed: render again and compare.
+  # The Quarto pages still render. (The committed output can't be compared
+  # with this one byte for byte: Quarto names its stylesheets by a hash that
+  # differs from one platform to another.)
   quarto:
     runs-on: ubuntu-latest
     steps:
@@ -29,4 +31,3 @@ jobs:
         with:
           version: 1.11.9
       - run: quarto render
-      - run: git diff --exit-code

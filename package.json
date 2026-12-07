@@ -6,7 +6,8 @@
     "test": "node --test",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "pages": "node -e \"fs.rmSync('site_libs', { recursive: true, force: true })\" && quarto render"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

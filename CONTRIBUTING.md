@@ -28,6 +28,7 @@ npm ci
 | `npm run lint`         | ESLint, including `no-unused-vars`                   |
 | `npm run format:check` | Checks the files' formatting (see `.prettierignore`) |
 | `npm run format`       | Formats the files with Prettier                      |
+| `npm run pages`        | Renders the Quarto pages (needs Quarto)              |
 
 CI runs `lint`, `format:check` and `test` on every push and pull request. Run them before you open a pull request.
 
@@ -51,13 +52,16 @@ The pages that are mostly text and mathematics are Quarto documents: `about.qmd`
 You need Quarto 1.11.9, the version CI uses. After editing a `.qmd` file, `references.bib`, `_quarto.yml` or anything in `_pages/`, run:
 
 ```sh
-quarto render
+npm run pages
 ```
 
-and commit the changed `.qmd` together with what the render wrote: the `.html` page and `site_libs/`. CI renders again and fails if the committed files differ.
+It empties `site_libs/` and runs `quarto render`. Commit the changed sources together with what the render wrote: the `.html` page and `site_libs/`. Quarto names its stylesheets by a hash that differs between platforms, so a render on another machine may rename two files in `site_libs/bootstrap/`; commit that too.
+
+CI checks that the pages render, and `npm test` checks that every `site_libs/` file a committed page loads is committed.
 
 - `_pages/` holds what the Quarto pages share: `navbar.html` (the site's navbar), `head.html` (loads `theme.js` and `navbar.css`, and keeps Quarto's light and dark stylesheets in step with `theme.js`), and `theme-dark.scss` / `theme-light.scss` with `_page.scss` (the site's colors and the page layout).
-- The look comes from the [mathviz](https://github.com/apurvanakade/mathviz) Quarto theme, installed in `_extensions/`. Update it with `quarto update extension apurvanakade/mathviz`, then render.
+- The look comes from the [mathviz](https://github.com/apurvanakade/mathviz) Quarto theme, installed in `_extensions/`. Update it with `quarto update extension apurvanakade/mathviz`, then `npm run pages`.
+- `.nojekyll` tells GitHub Pages to serve the files as they are. Without it Pages runs Jekyll, which would read a `.qmd` file's front matter and try to process the page.
 - Never edit a rendered `.html` page, `site_libs/` or `_extensions/` by hand.
 - A new page: add `<name>.qmd`, list it under `render` in `_quarto.yml` and in `QUARTO_PAGES` in `test/pages.test.js`. Its navbar marks About as the current page unless it gets a navbar button of its own.
 - `references.bib` is the bibliography. The About page lists every entry in it.

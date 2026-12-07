@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 
 // Each hand-written page and the stylesheet of its own.
 const PAGES = [
@@ -69,6 +69,16 @@ test('each Quarto page loads theme.js, then navbar.css, and not site.css', () =>
     assert.ok(theme >= 0 && navbarCss > theme, `${file} loads theme.js, then navbar.css`);
     assert.ok(navbarCss > html.lastIndexOf('site_libs/bootstrap/'), `${file}: after Bootstrap`);
     assert.doesNotMatch(html, /href="site\.css"/, `${file} does not load site.css`);
+  }
+});
+
+test('every site_libs file a Quarto page loads is in the repository', () => {
+  for (const file of QUARTO_PAGES) {
+    const loaded = [...read(file).matchAll(/(?:href|src)="(site_libs\/[^"]+)"/g)].map((m) => m[1]);
+    assert.ok(loaded.length > 0, `${file} loads site_libs files`);
+    for (const path of loaded) {
+      assert.ok(existsSync(new URL(`../${path}`, import.meta.url)), `${file}: ${path}`);
+    }
   }
 });
 
