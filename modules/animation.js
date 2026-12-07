@@ -49,7 +49,15 @@ export function initAnimation({ redraw: requestRedraw }) {
   ui.progress.addEventListener('input', seekFromProgress);
   ui.progress.addEventListener('change', endSeek);
   ui.speedSlider.addEventListener('input', setSpeedFromSlider);
-  ui.speedValue.textContent = speedLabel(state.animation.speed);
+  showSpeed(state.animation.speed);
+}
+
+// Show the speed on the slider's label and, since the slider's value is an
+// exponent, as the slider's aria-valuetext for screen readers.
+function showSpeed(speed) {
+  const label = speedLabel(speed);
+  ui.speedValue.textContent = label;
+  ui.speedSlider.setAttribute('aria-valuetext', label);
 }
 
 // Make the controls show state.animation and the plot's size: Play or Pause,
@@ -174,7 +182,7 @@ function endSeek() {
 function setSpeedFromSlider() {
   const { animation } = state;
   animation.speed = speedFromSlider(parseFloat(ui.speedSlider.value));
-  ui.speedValue.textContent = speedLabel(animation.speed);
+  showSpeed(animation.speed);
 
   // Carry on from the current point at the new speed.
   if (animation.k > 0) seek(animation.k);
