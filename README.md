@@ -1,115 +1,96 @@
 # Gaussian Periods Visualizer
 
-Gaussian Periods Visualizer is a small static web project for exploring Gaussian periods in the complex plane.
+Plot Gaussian periods in the complex plane, at **[www.gaussianperiods.com](http://www.gaussianperiods.com/)**.
 
-It includes:
+<p>
+  <a href="http://www.gaussianperiods.com/visualizer.html?n=91205&w=39626&c=5"><img src="images/thumbs/gaussian-period-n91205-w39626-c5.png" width="32%" alt="Plot for n = 91205, ω = 39626: interlocking ellipses"></a>
+  <a href="http://www.gaussianperiods.com/visualizer.html?n=52059&w=766&c=7"><img src="images/thumbs/gaussian-period-n52059-w766-c7.png" width="32%" alt="Plot for n = 52059, ω = 766: a three-pointed shape"></a>
+  <a href="http://www.gaussianperiods.com/visualizer.html?n=255255&w=254&c=7"><img src="images/thumbs/gaussian-period-n255255-w254-c7.png" width="32%" alt="Plot for n = 255255, ω = 254: a ringed disc with rays"></a>
+</p>
 
-- a home page that is the gallery: a wall of example plots, each opening in the visualizer
-- an interactive visualizer for plotting and inspecting points
-- an About page: who makes the site, and the papers it builds on
+## The math
 
-The goal is simple: make a fairly abstract number-theory object feel concrete, explorable, and a little beautiful.
+Pick integers `n` and `ω` with no common factor. For each `k` from `0` to `n - 1`, plot
 
-## What You Can Do
+$$\eta(k) = \sum_{r \in \langle \omega \rangle} e^{2\pi i k r / n}$$
 
-- Plot Gaussian periods from your own `n`, `ω`, and `colors` values
-- Pan, zoom, box-zoom, and reset the view
-- Hover over points to inspect coordinates
-- Track a specific `k`: switch tracking on, type `k`, and its point is ringed and its coordinates shown
-- Animate the plot in order of k: a run takes 8 seconds whatever n is, or 0.5 to 64 seconds with the speed slider; play, pause, stop, or drag the progress bar to any point
-- Read the summary: the prime factorizations of `N`, `ω`, `ω - 1` and `colors`, and the order of `ω`
-- Filter the view by color groups using the preview strip
-- Download the current plot as a PNG, as shown or on a white background for printing
-- Download the computed data as a CSV
-- Share a state through URL parameters
+where the sum runs over the powers of `ω` mod `n`. The point is colored by `k` mod `colors`.
 
-For larger computations, the visualizer now shows a loading placeholder instead of leaving the canvas blank, so it feels clearer when work is in progress.
+## Using the visualizer
 
-## Project Layout
+Enter `n`, `ω` and `colors`, then press **Plot**.
 
-- `index.html`  
-  The home page: a mosaic of the gallery's plots, led by a live tile that draws one plot after another.
+| Input    | Allowed values              |
+| -------- | --------------------------- |
+| `n`      | 2 to 20,000,000             |
+| `ω`      | at least 1, coprime to `n`  |
+| `colors` | a divisor of `n`, below `n` |
 
-- `visualizer.html`  
-  The main interactive plotting interface.
+| To                  | Do this                                  |
+| ------------------- | ---------------------------------------- |
+| Plot                | Enter in `n`, `ω` or `colors`            |
+| Pan                 | drag                                     |
+| Zoom                | scroll or pinch                          |
+| Zoom into a box     | the toolbar's box-zoom button, then drag |
+| Zoom out            | right-click                              |
+| Reset the view      | double-click                             |
+| Inspect a point     | hover                                    |
+| Step through colors | left and right arrows                    |
 
-- `about.qmd` / `about.html`  
-  The About page, written in [Quarto](https://quarto.org); `about.html` is its rendered output. `_quarto.yml`, `_pages/`, `_extensions/`, `site_libs/` and `references.bib` belong to the Quarto pages. See [CONTRIBUTING.md](CONTRIBUTING.md).
+You can also:
 
-- `navbar.css`  
-  The navbar, in both themes. Every page loads it.
+- follow the point of one `k`
+- animate the plot in order of `k`: 8 seconds, or 0.5 to 64 with the speed slider; play, pause, stop or scrub
+- show only some colors
+- see the factorizations of `n`, `ω`, `ω - 1` and `colors`, and the order of `ω`
+- download the plot (PNG, optionally on white) or the data (CSV)
+- share a plot by copying its URL
 
-- `site.css`  
-  Styling the hand-written pages share: the reset and the page's base colors and type, in both themes. Each loads it before `navbar.css` and its own stylesheet.
+## Run it locally
 
-- `home.js` / `home.css`  
-  Entry point and styling for the home page. `home.js` builds the mosaic's tiles from the presets in `modules/config.js` and starts the live tile, both in `modules/home/`.
+```sh
+python3 -m http.server 8000
+```
 
-- `visualizer.js` / `styles.css`  
-  Entry point and styling for the visualizer. `visualizer.js` only connects the modules.
+Then open <http://localhost:8000/>. Opening the HTML files from disk does not work.
 
-- `compute/`  
-  The mathematics, apart from the pages: the Gaussian periods (`gaussian-periods.js`), the count of distinct points (`distinct-points.js`), gcd, inverses and factorizations (`number-theory.js`), and the worker that runs them off the main thread (`worker.js`). [compute/README.md](compute/README.md) explains the computation and why it takes about `n` steps.
+## How the code fits together
 
-- `modules/`  
-  The pages' modules; none of the mathematics is here. `modules/home/` holds the home page's: the mosaic's tiles (`mosaic.js`), the live tile (`live-plot.js`) and how a plot is fitted into a tile (`tile-plot.js`). The live tile uses `animation-timing.js`, the visualizer's count of the points shown at each moment of a run, and `animation-loop.js`, which runs an animation only while its canvas is on screen and the tab is visible, and not when the reader prefers reduced motion, and `canvas-resolution.js`, which sizes a canvas for the screen's pixel density. The rest are the visualizer's, each owning one part of it: plotting from the inputs (`plotting.js`), input checks (`validation.js`), the plot's metadata and status text (`plot-info.js`), the color strip (`color-filter.js`), the animation, k tracking, zoom controls, pan and zoom gestures on the canvas (`canvas-gestures.js`), display options, the preset gallery, downloads (`export.js`), keyboard shortcuts, the tooltip and the point under the pointer (`hover-index.js`), browser history and the URL format (`url-state.js`), drawing (`canvas-renderer.js`, with `plot-layout.js` placing the points, `draw-order.js` choosing the one point drawn for each orbit, and `canvas-theme.js` reading its colors from `styles.css`), state, starting the worker (`worker-manager.js`), viewport logic, and the defaults and presets (`config.js`). `visualizer.js` finds the canvas and hands it to the modules that need it; no module touches the page when it is imported.
+```mermaid
+flowchart TD
+  subgraph pages["Pages"]
+    home["Home page<br>index.html, home.js"]
+    vis["Visualizer<br>visualizer.html, visualizer.js"]
+  end
 
-- `test/` / `package.json`  
-  Unit tests for the pure functions, run with `npm test` (Node's built-in `node --test`; Node 24), plus ESLint and Prettier as development tools. See [CONTRIBUTING.md](CONTRIBUTING.md).
+  subgraph ui["modules/"]
+    tiles["home/<br>mosaic and live tile"]
+    controls["Controls<br>zoom, colors, animation,<br>k tracking, keyboard"]
+    plotting["plotting.js<br>input to plot"]
+    draw["canvas-renderer.js<br>drawing"]
+    state["state.js<br>current plot"]
+    wm["worker-manager.js"]
+  end
 
-- `scripts/render-thumbnails.mjs`  
-  Draws the mosaic's tile image for each preset into `images/thumbs/`. Run `node scripts/render-thumbnails.mjs` after adding a preset.
+  subgraph compute["compute/ (web worker)"]
+    worker["worker.js"]
+    math["Periods, distinct points,<br>number theory"]
+  end
 
-- `images/`  
-  The tile images (`thumbs/`) that the home page's mosaic and the visualizer's Examples panel show, the favicon/title image, and UI assets.
+  home --> tiles
+  vis --> plotting
+  vis --> controls
+  vis --> draw
+  controls --> state
+  plotting --> state
+  draw -. reads .-> state
+  plotting --> wm
+  tiles --> wm
+  wm <-->|messages| worker
+  worker --> math
+```
 
-## Quick Start
+## More
 
-The gallery and the visualizer need no build step. (The About page is rendered with Quarto, and its output is committed.)
-
-1. Serve the folder with a local server (for example `python3 -m http.server`), then open `index.html` to browse the gallery, or `visualizer.html` directly.
-2. Enter values for:
-   - `n`
-   - `ω`
-   - `colors`
-3. Click `Plot`.
-
-The pages load ES modules, which browsers do not load from `file://` URLs, so opening the HTML files directly from disk does not work.
-
-To run the tests, lint and formatter, see [CONTRIBUTING.md](CONTRIBUTING.md).
-
-## Input Notes
-
-- `n` should be an integer with `2 <= n <= 20,000,000` (larger plots need more memory than a browser tab has)
-- `ω` should be an integer with `ω >= 1`
-- `ω` must be coprime to `n`
-- `colors` must be a positive proper divisor of `n`
-
-If an input is invalid, the visualizer explains the issue in the summary panel.
-
-## Interaction Cheatsheet
-
-- Drag: pan
-- Scroll or pinch: zoom
-- Double-click: reset view
-- Right-click: zoom out
-- Hover: inspect a nearby point
-- Enter (in n / ω / colors): plot
-- Left/right arrows: move through selected color groups
-
-## A Few Nice Touches
-
-- The favicon/title image is now circular with real transparency
-- The status area in the visualizer has been restyled to fit the rest of the app better
-
-## Why It’s Organized This Way
-
-The visualizer started as a single script and has been split into smaller modules so the rendering logic, event handling, computation, and state management are easier to reason about independently.
-
-The mathematics is in `compute/` and the interface in `modules/`: `compute/` imports nothing from the pages, so the computation can be read, tested and run on its own.
-
-## Deployment
-
-The site is static and works well with GitHub Pages.
-
-If a Pages deployment fails even though the build succeeds, it may be a GitHub-side deployment issue rather than a problem in the site itself. In that case, re-running the deployment is often enough.
+- [How the periods are computed](compute/README.md)
+- [Contributing](CONTRIBUTING.md): files, tests, conventions

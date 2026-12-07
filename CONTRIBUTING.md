@@ -2,6 +2,34 @@
 
 The site is plain HTML, CSS and ES modules. GitHub Pages serves the repository root as it is, so nothing is built when the site is deployed. The gallery and the visualizer are hand-written; the prose pages (About) are written in [Quarto](https://quarto.org) and their rendered HTML is committed (see [Prose pages](#prose-pages-quarto)).
 
+## How to contribute
+
+Direct pushes to `main` are not accepted. Instead:
+
+1. Fork the repository.
+2. Make your change on a branch in your fork.
+3. Run the [checks](#checks).
+4. Open a pull request into `main`.
+
+We highly recommend writing code with an AI assistant that follows the project's specifications in [CLAUDE.md](CLAUDE.md).
+
+## Layout
+
+The [README](README.md#how-the-code-fits-together) has a diagram of how the parts connect.
+
+| Path                                                    | What is there                                             |
+| ------------------------------------------------------- | --------------------------------------------------------- |
+| `index.html`, `home.js`, `home.css`                     | Home page: a mosaic of example plots, led by a live tile  |
+| `visualizer.html`, `visualizer.js`, `styles.css`        | The visualizer; `visualizer.js` only connects the modules |
+| `site.css`, `navbar.css`, `theme.js`                    | Shared styling and the light/dark theme                   |
+| `compute/`                                              | The mathematics ([compute/README.md](compute/README.md))  |
+| `modules/`                                              | The pages' code; see each file's opening comment          |
+| `about.qmd`, `_quarto.yml`, `_pages/`, `references.bib` | Sources of the [prose pages](#prose-pages-quarto)         |
+| `about.html`, `site_libs/`, `_extensions/`              | Rendered or installed by Quarto                           |
+| `images/`                                               | Tile images (`thumbs/`), favicon and UI assets            |
+| `scripts/render-thumbnails.mjs`                         | Draws the tile images                                     |
+| `test/`                                                 | Unit tests                                                |
+
 ## Run it locally
 
 Serve the folder with any static server, for example:
@@ -38,14 +66,36 @@ Tests are `test/<module>.test.js` (and `test/pages.test.js` for the pages' share
 
 ## Conventions
 
-- The mathematics lives in `compute/`: the periods, the count of distinct points, the number theory, and the worker that runs them. A module there imports only other `compute/` modules and uses no page (`test/compute.test.js` checks both), so it runs in the worker, in Node and on a page. A change to how something is computed updates `compute/README.md`, which explains the method to the site's readers.
-- The computation returns one point per orbit of multiplication by ω, and the orbit of each `k` (`orbitOf`): point `k` is `reals[orbitOf[k]] + i * imags[orbitOf[k]]`. Code that draws or lists points reads them this way.
-- Other code that can run without a page (input checks, plot metadata, layout) lives in its own module under `modules/` and should have unit tests.
-- No module touches the page when it is imported. `visualizer.js` and `home.js` find the page's elements and hand them to the modules. `theme.js` is a classic script in `<head>` that applies the saved theme before the page renders.
-- Every page has the same navbar markup (only `aria-current="page"` moves) and loads `navbar.css`, which styles it. The hand-written pages load `site.css` (the reset and the base colors and type), then `navbar.css`, then their own stylesheet. The navbar ends with a link to the repository on GitHub and the theme switch. A new hand-written page copies the navbar; a new navbar button goes into every page and into `_pages/navbar.html`.
-- ESLint gives `compute/` only the globals that browsers, workers and Node share (no `window` or `document`), and `compute/worker.js` the worker's.
-- Defaults and the gallery presets live in `modules/config.js`; the largest `n`, `MAX_N`, is in `compute/gaussian-periods.js`. The home page's mosaic is built from those presets, and its live tile draws every one with n up to `LIVE_TILE_MAX_N` (`modules/home/mosaic.js`): a new preset that small joins the live tile on its own. A new preset needs its tile image, which the mosaic and the visualizer's Examples panel both show: run `node scripts/render-thumbnails.mjs`, which draws the missing ones into `images/thumbs/`.
-- The visualizer's canvas colors (background, axes, grid, tracked ring, box zoom) are CSS custom properties in `styles.css`, read by `modules/canvas-theme.js`. Point colors come from `buildPalette` in `modules/color-utils.js`. The light PNG download (for printing) has its own colors, the `--canvas-export-light-*` properties, and draws the points with `buildPalette` at `LIGHT_EXPORT_PALETTE_VALUE` (the same hues, darker).
+### Computation (`compute/`)
+
+- All the mathematics goes here.
+- Import only other `compute/` modules and never touch a page, so the code runs in the worker, in Node and on a page. `test/compute.test.js` and ESLint's globals enforce this.
+- Results hold one point per orbit of multiplication by ω. Point `k` is `reals[orbitOf[k]] + i * imags[orbitOf[k]]`.
+- If you change how something is computed, update [compute/README.md](compute/README.md).
+
+### Modules
+
+- Importing a module must not touch the page: `visualizer.js` and `home.js` find the elements and pass them in.
+- Code that can run without a page (input checks, plot metadata, layout) gets its own module and unit tests.
+
+### Navbar and styles
+
+- Every page has the same navbar markup; only `aria-current="page"` moves.
+- To change it, edit every hand-written page and `_pages/navbar.html`.
+- Stylesheets load in this order: `site.css`, `navbar.css`, the page's own.
+- `theme.js` stays a classic script in `<head>`, so the saved theme applies before the page renders.
+
+### Colors
+
+- Canvas colors are CSS custom properties in `styles.css`, read by `modules/canvas-theme.js`.
+- Point colors come from `buildPalette` in `modules/color-utils.js`.
+- The light PNG download uses the `--canvas-export-light-*` properties and darker point colors (`LIGHT_EXPORT_PALETTE_VALUE`).
+
+### Presets
+
+- Presets and defaults are in `modules/config.js`; the largest `n` (`MAX_N`) is in `compute/gaussian-periods.js`.
+- After adding a preset, run `node scripts/render-thumbnails.mjs` to draw its tile image.
+- Presets with `n` up to `LIVE_TILE_MAX_N` (`modules/home/mosaic.js`) also appear in the home page's live tile.
 
 ## Prose pages (Quarto)
 
