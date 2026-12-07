@@ -86,8 +86,8 @@ test('buildStatusText lists the metadata, one line each', () => {
       'ω - 1 = 5^3 · 317',
       'colors = 5 (prime)',
       'ord_N(ω): 4',
-      'visible/total = 22801/91205',
-      'ω⁻¹ mod N: ' + info.omegaInverse
+      'ω⁻¹ mod N: ' + info.omegaInverse,
+      'visible/total = 22801/91205'
     ].join('\n')
   );
   // Recoloring changes only info.c; the colors line follows it.

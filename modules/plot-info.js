@@ -43,7 +43,7 @@ export function buildStatusText(info) {
     `ω - 1 = ${info.factorsOmegaMinusOne}`,
     `colors = ${formatFactorization(info.c, factorize(info.c))}`,
     `ord_N(ω): ${info.order}`,
-    `visible/total = ${info.distinctCount}/${info.n}`,
-    `ω⁻¹ mod N: ${info.omegaInverse}`
+    `ω⁻¹ mod N: ${info.omegaInverse}`,
+    `visible/total = ${info.distinctCount}/${info.n}`
   ].join('\n');
 }
