@@ -23,22 +23,24 @@ body.visualizer-fullscreen .navbar {
 }
 
 .app {
+  /* The space between the plot and the controls panel; the divider that
+     resizes the panel (.panel-resizer) fills it. */
+  --panel-gap: 1.5rem;
   height: calc(100vh - var(--nav-height));
   margin-top: var(--nav-height);
   display: flex;
   flex-direction: row;
-  gap: 1.5rem;
   padding: 1.5rem;
 }
 
 .app.fullscreen {
   height: 100vh;
   margin-top: 0;
-  gap: 0;
   padding: 0;
 }
 
-.app.fullscreen .controls {
+.app.fullscreen .controls,
+.app.fullscreen .panel-resizer {
   display: none;
 }
 
@@ -613,6 +615,41 @@ button:disabled {
   cursor: not-allowed;
 }
 
+/* The divider between the plot and the controls panel (modules/
+   panel-resizer.js): a line down its middle shows on hover, focus and while
+   dragging. */
+.panel-resizer {
+  flex: none;
+  width: var(--panel-gap);
+  position: relative;
+  cursor: col-resize;
+  touch-action: none;
+  outline: none;
+}
+
+.panel-resizer::before {
+  content: '';
+  position: absolute;
+  inset: 4px auto 4px 50%;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: #8a8a8a;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.panel-resizer:hover::before,
+.panel-resizer:focus-visible::before,
+.panel-resizer.dragging::before {
+  opacity: 1;
+}
+
+.panel-resizer:focus-visible::before,
+.panel-resizer.dragging::before {
+  background: #fff;
+}
+
 /* The controls panel: sections divided by rules. A section is a two-column
    grid, a label and its control, with the same columns in every section, so
    the controls line up down the panel. Its colors are variables, set again
@@ -636,7 +673,9 @@ button:disabled {
   /* Numbers: lining figures of one width, as in the inputs. */
   --font-numeric: 'Times New Roman', Times, serif;
 
-  width: 320px;
+  /* --controls-width is set on .app by the divider; the limits here are
+     PANEL_WIDTH's in modules/panel-resizer.js. */
+  width: clamp(280px, var(--controls-width, 320px), min(480px, 50%));
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
@@ -1043,6 +1082,10 @@ button:disabled {
     width: 100%;
   }
 
+  .panel-resizer {
+    display: none;
+  }
+
   .canvas-wrap {
     min-height: 70vw;
   }
@@ -1072,6 +1115,15 @@ html[data-theme='light'] .canvas-wrap {
 
 html[data-theme='light'] .canvas-wrap:hover {
   border-color: #746d62;
+}
+
+html[data-theme='light'] .panel-resizer::before {
+  background: #8f887c;
+}
+
+html[data-theme='light'] .panel-resizer:focus-visible::before,
+html[data-theme='light'] .panel-resizer.dragging::before {
+  background: #24211d;
 }
 
 html[data-theme='light'] .controls {

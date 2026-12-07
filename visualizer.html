@@ -193,7 +193,18 @@
         </div>
       </section>
 
-      <section class="controls" aria-label="Plot controls">
+      <div
+        id="panelResizer"
+        class="panel-resizer"
+        role="separator"
+        aria-orientation="vertical"
+        aria-label="Width of the controls panel"
+        aria-controls="controlsPanel"
+        tabindex="0"
+        title="Drag to resize; double-click to reset"
+      ></div>
+
+      <section id="controlsPanel" class="controls" aria-label="Plot controls">
         <div class="panel-section">
           <label for="nInput">N</label>
           <input id="nInput" type="text" autocomplete="off" />

@@ -30,6 +30,7 @@ Enter `n`, `ω` and `colors`, then press **Plot**.
 | ------------------- | ---------------------------------------- |
 | Plot                | Enter in `n`, `ω` or `colors`            |
 | Load an example     | the arrow beside Gallery in the navbar   |
+| Resize the panel    | drag its left edge; double-click resets  |
 | Pan                 | drag                                     |
 | Zoom                | scroll or pinch                          |
 | Zoom into a box     | the toolbar's box-zoom button, then drag |
