@@ -1,6 +1,7 @@
 // How a plot is drawn alone in a square, with no axes or grid: in a mosaic
-// tile's image (scripts/render-thumbnails.mjs) and in the live tile
-// (live-plot.js). Both paint it with pixel-painter.js, laid out by tileLayout.
+// tile's image (scripts/render-thumbnails.mjs), in the live tile
+// (live-plot.js) and in the previews of the visualizer's color strip
+// (color-filter.js). All paint it with pixel-painter.js, laid out by tileLayout.
 // Pure functions.
 
 // How far the plot's farthest point sits from the center of its square, as a

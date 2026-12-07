@@ -1,11 +1,17 @@
 // Owns the color filter: the strip of previews under the canvas, one per
-// color class, and the selection of classes to show (click one, or
+// color class (its points alone, the class as k ≡ j (mod c) and how many
+// distinct points it has), and the selection of classes to show (click one, or
 // Ctrl/Cmd/Shift-click several; step it left/right; View All clears it).
 // The selection is state.selection; each change of it is a history entry.
 
 import { state, setSelectedColors } from './state.js';
 import { saveView } from './history.js';
-import { canvasTheme } from './canvas-theme.js';
+import { plotMaxAbs } from './plot-layout.js';
+import { packPalette, paintPoints } from './pixel-painter.js';
+import { tileLayout } from './home/tile-plot.js';
+
+// The side of a preview, in CSS pixels (styles.css's .color-preview-canvas).
+const PREVIEW_SIZE = 80;
 
 let strip; // #colorPreviewsWrapper, found by initColorFilter
 let redraw; // schedules a redraw of the canvas
@@ -40,6 +46,40 @@ export function steppedColor(current, colorCount, direction) {
     : (current + 1) % colorCount;
 }
 
+// Lists the distinct points of a color class. Class j holds the points
+// k = j, j + colorCount, ...; many of them are the same point: point k is
+// orbit orbitOf[k]'s, and pointOf[o] numbers orbit o's point among the plot's
+// distinct ones (compute/distinct-points.js).
+//
+// Returns a function of the class: the smallest k of each of its distinct
+// points, in increasing order (an Int32Array, good until the next call). Its
+// length is the number of distinct points of the class, and painting these k
+// paints what painting the whole class would. A call costs one step per k of
+// the class, so listing every class is one pass over the k.
+export function classPointLister(orbitOf, pointOf, colorCount) {
+  const n = orbitOf.length;
+  let pointCount = 0;
+  for (let o = 0; o < pointOf.length; o++) {
+    if (pointOf[o] >= pointCount) pointCount = pointOf[o] + 1;
+  }
+
+  const listedIn = new Int32Array(pointCount); // the last call that listed each point
+  const ks = new Int32Array(Math.ceil(n / colorCount));
+  let call = 0;
+
+  return (colorIdx) => {
+    call++;
+    let count = 0;
+    for (let k = colorIdx; k < n; k += colorCount) {
+      const point = pointOf[orbitOf[k]];
+      if (listedIn[point] === call) continue;
+      listedIn[point] = call;
+      ks[count++] = k;
+    }
+    return ks.subarray(0, count);
+  };
+}
+
 // Attach View All; redraw schedules a redraw of the canvas.
 export function initColorFilter({ redraw: requestRedraw }) {
   redraw = requestRedraw;
@@ -50,95 +90,80 @@ export function initColorFilter({ redraw: requestRedraw }) {
 // Build the color strip for the plot on screen and select the given color
 // indices (indices outside 0..colorCount-1 are dropped). Does not touch the
 // URL: the caller writes it.
+//
+// Each preview is its class's points alone, painted as the big plots are
+// (pixel-painter.js). Every preview has the whole plot's scale, so a class
+// sits where it does in the plot and the previews compare; the points of a
+// class with few of them are larger (tile-plot.js's pointSize).
 export function generateColorPreviews(selectedColors = []) {
-  const { colorCount, orbitOf, reals, imags, palette } = state.plot;
-  const n = orbitOf.length;
+  const { colorCount, orbitOf, reals, imags, pointOf, palette } = state.plot;
   strip.innerHTML = '';
   setSelectedColors(state, selectedColors);
 
-  const previewSize = 80;
-  const canvasScale = 2;
+  const ratio = devicePixelRatio > 1 ? 2 : 1;
+  const side = PREVIEW_SIZE * ratio;
+  const points = { orbitOf, reals, imags };
+  const maxAbs = plotMaxAbs(reals, imags);
+  const classPoints = classPointLister(orbitOf, pointOf, colorCount);
+  const colors = packPalette(palette);
 
-  // Every k of one orbit is the same point: a preview draws it once.
-  // drawnIn[orbit] is the last color class whose preview drew the orbit.
-  const drawnIn = new Int32Array(reals.length).fill(-1);
-
-  // Add start divider
-  const startDivider = document.createElement('div');
-  startDivider.className = 'color-preview-divider';
-  strip.appendChild(startDivider);
+  strip.appendChild(divider());
 
   for (let colorIdx = 0; colorIdx < colorCount; colorIdx++) {
     const previewCanvas = document.createElement('canvas');
-    previewCanvas.width = previewSize * canvasScale;
-    previewCanvas.height = previewSize * canvasScale;
+    previewCanvas.width = side;
+    previewCanvas.height = side;
     previewCanvas.className = 'color-preview-canvas';
 
+    // Pixels no point covers stay transparent: styles.css gives the canvas
+    // the plot's background.
     const ctx = previewCanvas.getContext('2d');
-    ctx.fillStyle = canvasTheme().background;
-    ctx.fillRect(0, 0, previewSize * canvasScale, previewSize * canvasScale);
-
-    // The points of color class colorIdx are k = colorIdx, colorIdx + colorCount, ...
-    let maxAbs = 0;
-
-    if (colorIdx < n) {
-      for (let k = colorIdx; k < n; k += colorCount) {
-        const a = Math.hypot(reals[orbitOf[k]], imags[orbitOf[k]]);
-        if (a > maxAbs) maxAbs = a;
-      }
-      if (maxAbs === 0) maxAbs = 1;
-
-      const scale = (0.35 * previewSize) / maxAbs;
-      const centerX = (previewSize / 2) * canvasScale;
-      const centerY = (previewSize / 2) * canvasScale;
-      const radius = Math.max(1.5, Math.min(4, scale / 25));
-
-      ctx.fillStyle = palette[colorIdx];
-      for (let k = colorIdx; k < n; k += colorCount) {
-        const orbit = orbitOf[k];
-        if (drawnIn[orbit] === colorIdx) continue;
-        drawnIn[orbit] = colorIdx;
-        const wx = centerX + reals[orbit] * scale;
-        const wy = centerY - imags[orbit] * scale;
-        ctx.beginPath();
-        ctx.arc(wx, wy, radius, 0, 2 * Math.PI);
-        ctx.fill();
-      }
-    }
+    const image = ctx.createImageData(side, side);
+    const ks = classPoints(colorIdx); // one k per distinct point of the class
+    const distinct = ks.length;
+    paintPoints(
+      new Uint32Array(image.data.buffer),
+      side,
+      side,
+      points,
+      tileLayout(side, side, ratio, maxAbs, distinct),
+      colors,
+      colorCount,
+      0,
+      distinct,
+      { order: ks }
+    );
+    ctx.putImageData(image, 0, 0);
 
     const item = document.createElement('div');
     item.className = 'color-preview-item';
     item.dataset.colorIndex = colorIdx;
 
-    previewCanvas.style.cursor = 'pointer';
-    previewCanvas.style.width = previewSize + 'px';
-    previewCanvas.style.height = previewSize + 'px';
-
     const label = document.createElement('div');
     label.className = 'color-preview-label';
-    label.textContent = `Color ${colorIdx}`;
+    const k = document.createElement('i');
+    k.textContent = 'k';
+    label.append(k, ` ≡ ${colorIdx} (mod ${colorCount})`);
 
-    item.appendChild(previewCanvas);
-    item.appendChild(label);
+    const countLabel = document.createElement('div');
+    countLabel.className = 'color-preview-count';
+    countLabel.textContent = `${distinct.toLocaleString('en-US')} ${distinct === 1 ? 'point' : 'points'}`;
 
+    item.append(previewCanvas, label, countLabel);
     item.addEventListener('click', (event) => toggleColorGroup(colorIdx, event));
-    strip.appendChild(item);
-
-    if (colorIdx < colorCount - 1) {
-      const divider = document.createElement('div');
-      divider.className = 'color-preview-divider';
-      strip.appendChild(divider);
-    }
+    strip.append(item, divider());
   }
-
-  // Add end divider
-  const endDivider = document.createElement('div');
-  endDivider.className = 'color-preview-divider';
-  strip.appendChild(endDivider);
 
   if (state.selection.colors.size > 0) {
     updateColorPreviewUI();
   }
+}
+
+// A line between two previews.
+function divider() {
+  const line = document.createElement('div');
+  line.className = 'color-preview-divider';
+  return line;
 }
 
 // Move a selection one color class left or right (to the class after the

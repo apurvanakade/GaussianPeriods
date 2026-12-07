@@ -82,9 +82,10 @@ test("resetPlotState sets the points and colors, and forgets the old plot's k an
   const state = createState();
   seekingPartway(state);
   state.plot.trackedK = 3;
-  const points = pts(6);
+  const points = { ...pts(6), pointOf: new Int32Array(6) };
   resetPlotState(state, points, 4);
   assert.equal(state.plot.orbitOf, points.orbitOf);
+  assert.equal(state.plot.pointOf, points.pointOf);
   assert.equal(state.plot.reals, points.reals);
   assert.equal(state.plot.imags, points.imags);
   assert.equal(pointCount(state.plot), 6);

@@ -5,7 +5,7 @@ This folder holds all the mathematics of the site. Nothing in it knows about the
 | File                                         | What it does                                                             |
 | -------------------------------------------- | ------------------------------------------------------------------------ |
 | [`gaussian-periods.js`](gaussian-periods.js) | The periods: the orbits of multiplication by ω, and one period per orbit |
-| [`distinct-points.js`](distinct-points.js)   | Counts the distinct periods                                              |
+| [`distinct-points.js`](distinct-points.js)   | Counts the distinct periods and says which orbits share one              |
 | [`number-theory.js`](number-theory.js)       | gcd, inverses mod n, prime factorizations                                |
 | [`worker.js`](worker.js)                     | Runs the three above off the page's main thread; it only passes messages |
 
