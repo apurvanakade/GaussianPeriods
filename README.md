@@ -26,14 +26,16 @@ Enter `n`, `ω` and `colors`, then press **Plot**.
 | `ω`      | at least 1, coprime to `n`  |
 | `colors` | a divisor of `n`, below `n` |
 
-| To                  | Do this               |
-| ------------------- | --------------------- |
-| Pan                 | drag                  |
-| Zoom                | scroll or pinch       |
-| Zoom out            | right-click           |
-| Reset the view      | double-click          |
-| Inspect a point     | hover                 |
-| Step through colors | left and right arrows |
+| To                  | Do this                                  |
+| ------------------- | ---------------------------------------- |
+| Plot                | Enter in `n`, `ω` or `colors`            |
+| Pan                 | drag                                     |
+| Zoom                | scroll or pinch                          |
+| Zoom into a box     | the toolbar's box-zoom button, then drag |
+| Zoom out            | right-click                              |
+| Reset the view      | double-click                             |
+| Inspect a point     | hover                                    |
+| Step through colors | left and right arrows                    |
 
 You can also:
 
