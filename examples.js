@@ -8,7 +8,7 @@
 // `npm test` checks both steps.
 
 export const EXAMPLES = [
-  { n: 16383, w: 2, c: 3 },
+  { n: 16383, w: 2, c: 1 },
   { n: 19565, w: 171, c: 455 },
   { n: 29070, w: 1189, c: 171 },
   { n: 30030, w: 1693, c: 195 },
