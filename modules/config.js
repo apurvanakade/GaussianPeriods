@@ -8,7 +8,7 @@ export const COMPUTE_TIMEOUT_MS = 30_000;
 
 // The view shown when the URL leaves out n, ω or colors (strings, as read
 // from the URL).
-export const DEFAULT_VIEW = { n: '91205', w: '39626', c: '5' };
+export const DEFAULT_VIEW = { n: '91205', w: '39626', c: '145' };
 
 // Zoom limits shared by the wheel, pinch, buttons and box zoom.
 export const MIN_ZOOM = 0.05;

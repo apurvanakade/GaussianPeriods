@@ -3,9 +3,9 @@
 Plot Gaussian periods in the complex plane, at **[www.gaussianperiods.com](http://www.gaussianperiods.com/)**.
 
 <p>
-  <a href="http://www.gaussianperiods.com/visualizer.html?n=91205&w=39626&c=5"><img src="images/thumbs/gaussian-period-n91205-w39626-c5.png" width="32%" alt="Plot for n = 91205, ω = 39626: interlocking ellipses"></a>
+  <a href="http://www.gaussianperiods.com/visualizer.html?n=91205&w=39626&c=145"><img src="images/thumbs/gaussian-period-n91205-w39626-c145.png" width="32%" alt="Plot for n = 91205, ω = 39626: interlocking ellipses"></a>
   <a href="http://www.gaussianperiods.com/visualizer.html?n=52059&w=766&c=7"><img src="images/thumbs/gaussian-period-n52059-w766-c7.png" width="32%" alt="Plot for n = 52059, ω = 766: a three-pointed shape"></a>
-  <a href="http://www.gaussianperiods.com/visualizer.html?n=255255&w=254&c=7"><img src="images/thumbs/gaussian-period-n255255-w254-c7.png" width="32%" alt="Plot for n = 255255, ω = 254: a ringed disc with rays"></a>
+  <a href="http://www.gaussianperiods.com/visualizer.html?n=255255&w=254&c=1001"><img src="images/thumbs/gaussian-period-n255255-w254-c1001.png" width="32%" alt="Plot for n = 255255, ω = 254: a ringed disc with rays"></a>
 </p>
 
 ## The math

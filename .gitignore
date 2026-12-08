@@ -5,3 +5,6 @@ node_modules/
 
 # Quarto writes it on every render; the site has no search.
 /search.json
+
+# Private working notes: never published.
+/notes/

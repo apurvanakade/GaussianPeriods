@@ -2,8 +2,8 @@ import js from '@eslint/js';
 import globals from 'globals';
 
 export default [
-  // site_libs/ and _extensions/ are written by Quarto.
-  { ignores: ['node_modules/', 'site_libs/', '_extensions/', '.quarto/'] },
+  // site_libs/ and _extensions/ are written by Quarto; notes/ is gitignored.
+  { ignores: ['node_modules/', 'site_libs/', '_extensions/', '.quarto/', 'notes/'] },
   js.configs.recommended,
   {
     rules: {

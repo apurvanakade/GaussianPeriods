@@ -9,7 +9,7 @@ test('parseUrlParams reads n, w and c as strings, with defaults when missing', (
     c: '2',
     selectedColors: []
   });
-  assert.deepEqual(parseUrlParams(''), { n: '91205', w: '39626', c: '5', selectedColors: [] });
+  assert.deepEqual(parseUrlParams(''), { n: '91205', w: '39626', c: '145', selectedColors: [] });
 });
 
 test('parseUrlParams: selected=-1, empty or missing means all colors', () => {
