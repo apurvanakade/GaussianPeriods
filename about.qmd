@@ -2,6 +2,7 @@
 title: About
 description-meta: Who makes the Gaussian Periods site, and the papers behind it.
 nocite: '@*'
+nav-current: about.html
 ---
 
 Gaussian Periods is an exploratory project by

@@ -1,5 +1,7 @@
 <!-- The site's navbar: the same markup as in index.html and visualizer.html
-     (test/pages.test.js compares them). Quarto puts it at the top of <body>. -->
+     (test/pages.test.js compares them). _pages/chrome.lua puts it at the top
+     of <body>, marks the page's own link and, for a page in a subfolder, puts
+     "../" before each local address. -->
 <nav class="navbar">
   <div class="nav-container">
     <a href="index.html" class="logo">Gaussian Periods</a>
@@ -19,7 +21,8 @@
         </button>
       </span>
       <a href="visualizer.html" class="nav-link">Visualizer</a>
-      <a href="about.html" class="nav-link" aria-current="page">About</a>
+      <a href="math/index.html" class="nav-link">Math</a>
+      <a href="about.html" class="nav-link">About</a>
       <a
         href="https://github.com/apurvanakade/GaussianPeriods"
         class="nav-icon"

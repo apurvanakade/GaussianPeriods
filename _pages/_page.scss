@@ -22,3 +22,25 @@ html {
 main.content {
   font-size: 1.0625rem;
 }
+
+// A listing page's list of pages (_pages/listing.ejs): a linked title over a
+// line of description, with a rule between the pages.
+.page-list {
+  list-style: none;
+  margin: 2rem 0 0;
+  padding: 0;
+
+  li {
+    padding: 1rem 0;
+    border-top: 1px solid $border-color;
+  }
+
+  .page-list-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+
+  .page-list-description {
+    margin-top: 0.25rem;
+  }
+}

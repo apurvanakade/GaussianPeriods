@@ -225,8 +225,9 @@
   outline-offset: 3px;
 }
 
-/* Narrow screens: the title above the buttons. */
-@media (max-width: 560px) {
+/* Narrower screens: the title above the buttons. The title and the row of four
+   links, the icon and the switch need about 870px side by side. */
+@media (max-width: 900px) {
   :root {
     --nav-height: 6.5rem;
   }
@@ -246,15 +247,20 @@
     justify-content: center;
   }
 
-  /* Three links share the row with the icon and the switch. */
-  :root {
-    --nav-link-width: min(7rem, calc((100vw - 10rem) / 3));
+  /* The links share what the row leaves after the icon and the switch: each
+     starts at --nav-link-width and they shrink by the same amount. */
+  .navbar .nav-actions > .nav-link,
+  .navbar .nav-actions > .nav-split {
+    flex: 0 1 var(--nav-link-width);
+    min-width: 0;
   }
 }
 
-@media (max-width: 480px) {
+/* Below this, the links' text needs a smaller type to fit. */
+@media (max-width: 540px) {
   :root {
     --nav-height: 5.5rem;
+    --nav-link-width: 5.4rem;
   }
 
   .navbar .logo {
@@ -263,21 +269,22 @@
   }
 
   .nav-actions {
-    gap: 0.4rem;
+    gap: 0.25rem;
   }
 
-  :root {
-    --nav-link-width: min(5.4rem, calc((100vw - 8.65rem) / 3));
+  .navbar .nav-icon,
+  .navbar .theme-toggle {
+    margin: 0;
   }
 
   .navbar .nav-menu-toggle {
-    width: 1.4rem;
+    width: 1.2rem;
   }
 
   .navbar .nav-link {
     height: 2rem;
-    padding: 0.3rem 0.4rem;
-    font-size: 0.72rem;
+    padding: 0.3rem 0.2rem;
+    font-size: 0.7rem;
   }
 }
 

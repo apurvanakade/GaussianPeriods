@@ -1,0 +1,11 @@
+<% /* A listing page's list: each page's title, linked, over its description.
+      Quarto's own templates leave an empty column for the date and author, and
+      write each file's modification time into the page. Styled in _page.scss. */ %>
+<ul class="page-list">
+<% for (const item of items) { %>
+  <li>
+    <a class="page-list-title" href="<%- item.path %>"><%= item.title %></a>
+    <div class="page-list-description"><%= item.description %></div>
+  </li>
+<% } %>
+</ul>

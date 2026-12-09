@@ -1,0 +1,2 @@
+# Every page in math/ marks the navbar's Math link as the current page.
+nav-current: math/index.html
