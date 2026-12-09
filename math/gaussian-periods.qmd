@@ -28,4 +28,6 @@ Directly from the definition:
 - $\eta_{\omega k} = \eta_k$, because multiplying $k$ by $\omega$ only permutes the terms of the sum.
 - $\eta_{-k} = \overline{\eta_k}$, so the plot is symmetric about the real axis.
 
+For example, if $\omega = 1$ then $d = 1$ and $\eta_k = \zeta_n^k$: the plot is the set of $n$th roots of unity, the vertices of a regular $n$-gon.
+
 Gauss studied these sums for prime $n$. For the general case and its plots, see @Duke2015ThePeriods and @Garcia2015GaussSupercharacters.

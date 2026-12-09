@@ -386,7 +386,13 @@ window.Quarto = {
 \{\, \eta_k(n) \,\} = \{\, w z : w \in \{\eta_{k_1}(n_1)\},\ z \in \{\eta_{k_2}(n_2)\} \,\}.
 \]</span></p>
 </div>
-<p>This is Theorem 2.1 of <span class="citation" data-cites="Duke2015ThePeriods">Duke et al. (<a href="#ref-Duke2015ThePeriods" role="doc-biblioref">2015</a>)</span>, which treats any number of pairwise coprime factors.</p>
+<p>The indices <span class="math inline">\(k \equiv j \pmod{n_1}\)</span> are those with <span class="math inline">\(k_1 \equiv j\,n_2^{-1} \pmod{n_1}\)</span>, and for them <span class="math inline">\(k_2\)</span> takes every value modulo <span class="math inline">\(n_2\)</span>. Hence:</p>
+<div id="cor-crt-layers" class="theorem corollary">
+<p><span class="theorem-title"><strong>Corollary 2</strong></span> Under the hypotheses of <a href="#thm-crt" class="quarto-xref">Theorem&nbsp;1</a>, color the points by the residue of <span class="math inline">\(k\)</span> modulo <span class="math inline">\(n_1\)</span>. Then the color class of <span class="math inline">\(j\)</span> is the plot for <span class="math inline">\(n_2\)</span> multiplied by the single number <span class="math inline">\(\eta_{k_1}(n_1)\)</span>, where <span class="math inline">\(k_1 \equiv j\,n_2^{-1} \pmod{n_1}\)</span>: <span class="math display">\[
+\{\, \eta_k(n) : k \equiv j \!\!\pmod{n_1} \,\} = \eta_{k_1}(n_1) \cdot \{\, \eta_{k_2}(n_2) \,\}.
+\]</span> So each color class is a copy of the plot for <span class="math inline">\(n_2\)</span>, scaled by <span class="math inline">\(|\eta_{k_1}(n_1)|\)</span> and rotated by its argument. The class of <span class="math inline">\(j = 0\)</span> is the plot for <span class="math inline">\(n_2\)</span> scaled by <span class="math inline">\(d_1\)</span>, the copy of <a href="../math/reduction.html">Reduction Modulo a Divisor</a>.</p>
+</div>
+<p><a href="#thm-crt" class="quarto-xref">Theorem&nbsp;1</a> is Theorem 2.1 of <span class="citation" data-cites="Duke2015ThePeriods">Duke et al. (<a href="#ref-Duke2015ThePeriods" role="doc-biblioref">2015</a>)</span>, which treats any number of pairwise coprime factors.</p>
 <p>The reason is that <span class="math inline">\(x_1 n_2 + x_2 n_1 \equiv 1 \pmod n\)</span> for <span class="math inline">\(x_1 = n_2^{-1} \bmod n_1\)</span> and <span class="math inline">\(x_2 = n_1^{-1} \bmod n_2\)</span>, so <span class="math display">\[
 \zeta_n = \zeta_{n_1}^{x_1}\,\zeta_{n_2}^{x_2}
 \qquad\text{and}\qquad

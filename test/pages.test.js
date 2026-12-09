@@ -16,10 +16,16 @@ const QUARTO_PAGES = [
   'about.html',
   'math/index.html',
   'math/gaussian-periods.html',
+  'math/symmetry.html',
+  'math/reduction.html',
+  'math/chinese-remainder-theorem.html',
+  'math/prime-powers.html',
   'math/hypocycloids.html',
+  'math/sums-of-hypocycloids.html',
+  'math/segments.html',
   'math/ellipses.html',
   'math/real-and-imaginary.html',
-  'math/chinese-remainder-theorem.html'
+  'math/formulas.html'
 ];
 const ALL_PAGES = [...PAGES.map(({ file }) => file), ...QUARTO_PAGES];
 

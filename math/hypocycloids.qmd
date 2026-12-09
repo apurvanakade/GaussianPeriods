@@ -26,7 +26,7 @@ Let $n = p^a$ be a power of an odd prime $p$, and suppose that the order $d$ of 
 
 :::
 
-This is Theorem 1.1 of @Duke2015ThePeriods; see also Proposition 1 of @Garcia2015GaussSupercharacters.
+This is Theorem 1.1 of @Duke2015ThePeriods; see also Proposition 1 of @Garcia2015GaussSupercharacters. It is the case of a prime $d$ in [Shape of Prime Powers](prime-powers.qmd).
 
 The reason is that, under these hypotheses, $1 + \omega + \dots + \omega^{d-1} \equiv 0 \pmod n$.
 Writing $z_j = \zeta_n^{k\omega^{j-1}}$ for $j = 1, \dots, d-1$, the last term of $\eta_k$ is then $\zeta_n^{k\omega^{d-1}} = 1/(z_1 z_2 \cdots z_{d-1})$, so

@@ -26,7 +26,19 @@ $$
 
 :::
 
-This is Theorem 2.1 of @Duke2015ThePeriods, which treats any number of pairwise coprime factors.
+The indices $k \equiv j \pmod{n_1}$ are those with $k_1 \equiv j\,n_2^{-1} \pmod{n_1}$, and for them $k_2$ takes every value modulo $n_2$. Hence:
+
+::: {#cor-crt-layers}
+
+Under the hypotheses of @thm-crt, color the points by the residue of $k$ modulo $n_1$. Then the color class of $j$ is the plot for $n_2$ multiplied by the single number $\eta_{k_1}(n_1)$, where $k_1 \equiv j\,n_2^{-1} \pmod{n_1}$:
+$$
+\{\, \eta_k(n) : k \equiv j \!\!\pmod{n_1} \,\} = \eta_{k_1}(n_1) \cdot \{\, \eta_{k_2}(n_2) \,\}.
+$$
+So each color class is a copy of the plot for $n_2$, scaled by $|\eta_{k_1}(n_1)|$ and rotated by its argument. The class of $j = 0$ is the plot for $n_2$ scaled by $d_1$, the copy of [Reduction Modulo a Divisor](reduction.qmd).
+
+:::
+
+@thm-crt is Theorem 2.1 of @Duke2015ThePeriods, which treats any number of pairwise coprime factors.
 
 The reason is that $x_1 n_2 + x_2 n_1 \equiv 1 \pmod n$ for $x_1 = n_2^{-1} \bmod n_1$ and $x_2 = n_1^{-1} \bmod n_2$, so
 $$

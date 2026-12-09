@@ -42,5 +42,5 @@ For each k in [0, n), the period is Σ over r in ⟨ω⟩ ⊂ (Z/nZ)^× of e^{2�
 
 ## TODO
 
-- `math/`: the pages hold only the definition or theorem; examples, proofs and more topics (symmetry, nesting) are still to write.
+- `math/`: the pages hold only the definition or theorem; examples and proofs are still to write. `math/formulas.qmd` collects the cases with a formula but no geometric description (d = 2r, d = rs); the case of CRT with orders that are not coprime is not written up.
 - Figures in Quarto pages: a shortcode drawing a live plot with `compute/worker.js` and `modules/canvas-renderer.js`, static PNGs for large n.

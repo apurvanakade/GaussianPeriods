@@ -4,10 +4,16 @@ description-meta: The mathematics behind the plots of Gaussian periods.
 listing:
   contents:
     - gaussian-periods.qmd
+    - symmetry.qmd
+    - reduction.qmd
+    - chinese-remainder-theorem.qmd
+    - prime-powers.qmd
     - hypocycloids.qmd
+    - sums-of-hypocycloids.qmd
+    - segments.qmd
     - ellipses.qmd
     - real-and-imaginary.qmd
-    - chinese-remainder-theorem.qmd
+    - formulas.qmd
   template: ../_pages/listing.ejs
   sort: false
 ---
