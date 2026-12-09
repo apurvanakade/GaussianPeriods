@@ -45,7 +45,7 @@ Opening the HTML files straight from disk (`file://`) does not work: browsers re
 
 ## Checks
 
-You need Node 24. Install the development tools once:
+You need Node 26. Install the development tools once:
 
 ```sh
 npm ci
