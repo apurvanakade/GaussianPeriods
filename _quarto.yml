@@ -29,11 +29,13 @@ citeproc: false
 filters:
   - mathviz
   - _pages/chrome.lua
-  # Previous / all pages / next, under each page that a listing names.
-  - _pages/page-nav.lua
   # After Quarto's own filters, which resolve @thm-... cross-references: what
   # is left with an @ is a citation.
   - path: _pages/references.lua
+    at: post-quarto
+  # Previous / all pages / next, at the end of each page that a listing names:
+  # after references.lua, so below the references.
+  - path: _pages/page-nav.lua
     at: post-quarto
 # {{< periods n=... w=... c=... >}} puts a plot in a page (_pages/periods.lua).
 shortcodes:
@@ -53,6 +55,8 @@ format:
       light: [_extensions/apurvanakade/mathviz/theme/mathviz-light.scss, _pages/theme-light.scss]
     grid:
       body-width: 680px
+    # references.lua writes the References section, in place of Quarto's appendix.
+    appendix-style: none
     callout-icon: false
     anchor-sections: true
     link-external-newwindow: true

@@ -1,5 +1,5 @@
 -- Puts links to the previous page, the listing and the next page at the bottom
--- of every page that a listing page names, above its references.
+-- of every page that a listing page names, below its references.
 --
 -- A folder's index.qmd lists its pages in order under `listing.contents`
 -- (math/index.qmd). A page of that list gets, after its content:
@@ -74,8 +74,9 @@ function Pandoc(doc)
   local pages = listed(index_text)
   for i, page in ipairs(pages) do
     if page == name then
-      -- The end of the page's own content. Quarto puts the references after
-      -- it; anything included "after-body" lands below the site's footer.
+      -- The end of the page: this filter runs after _pages/references.lua,
+      -- which ends the page with the references. (Anything included
+      -- "after-body" lands below the site's footer.)
       doc.blocks:insert(pandoc.RawBlock(
         'html',
         '<nav class="page-nav" aria-label="Pages of this section">'
