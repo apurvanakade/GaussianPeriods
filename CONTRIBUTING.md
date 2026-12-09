@@ -121,8 +121,8 @@ The page loads `embed.css` and `<script type="module" src="embed.js"></script>`.
 | ----------------- | -------------------------------------------------------------------------------------------- |
 | `n`, `w`, `c`     | N, ω and colors, as in the visualizer (`c` is 1 if left out)                                 |
 | `width`, `height` | Size in pixels; one alone gives a square, neither a square of 420. Never wider than the text |
-| `animate`         | `true`: drawn point by point when it comes on screen, with Play / Pause and Stop buttons     |
-| `controls`        | The buttons: on with `animate`, off without                                                  |
+| `animate`         | `true`: drawn point by point when it comes on screen; otherwise whole until Play is pressed  |
+| `controls`        | The Play / Pause and Stop buttons: on unless `false`                                         |
 | `caption`         | N, ω and colors, linked to the visualizer: on unless `false`                                 |
 | `axes`, `grid`    | The axes and grid lines: off unless `true`                                                   |
 

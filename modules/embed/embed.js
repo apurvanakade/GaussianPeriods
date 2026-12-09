@@ -2,8 +2,8 @@
 // points in a worker of its own and draws them on a canvas with the
 // visualizer's renderer (canvas-renderer.js), from a state of its own
 // (state.js's createState), so a page can hold any number of them. No zoom,
-// pan, tooltip or inputs; optionally the visualizer's animation, with Play /
-// Pause and Stop buttons (player.js).
+// pan, tooltip or inputs; only the visualizer's animation, with Play / Pause
+// and Stop buttons (player.js).
 //
 // The plot is laid out as the gallery's tiles are (home/tile-plot.js): it
 // fills the box, and a plot of few distinct points gets larger ones.
@@ -53,7 +53,7 @@ function button(className, label, icons) {
 // root: the element the plot goes in (class gp-embed); what it holds is
 //   replaced. Its box is the plot's: size it with CSS.
 // animate: draw each plot point by point when it is shown (not with reduced
-//   motion). Without it a plot is shown whole.
+//   motion). Without it a plot is shown whole, until Play is pressed.
 // controls: Play / Pause and Stop buttons, over the plot.
 // caption: the plot's N, ω and colors, linked to the visualizer.
 // axes, grid: draw the axes and the grid lines.
@@ -62,7 +62,7 @@ export function createEmbed(
   root,
   {
     animate = false,
-    controls = animate,
+    controls = true,
     caption = true,
     axes = false,
     grid = false,

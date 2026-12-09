@@ -7,9 +7,8 @@
 //
 // data-n, data-w, data-c: N, ω and colors, whole numbers.
 // data-animate: draw the plot point by point, in order of k, when it comes on
-//   screen. Without it the plot is a still picture.
-// data-controls: Play / Pause and Stop buttons. On with data-animate unless
-//   set to "false"; off without it unless set.
+//   screen. Without it the plot is shown whole, until Play is pressed.
+// data-controls: Play / Pause and Stop buttons. On unless set to "false".
 // data-caption: the plot's N, ω and colors, linked to the visualizer. On
 //   unless set to "false".
 // data-axes, data-grid: the axes and the grid lines, as in the visualizer.
@@ -31,11 +30,10 @@ function integer(value) {
 // caption, axes, grid }. A number that is missing or not written in digits is
 // NaN, which validation.js's inputError then rejects.
 export function embedOptions(dataset) {
-  const animate = flag(dataset.animate, false);
   return {
     view: { n: integer(dataset.n), w: integer(dataset.w), c: integer(dataset.c) },
-    animate,
-    controls: flag(dataset.controls, animate),
+    animate: flag(dataset.animate, false),
+    controls: flag(dataset.controls, true),
     caption: flag(dataset.caption, true),
     axes: flag(dataset.axes, false),
     grid: flag(dataset.grid, false)

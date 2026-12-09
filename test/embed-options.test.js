@@ -6,25 +6,25 @@ import { inputError } from '../modules/validation.js';
 
 const read = (file) => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
 
-test('embedOptions: a still picture with a caption by default', () => {
+test('embedOptions: by default a whole plot with buttons and a caption', () => {
   assert.deepEqual(embedOptions({ n: '157339', w: '21823', c: '1' }), {
     view: { n: 157339, w: 21823, c: 1 },
     animate: false,
-    controls: false,
+    controls: true,
     caption: true,
     axes: false,
     grid: false
   });
 });
 
-test('embedOptions: animate turns the controls on, unless they are turned off', () => {
+test('embedOptions: animate and controls are flags of their own', () => {
   const view = { n: '15', w: '4', c: '3' };
   assert.equal(embedOptions({ ...view, animate: '' }).animate, true);
   assert.equal(embedOptions({ ...view, animate: 'true' }).controls, true);
   assert.equal(embedOptions({ ...view, animate: 'true', controls: 'false' }).controls, false);
   assert.equal(embedOptions({ ...view, animate: 'false' }).animate, false);
-  assert.equal(embedOptions({ ...view, animate: 'false' }).controls, false);
-  assert.equal(embedOptions({ ...view, controls: 'true' }).controls, true);
+  assert.equal(embedOptions({ ...view, animate: 'false' }).controls, true);
+  assert.equal(embedOptions({ ...view, controls: 'false' }).controls, false);
 });
 
 test('embedOptions: caption, axes and grid are flags', () => {

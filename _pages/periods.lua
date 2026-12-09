@@ -8,10 +8,11 @@
 --   a square of 420. The plot is never wider than the text column: it narrows
 --   with it and keeps its shape.
 -- animate=true: draw the plot point by point, in order of k, when it comes on
---   screen, with Play / Pause and Stop buttons. Without it, a still picture.
--- controls, caption, axes, grid (true or false): the buttons, the caption that
---   links to the visualizer, the axes and the grid lines. See
---   modules/embed/options.js, which reads them.
+--   screen. Without it the plot is shown whole, until Play is pressed.
+-- controls=false: no Play / Pause and Stop buttons.
+-- caption=false: no caption (N, ω and colors, linked to the visualizer).
+-- axes=true, grid=true: the axes and the grid lines.
+--   modules/embed/options.js reads these.
 --
 -- It writes the element that embed.js (at the site's root) turns into a plot,
 -- and loads embed.js and embed.css in the page's <head>. Until the script
