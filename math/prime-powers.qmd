@@ -67,7 +67,7 @@ This is the case $m = 1$ of Theorem 13 of @Platt2024VisualAnalogues.
 If $n$ is coprime to $d$, the hypothesis says that $\omega$ has order $d$ modulo every prime power dividing $n$.
 For example, $n = 7^2 \cdot 13^2 \cdot 19$ and $\omega = 21823$ give $d = 3$, and the periods fill the region inside a hypocycloid with three cusps ([plot](../visualizer.html?n=157339&w=21823&c=1)).
 
-{{< periods n=157339 w=21823 c=1 >}}
+{{< periods n=157339 w=21823 c=1 animate=true >}}
 
 ## Several orders
 
