@@ -5,9 +5,8 @@
 // k cheap; asked for anything else (another plot, layout, size, palette or
 // selection, or fewer points), it paints the picture again from nothing.
 //
-// The visualizer keeps one off screen for its big plots and draws it over the
-// axes and grid (canvas-renderer.js); the home page's live tile is one
-// (home/live-plot.js).
+// The visualizer and each embedded plot (embed/embed.js) keep one off screen
+// for a big plot and draw it over the axes and grid (canvas-renderer.js).
 
 import { paintPoints } from './pixel-painter.js';
 

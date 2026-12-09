@@ -32,8 +32,8 @@ export function plotMaxAbs(reals, imags) {
 }
 
 // centerX, centerY and scale for the points reals[o] + i imags[o] on a canvas
-// of the viewport's size: the point farthest from 0 lands at 0.42 of the
-// canvas's smaller side from its center.
+// of the viewport's size: the point farthest from 0 lands at the viewport's
+// plotRadius (a share of the canvas's smaller side) from its center.
 export function plotTransform(reals, imags, viewport) {
   const width = viewport.canvasW;
   const height = viewport.canvasH;
@@ -41,7 +41,7 @@ export function plotTransform(reals, imags, viewport) {
   return {
     centerX: width / 2,
     centerY: height / 2,
-    scale: (0.42 * Math.min(width, height)) / plotMaxAbs(reals, imags)
+    scale: (viewport.plotRadius * Math.min(width, height)) / plotMaxAbs(reals, imags)
   };
 }
 

@@ -14,7 +14,7 @@ function pts(...coords) {
 
 test('plotTransform puts the farthest point at 0.42 of the smaller side from the center', () => {
   const { reals, imags } = pts([0, 0], [3, 4], [-1, 1]);
-  const t = plotTransform(reals, imags, { canvasW: 400, canvasH: 200 });
+  const t = plotTransform(reals, imags, { canvasW: 400, canvasH: 200, plotRadius: 0.42 });
   assert.equal(t.centerX, 200);
   assert.equal(t.centerY, 100);
   assert.equal(t.scale * 5, 0.42 * 200); // |3 + 4i| = 5
@@ -22,7 +22,7 @@ test('plotTransform puts the farthest point at 0.42 of the smaller side from the
 
 test('plotTransform: all points at 0 count as radius 1', () => {
   const { reals, imags } = pts([0, 0]);
-  const t = plotTransform(reals, imags, { canvasW: 100, canvasH: 100 });
+  const t = plotTransform(reals, imags, { canvasW: 100, canvasH: 100, plotRadius: 0.42 });
   assert.equal(t.scale, 42);
 });
 

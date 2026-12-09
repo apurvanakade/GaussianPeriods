@@ -22,6 +22,7 @@ The [README](README.md#how-the-code-fits-together) has a diagram of how the part
 | `examples.js`                                                              | The example plots                                         |
 | `index.html`, `home.js`, `home.css`                                        | Home page: a mosaic of example plots, led by a live tile  |
 | `visualizer.html`, `visualizer.js`, `styles.css`                           | The visualizer; `visualizer.js` only connects the modules |
+| `embed.js`, `embed.css`, `modules/embed/`                                  | Embedded plots: the plot alone, in any page               |
 | `site.css`, `navbar.css`, `theme.js`                                       | Shared styling and the light/dark theme                   |
 | `compute/`                                                                 | The mathematics ([compute/README.md](compute/README.md))  |
 | `modules/`                                                                 | The pages' code; see each file's opening comment          |
@@ -76,7 +77,7 @@ Tests are `test/<module>.test.js` (and `test/pages.test.js` for the pages' share
 
 ### Modules
 
-- Importing a module must not touch the page: `visualizer.js` and `home.js` find the elements and pass them in.
+- Importing a module must not touch the page: `visualizer.js`, `home.js` and `embed.js` find the elements and pass them in.
 - Code that can run without a page (input checks, plot metadata, layout) gets its own module and unit tests.
 
 ### Navbar and styles
@@ -86,12 +87,12 @@ Tests are `test/<module>.test.js` (and `test/pages.test.js` for the pages' share
 - The arrow beside Gallery (`.nav-menu-toggle`) is in every page's markup and hidden until a script marks its `.nav-split` with `has-menu`; only the visualizer does, to open its examples.
 - The visualizer's controls panel is a column of `.panel-section` grids with one shared label column; its colors are custom properties on `.controls`, so a new control needs no light-theme rules.
 - The panel's width is `--controls-width` on `.app`, set by the divider (`modules/panel-resizer.js`) and kept in localStorage. Its limits are in `PANEL_WIDTH` there and in the `clamp()` on `.controls`; `test/panel-resizer.test.js` checks that they agree.
-- Stylesheets load in this order: `site.css`, `navbar.css`, the page's own.
+- Stylesheets load in this order: `site.css`, `navbar.css`, the page's own. The home page loads `embed.css` before its own, for its live tile.
 - `theme.js` stays a classic script in `<head>`, so the saved theme applies before the page renders.
 
 ### Colors
 
-- Canvas colors are CSS custom properties in `styles.css`, read by `modules/canvas-theme.js`.
+- Canvas colors are CSS custom properties in `styles.css`, read by `modules/canvas-theme.js`. An embedded plot reads the same properties from `embed.css`; keep the two files' values equal (`npm test` checks).
 - Point colors come from `buildPalette` in `modules/color-utils.js`.
 - The light PNG download uses the `--canvas-export-light-*` properties and darker point colors (`LIGHT_EXPORT_PALETTE_VALUE`).
 
@@ -100,6 +101,35 @@ Tests are `test/<module>.test.js` (and `test/pages.test.js` for the pages' share
 - The example plots are in `examples.js`, whose opening comment says how to add one.
 - Defaults are in `modules/config.js`; the largest `n` (`MAX_N`) is in `compute/gaussian-periods.js`.
 - Every example also appears in the home page's live tile.
+
+## Embedded plots
+
+An embedded plot is the visualizer's plot alone: no inputs, zoom or tooltip. `embed.js` turns every element like this one into a plot, when it comes near the screen:
+
+```html
+<div class="gp-embed" data-n="157339" data-w="21823" data-c="1"></div>
+```
+
+The page loads `embed.css` and `<script type="module" src="embed.js"></script>`. In a Quarto page, write the shortcode instead, which does all of it:
+
+```
+{{< periods n=157339 w=21823 c=1 >}}
+{{< periods n=157339 w=21823 c=1 width=300 animate=true >}}
+```
+
+| Option            | What it does                                                                                 |
+| ----------------- | -------------------------------------------------------------------------------------------- |
+| `n`, `w`, `c`     | N, ω and colors, as in the visualizer (`c` is 1 if left out)                                 |
+| `width`, `height` | Size in pixels; one alone gives a square, neither a square of 420. Never wider than the text |
+| `animate`         | `true`: drawn point by point when it comes on screen, with Play / Pause and Stop buttons     |
+| `controls`        | The buttons: on with `animate`, off without                                                  |
+| `caption`         | N, ω and colors, linked to the visualizer: on unless `false`                                 |
+| `axes`, `grid`    | The axes and grid lines: off unless `true`                                                   |
+
+- On an element the options are `data-` attributes (`data-animate="true"`); `modules/embed/options.js` reads them. The size is the element's own, set with CSS (`--gp-embed-width`, `--gp-embed-ratio`).
+- The shortcode fails the render if `n`, `w` and `c` can't be plotted.
+- With reduced motion an animated plot is shown whole; its Play button still works.
+- The home page's live tile is an embedded plot; `modules/home/live-plot.js` shows one example after another in it.
 
 ## Prose pages (Quarto)
 
@@ -115,7 +145,7 @@ It empties `site_libs/` and runs `quarto render`. Commit the changed sources tog
 
 CI checks that the pages render, and `npm test` checks that every `site_libs/` file a committed page loads is committed.
 
-- `_pages/` holds what the Quarto pages share: `navbar.html` (the site's navbar), `head.html` (loads `theme.js` and `navbar.css`, and keeps Quarto's light and dark stylesheets in step with `theme.js`), `chrome.lua` (the filter that puts those two into every page), `references.lua` (the filter that formats citations and adds the arXiv links), `listing.ejs` (how a listing page draws its list), and `theme-dark.scss` / `theme-light.scss` with `_page.scss` (the site's colors and the page layout).
+- `_pages/` holds what the Quarto pages share: `navbar.html` (the site's navbar), `head.html` (loads `theme.js` and `navbar.css`, and keeps Quarto's light and dark stylesheets in step with `theme.js`), `chrome.lua` (the filter that puts those two into every page), `references.lua` (the filter that formats citations and adds the arXiv links), `periods.lua` (the `periods` shortcode, for [embedded plots](#embedded-plots)), `listing.ejs` (how a listing page draws its list), and `theme-dark.scss` / `theme-light.scss` with `_page.scss` (the site's colors and the page layout).
 - `navbar.html` and `head.html` are written as for a page at the site's root. `chrome.lua` puts `../` before their local addresses for a page in a subfolder, and marks as current the navbar link the page names in its `nav-current` metadata: the link's `href` as written in `navbar.html`, e.g. `nav-current: about.html`. `math/_metadata.yml` sets it for every page in `math/`.
 - The look comes from the [mathviz](https://github.com/apurvanakade/mathviz) Quarto theme, installed in `_extensions/`. Update it with `quarto update extension apurvanakade/mathviz`, then `npm run pages`.
 - `.nojekyll` tells GitHub Pages to serve the files as they are. Without it Pages runs Jekyll, which would read a `.qmd` file's front matter and try to process the page.
@@ -123,7 +153,7 @@ CI checks that the pages render, and `npm test` checks that every `site_libs/` f
 - A new math page: add `math/<name>.qmd` with a `title` and a one-line `description`, add it to `listing.contents` in `math/index.qmd` (the listing shows the pages in that order) and to `QUARTO_PAGES` in `test/pages.test.js`. State results in terms of roots of unity, and cite the source from `references.bib`.
 - Any other new page: add `<name>.qmd` with a `nav-current`, list it under `render` in `_quarto.yml` and in `QUARTO_PAGES` in `test/pages.test.js`.
 - `references.bib` is the bibliography. The About page lists every entry in it. Give an entry with a DOI its arXiv page as `url` (`https://arxiv.org/abs/<id>`): `_pages/references.lua` then adds an `arXiv:` link beside the DOI, since a journal's page is often not open access.
-- A page links an example plot as `../visualizer.html?n=<n>&w=<ω>&c=<colors>`.
+- A page shows an example plot with the `periods` shortcode, or links it as `../visualizer.html?n=<n>&w=<ω>&c=<colors>`.
 
 ## Git blame
 

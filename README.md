@@ -63,10 +63,12 @@ flowchart TD
   subgraph pages["Pages"]
     home["Home page<br>index.html, home.js"]
     vis["Visualizer<br>visualizer.html, visualizer.js"]
+    prose["Math pages<br>Quarto, periods shortcode"]
   end
 
   subgraph ui["modules/"]
     tiles["home/<br>mosaic and live tile"]
+    embed["embed/<br>the plot alone,<br>still or animated"]
     controls["Controls<br>zoom, colors, animation,<br>k tracking, keyboard"]
     plotting["plotting.js<br>input to plot"]
     draw["canvas-renderer.js<br>drawing"]
@@ -85,12 +87,14 @@ flowchart TD
   vis --> controls
   vis --> draw
   draw --> paint
-  tiles --> paint
+  tiles --> embed
+  prose --> embed
+  embed --> draw
   controls --> state
   plotting --> state
   draw -. reads .-> state
   plotting --> wm
-  tiles --> wm
+  embed --> wm
   wm <-->|messages| worker
   worker --> math
 ```

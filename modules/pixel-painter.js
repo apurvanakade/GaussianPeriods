@@ -2,8 +2,8 @@
 // of whole pixels in its color class's color, later points over earlier ones.
 // Writing a pixel costs a few nanoseconds where a canvas fillRect costs about
 // a microsecond, which is what lets a plot of millions of points be drawn
-// point by point. Pure functions: the visualizer's big plots and the home
-// page's live tile put the pixels on a canvas (points-layer.js), the color
+// point by point. Pure functions: the big plots of the visualizer and of the
+// embedded plots put the pixels on a canvas (points-layer.js), the color
 // strip's previews put them on theirs with putImageData (color-filter.js), and
 // scripts/render-thumbnails.mjs writes them to a PNG.
 //

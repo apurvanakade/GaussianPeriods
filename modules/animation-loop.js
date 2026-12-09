@@ -1,7 +1,7 @@
 // Runs a canvas animation only while someone can see it: the canvas is on
 // screen (IntersectionObserver), the tab is visible (visibilitychange) and the
 // reader hasn't asked for less motion (prefers-reduced-motion). Used by the
-// home page's live tile.
+// embedded plots (embed/player.js), the home page's live tile among them.
 //
 // The loop calls frame(time) once per animation frame while it runs. time is
 // the requestAnimationFrame timestamp less the time spent paused, so
@@ -35,12 +35,15 @@ export function reducedMotionQuery() {
 // still(time): draw one representative frame for reduced motion.
 // immediate: run the first frame now (as code that calls its frame function
 //   once to start a requestAnimationFrame loop does), not at the next frame.
+// honorReducedMotion: false runs the loop with reduced motion too, for an
+//   animation the reader asked for (a Play button); still is then never called.
 // env: the browser APIs, replaced in tests.
 export function createAnimationLoop({
   target,
   frame,
   still,
   immediate = true,
+  honorReducedMotion = true,
   env = browserEnv()
 }) {
   const { document } = env;
@@ -56,7 +59,8 @@ export function createAnimationLoop({
   let pausedTime = 0;
   let resuming = false;
 
-  const shouldRun = () => !destroyed && intersecting && pageVisible && !motion.matches;
+  const reduced = () => honorReducedMotion && motion.matches;
+  const shouldRun = () => !destroyed && intersecting && pageVisible && !reduced();
 
   const tick = (timestamp) => {
     handle = null;
@@ -82,7 +86,7 @@ export function createAnimationLoop({
 
   const onMotionChange = () => {
     update();
-    if (motion.matches) still(time);
+    if (reduced()) still(time);
   };
   const onVisibilityChange = () => {
     pageVisible = document.visibilityState !== 'hidden';
@@ -103,7 +107,7 @@ export function createAnimationLoop({
     observer.observe(target);
   }
 
-  if (motion.matches) {
+  if (reduced()) {
     still(time);
   } else if (immediate && shouldRun()) {
     frame(time);
@@ -116,7 +120,7 @@ export function createAnimationLoop({
       return handle !== null;
     },
     get reducedMotion() {
-      return motion.matches;
+      return reduced();
     },
     get time() {
       return time;

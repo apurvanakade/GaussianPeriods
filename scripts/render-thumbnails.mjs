@@ -26,7 +26,7 @@ const SIZE = 640;
 const SUPERSAMPLE = 2;
 
 // The plot as SIZE x SIZE RGB bytes, row by row: each point a square in its
-// color class's color, painted in order of k as the live tile paints it.
+// color class's color, painted in order of k as a big plot is on a page.
 function rasterize(points, colorCount) {
   const { orbitOf, reals, imags } = points;
   const side = SIZE * SUPERSAMPLE;

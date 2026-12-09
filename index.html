@@ -14,6 +14,7 @@
     <script src="theme.js"></script>
     <link rel="stylesheet" href="site.css" />
     <link rel="stylesheet" href="navbar.css" />
+    <link rel="stylesheet" href="embed.css" />
     <link rel="stylesheet" href="home.css" />
   </head>
   <body>
@@ -71,9 +72,10 @@
             <a id="liveOpen" class="live-open" href="visualizer.html">Open in visualizer</a>
           </div>
           <div class="live-figure">
-            <!-- home.js picks the preset shown, at random: it adds its image and
-                 fills in and shows the caption. -->
-            <canvas id="liveCanvas" aria-hidden="true"></canvas>
+            <!-- home.js picks the preset shown, at random: it adds its image,
+                 draws it in the embedded plot and fills in and shows the
+                 caption. -->
+            <div id="livePlot" class="gp-embed" aria-hidden="true"></div>
             <a id="liveCaption" class="live-caption" href="visualizer.html" hidden></a>
           </div>
         </section>

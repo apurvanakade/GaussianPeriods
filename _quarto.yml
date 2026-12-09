@@ -33,6 +33,9 @@ filters:
   # is left with an @ is a citation.
   - path: _pages/references.lua
     at: post-quarto
+# {{< periods n=... w=... c=... >}} puts a plot in a page (_pages/periods.lua).
+shortcodes:
+  - _pages/periods.lua
 mathviz:
   css: false
   plotly: false

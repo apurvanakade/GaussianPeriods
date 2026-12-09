@@ -42,7 +42,11 @@ export function createState() {
       showGridlines: true,
       canvasW: 0, // canvas size in CSS pixels
       canvasH: 0,
-      dpr: 1 // device pixel ratio the canvas was sized for
+      dpr: 1, // device pixel ratio the canvas was sized for
+      // The visualizer's values of the next two; an embedded plot sets its
+      // own (embed/embed.js).
+      plotRadius: 0.42, // at zoom 1, how far the farthest point is from the canvas's center, as a share of its smaller side
+      bigPointSize: 1 // side of each point of a big plot (config.js's BIG_PLOT_POINTS), in CSS pixels
     },
 
     // Gestures in progress and work queued by input handlers.
