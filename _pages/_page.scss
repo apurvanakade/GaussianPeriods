@@ -46,35 +46,36 @@ main.content {
 }
 
 // A figure of embedded plots: `::: {#fig-name .plots}` around `periods`
-// shortcodes, with the caption as its last paragraph. The plots share the
-// column in a grid of at most --plots-columns columns (three; two with
-// `.plots-2`), each plot a square as wide as its column; a narrow page has
-// fewer columns. A plot alone keeps the width its shortcode gives it.
+// shortcodes, with the caption as its last paragraph. The plots are squares in
+// a grid of two columns, or one where the figure is too narrow for two; an odd
+// last plot is centered under the others. A plot alone keeps the width its
+// shortcode gives it.
 .plots {
-  --plots-columns: 3;
   --plots-gap: 0.75rem;
 
-  &.plots-2 {
-    --plots-columns: 2;
+  // The grid below asks how wide the figure is.
+  > figure {
+    container-type: inline-size;
   }
 
   // Quarto wraps the figure's content in this <div>, before the caption.
   > figure > div {
     display: grid;
-    // Columns no narrower than 11rem, and no narrower than one of
-    // --plots-columns equal columns: so never more columns than that.
-    grid-template-columns: repeat(
-      auto-fit,
-      minmax(
-        max(
-          min(100%, 11rem),
-          calc((100% - (var(--plots-columns) - 1) * var(--plots-gap)) / var(--plots-columns))
-        ),
-        1fr
-      )
-    );
+    grid-template-columns: 1fr;
     gap: var(--plots-gap);
     justify-items: center;
+  }
+
+  // Two columns where each is at least 11rem wide.
+  @container (min-width: 22.75rem) {
+    > figure > div {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .gp-embed:last-child:nth-child(odd):not(:only-child) {
+      grid-column: 1 / -1;
+      width: calc((100% - var(--plots-gap)) / 2);
+    }
   }
 
   .gp-embed {

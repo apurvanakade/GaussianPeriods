@@ -42,13 +42,13 @@ So each color class is a copy of the plot for $n_2$, scaled by $|\eta_{k_1}(n_1)
 
 For example, take $n_1 = 5$, $n_2 = 251 \cdot 281$ and $\omega = 54184$. Modulo $5$, $\omega \equiv -1$ has order $2$, and the plot for $5$ is the three numbers $2\cos(2\pi k/5)$: $2$ and $\tfrac12(-1 \pm \sqrt 5)$. Modulo $n_2$, $\omega$ has order $5$ and the plot fills the [hypocycloid](hypocycloids.qmd) region $H_5$. So the plot for $n = 5 n_2$ is three copies of the plot for $n_2$, scaled by $2$, $0.618\ldots$ and $-1.618\ldots$; colored by $k$ modulo $5$, each color class is one of the copies (@cor-crt-layers).
 
-::: {#fig-crt-product .plots .plots-2}
+::: {#fig-crt-product .plots}
 
 {{< periods n=70531 w=54184 >}}
 
 {{< periods n=352655 w=54184 c=5 >}}
 
-$\omega = 54184$. Left: $n = 251 \cdot 281$. Right: $n = 5 \cdot 251 \cdot 281$, colored by $k$ modulo $5$: the set of products of a point of the left plot and one of $2$, $\tfrac12(-1 \pm \sqrt 5)$ [@Garcia2015GaussSupercharacters, Fig. 6].
+$\omega = 54184$. First $n = 251 \cdot 281$, then $n = 5 \cdot 251 \cdot 281$, colored by $k$ modulo $5$: the set of products of a point of the first plot and one of $2$, $\tfrac12(-1 \pm \sqrt 5)$ [@Garcia2015GaussSupercharacters, Fig. 6].
 
 :::
 

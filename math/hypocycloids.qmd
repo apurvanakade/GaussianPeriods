@@ -54,7 +54,7 @@ The periods fill $H_3$, $H_5$ and $H_7$: $n = 97^3$, $31^4$ and $1933^2$, with $
 
 {{< periods n=200033 w=11073 >}}
 
-The periods fill $H_d$ as $n$ grows. Top: $d = 3$ and the primes $n = 2017$, $32587$, $200017$. Bottom: $d = 7$ and the primes $n = 4019$, $32173$, $200033$; for a larger $d$ it takes a larger $n$ to reach the cusps [@Duke2015ThePeriods, Fig. 9].
+The periods fill $H_d$ as $n$ grows. The first three: $d = 3$ and the primes $n = 2017$, $32587$, $200017$. The last three: $d = 7$ and the primes $n = 4019$, $32173$, $200033$; for a larger $d$ it takes a larger $n$ to reach the cusps [@Duke2015ThePeriods, Fig. 9].
 
 :::
 

@@ -58,7 +58,7 @@ Six of them [@Duke2015ThePeriods, Fig. 4]. The fourth, $n = 51319$ and $\omega =
 
 :::
 
-::: {#fig-open-lutz .plots .plots-2}
+::: {#fig-open-lutz .plots}
 
 {{< periods n=398157 w=1070 c=211 >}}
 
@@ -68,7 +68,7 @@ Six of them [@Duke2015ThePeriods, Fig. 4]. The fourth, $n = 51319$ and $\omega =
 
 {{< periods n=988113 w=710216 c=211 >}}
 
-Top: two plots that @Lutz2019GraphicalModuli, Fig. 11, leaves unexplained; in the first the color classes seem to lie in sums of three segments, in the second in sums of ellipses. Bottom: the "mite" and the "moth" [@Garcia2015GaussSupercharacters, Fig. 3].
+First, two plots that @Lutz2019GraphicalModuli, Fig. 11, leaves unexplained: in one the color classes seem to lie in sums of three segments, in the other in sums of ellipses. Then the "mite" and the "moth" [@Garcia2015GaussSupercharacters, Fig. 3].
 
 :::
 

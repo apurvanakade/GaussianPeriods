@@ -40,7 +40,7 @@ For example, $n = 5 \cdot 137$ and $\omega = 273$ give the ellipse with semi-axe
 
 {{< periods n=5069 w=684 c=37 >}}
 
-Colored by $k$ modulo $p$. Left: $n = 5 \cdot 137$, one ellipse, with semi-axes $1$ and $\sqrt 5$. Middle: $n = 17 \cdot 269$, where $\omega$ has order $8$ modulo $17$: two ellipses. Right: $n = 37 \cdot 137$ and $\omega = 684$, one ellipse, with semi-axes $1$ and $\sqrt{37}$ [@Lutz2019GraphicalModuli, Fig. 7].
+Colored by $k$ modulo $p$. First $n = 5 \cdot 137$, one ellipse, with semi-axes $1$ and $\sqrt 5$. Then $n = 17 \cdot 269$, where $\omega$ has order $8$ modulo $17$: two ellipses. Last, $n = 37 \cdot 137$ and $\omega = 684$, one ellipse, with semi-axes $1$ and $\sqrt{37}$ [@Lutz2019GraphicalModuli, Fig. 7].
 
 :::
 
@@ -106,16 +106,16 @@ Also $\omega \equiv -1 \pmod{307}$ and $\omega$ generates the units modulo $5$, 
 
 {{< periods n=1535 w=613 c=5 >}}
 
-{{< periods n=559 w=171 c=13 >}}
-
-{{< periods n=770 w=153 c=5 >}}
-
 {{< periods n=66005 w=613 c=43 >}}
+
+{{< periods n=559 w=171 c=13 >}}
 
 {{< periods n=19565 w=171 c=35 >}}
 
+{{< periods n=770 w=153 c=5 >}}
+
 {{< periods n=30030 w=1693 c=39 >}}
 
-Top: $n = 5 \cdot 307$, $13 \cdot 43$ and $2 \cdot 5 \cdot 7 \cdot 11$, colored by $k$ modulo $p = 5$, $13$, $5$: one ellipse, with semi-axes $1$ and $\sqrt p$. Bottom: $n$ multiplied by $43$, by $35$ and by $39$. Each plot contains the one above it, scaled by $7$, $1$ and $3$ ([Reduction Modulo a Divisor](reduction.qmd)), and the last two have the [symmetries](symmetry.qmd) of a regular $5$-gon and a regular hexagon [@Duke2015ThePeriods, Fig. 8].
+Three pairs. The first plot of a pair, colored by $k$ modulo $p$, is one ellipse with semi-axes $1$ and $\sqrt p$: $n = 5 \cdot 307$, $13 \cdot 43$ and $2 \cdot 5 \cdot 7 \cdot 11$, with $p = 5$, $13$, $5$. The second is for $n$ multiplied by $43$, by $35$ and by $39$: it contains the first, scaled by $7$, $1$ and $3$ ([Reduction Modulo a Divisor](reduction.qmd)), and in the last two pairs it has the [symmetries](symmetry.qmd) of a regular $5$-gon and a regular hexagon [@Duke2015ThePeriods, Fig. 8].
 
 :::

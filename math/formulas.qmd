@@ -23,13 +23,13 @@ This is from Section 5 of @Garcia2015GaussSupercharacters. The periods are real,
 
 For $r = 3$ the expression is $2\operatorname{Re}(z_1 + z_2 + z_2/z_1) = |1 + z_1 + \overline{z_2}|^2 - 3$, and the segment is $[-3, 6]$.
 
-::: {#fig-formula-2r .plots .plots-2}
+::: {#fig-formula-2r .plots}
 
 {{< periods n=117649 w=34968 >}}
 
 {{< periods n=161051 w=27216 >}}
 
-Left: $n = 7^6$ and $\omega = 34968$, of order $6$: the periods fill $[-3, 6]$. Right: $n = 11^5$ and $\omega = 27216$, of order $10$.
+First $n = 7^6$ and $\omega = 34968$, of order $6$: the periods fill $[-3, 6]$. Then $n = 11^5$ and $\omega = 27216$, of order $10$.
 
 :::
 

@@ -28,7 +28,7 @@ If moreover $\omega$ generates all the units modulo $p$, so that $d_p = p - 1$ a
 This is Theorem 3.7(b) of @Lutz2019GraphicalModuli for $u = 4$ and $v = 1$, with its Section 4.2.
 For example, $n = 7 \cdot 1229$ and $\omega = 3055$ give the rhombus with vertices $\pm 2$ and $\pm 2i\sqrt 7$, and $n = 37 \cdot 2465$, $\omega = 1322$ gives six rhombi.
 
-::: {#fig-rhombi .plots .plots-2}
+::: {#fig-rhombi .plots}
 
 {{< periods n=8603 w=3055 c=7 >}}
 
@@ -38,7 +38,7 @@ For example, $n = 7 \cdot 1229$ and $\omega = 3055$ give the rhombus with vertic
 
 {{< periods n=91205 w=1322 c=37 >}}
 
-Colored by $k$ modulo $p$. Top: $n = 7 \cdot 1229$ and $n = 31 \cdot 1429$, where $\omega$ generates the units modulo $p$: one rhombus, with vertices $\pm 2$ and $\pm 2i\sqrt p$. Bottom: $n = 31 \cdot 17^2 \cdot 41$, where $\omega$ has order $6$ modulo $31$, five rhombi [@Lutz2019GraphicalModuli, Fig. 10]; and $n = 37 \cdot 5 \cdot 17 \cdot 29$, where $\omega$ has order $6$ modulo $37$, six rhombi [@Duke2015ThePeriods, Fig. 1].
+Colored by $k$ modulo $p$. First $n = 7 \cdot 1229$ and $n = 31 \cdot 1429$, where $\omega$ generates the units modulo $p$: one rhombus, with vertices $\pm 2$ and $\pm 2i\sqrt p$. Then $n = 31 \cdot 17^2 \cdot 41$, where $\omega$ has order $6$ modulo $31$, five rhombi [@Lutz2019GraphicalModuli, Fig. 10]; and $n = 37 \cdot 5 \cdot 17 \cdot 29$, where $\omega$ has order $6$ modulo $37$, six rhombi [@Duke2015ThePeriods, Fig. 1].
 
 :::
 

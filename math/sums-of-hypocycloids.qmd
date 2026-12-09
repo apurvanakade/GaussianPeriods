@@ -35,7 +35,7 @@ This is Corollary 1 of @Garcia2015GaussSupercharacters. For example, $n = 1009^2
 
 {{< periods n=1030301 w=48072 >}}
 
-Left: $n = 1009^2$ and $d = 9$, three copies of $H_3$ [@Garcia2015GaussSupercharacters, Fig. 11]. Middle: $n = 109^3$, $\omega = 26427$ and $d = 27$, nine copies of $H_3$. Right: $n = 101^3$, $\omega = 48072$ and $d = 25$, five copies of $H_5$. The last two sums are those outlined in @Lutz2019GraphicalModuli, Fig. 4; a point near the boundary needs all the copies to agree, so the periods reach it only for much larger $n$.
+First $n = 1009^2$ and $d = 9$, three copies of $H_3$ [@Garcia2015GaussSupercharacters, Fig. 11]. Then $n = 109^3$, $\omega = 26427$ and $d = 27$, nine copies of $H_3$, and $n = 101^3$, $\omega = 48072$ and $d = 25$, five copies of $H_5$. The last two sums are those outlined in @Lutz2019GraphicalModuli, Fig. 4; a point near the boundary needs all the copies to agree, so the periods reach it only for much larger $n$.
 
 :::
 
