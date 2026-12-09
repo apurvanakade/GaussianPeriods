@@ -30,4 +30,4 @@ The reason for the first part is that $-1$ is the only residue of order $2$ modu
 $$
 \eta_k = \sum_{j=0}^{d/2-1} \left( \zeta_n^{k\omega^j} + \zeta_n^{-k\omega^j} \right) = \sum_{j=0}^{d/2-1} 2\cos\frac{2\pi k\omega^j}{n}.
 $$
-For other $n$, an even $d$ does not make the periods real: see [Real and Imaginary](real-and-imaginary.qmd).
+For other $n$, an even $d$ does not make the periods real: see [Real and Imaginary](real-and-imaginary.qmd). Both parts do hold for composite $n$ whenever $\omega^{d/2} \equiv -1 \pmod n$, which for $d = 2^b$ is the condition $\Phi_d(\omega) \equiv 0 \pmod n$ of [Shape of Prime Powers](prime-powers.qmd#composite-n).

@@ -22,9 +22,17 @@ bibliography: references.bib
 # chrome.lua gives each page the site's <head> lines (_pages/head.html:
 # theme.js, the bridge from it to Quarto's color schemes, navbar.css) and the
 # site's navbar (_pages/navbar.html), with the page's `nav-current` link marked.
+#
+# references.lua formats the citations in place of Pandoc's own pass (hence
+# `citeproc: false`) and adds each reference's arXiv link beside its DOI.
+citeproc: false
 filters:
   - mathviz
   - _pages/chrome.lua
+  # After Quarto's own filters, which resolve @thm-... cross-references: what
+  # is left with an @ is a citation.
+  - path: _pages/references.lua
+    at: post-quarto
 mathviz:
   css: false
   plotly: false

@@ -53,9 +53,25 @@ This is Theorem 6.3 of @Duke2015ThePeriods and Theorem 1 of @Garcia2015GaussSupe
 So the shape depends only on $d$: it is the image in the plane of a torus of dimension $\varphi(d)$.
 The reason for the first part is that $\Phi_d(\omega) \equiv 0 \pmod n$, so $\omega^j \equiv \sum_i c_{ij}\,\omega^i \pmod n$.
 
+The periods do more than fill the image: they are equidistributed in it. The proportion of indices $k$ with $\eta_k$ in a given region tends to the proportion of the torus that $g_d$ maps into that region, which is why some parts of a plot are denser than others [@Platt2024VisualAnalogues, Remark 21].
+
+## Composite $n$
+
+::: {#thm-composite-shape}
+
+Let $n \ge 2$ be any integer, and suppose that $\Phi_d(\omega) \equiv 0 \pmod n$. Then both parts of @thm-prime-power-shape hold, with $n$ growing among the moduli that have such an $\omega$.
+
+:::
+
+This is the case $m = 1$ of Theorem 13 of @Platt2024VisualAnalogues.
+If $n$ is coprime to $d$, the hypothesis says that $\omega$ has order $d$ modulo every prime power dividing $n$.
+For example, $n = 7^2 \cdot 13^2 \cdot 19$ and $\omega = 21823$ give $d = 3$, and the periods fill the region inside a hypocycloid with three cusps ([plot](../visualizer.html?n=157339&w=21823&c=1)).
+
+## Known shapes
+
 The image of $g_d$ is known for some $d$:
 
 - $d$ an odd prime: the region inside a [hypocycloid](hypocycloids.qmd).
 - $d$ a power of an odd prime: a [sum of hypocycloids](sums-of-hypocycloids.qmd).
 - $d$ a power of $2$: a [segment](segments.qmd).
-- Other $d$: see [Formulas Without a Shape](formulas.qmd).
+- Other $d$: see [Formulas Without a Shape](formulas.qmd) and [Open Questions](open-questions.qmd).

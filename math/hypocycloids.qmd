@@ -34,3 +34,19 @@ $$
 \eta_k = z_1 + z_2 + \dots + z_{d-1} + \frac{1}{z_1 z_2 \cdots z_{d-1}},
 $$
 and the values of this expression, as $z_1, \dots, z_{d-1}$ range over the unit circle, are exactly the points of $H_d$.
+
+Both parts also hold for composite $n$ whenever $1 + \omega + \dots + \omega^{d-1} \equiv 0 \pmod n$ and $d$ is an odd prime: see [Shape of Prime Powers](prime-powers.qmd#composite-n). Drawn in order of $k$, the periods show a [rolling hypocycloid](rolling-hypocycloids.qmd).
+
+## Any $n$
+
+The first part needs much less. For $d = 2$, the formula above gives the segment $[-2, 2]$, which we call $H_2$.
+
+::: {#prp-hypocycloid-bound}
+
+Let $n \ge 2$ be any integer and suppose that $d \ge 2$ and $\gcd(n, \omega - 1) = 1$. Then every Gaussian period $\eta_k$ lies in $H_d$.
+
+:::
+
+This is Proposition 3.1(b) of @Lutz2019GraphicalModuli. Here $d$ need not be prime, and the periods need not fill $H_d$.
+
+The reason is that $(\omega - 1)(1 + \omega + \dots + \omega^{d-1}) = \omega^d - 1 \equiv 0 \pmod n$, so $1 + \omega + \dots + \omega^{d-1} \equiv 0 \pmod n$ and the $d$ terms of $\eta_k$ have product $1$.

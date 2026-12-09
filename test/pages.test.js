@@ -21,11 +21,13 @@ const QUARTO_PAGES = [
   'math/chinese-remainder-theorem.html',
   'math/prime-powers.html',
   'math/hypocycloids.html',
+  'math/rolling-hypocycloids.html',
   'math/sums-of-hypocycloids.html',
   'math/segments.html',
   'math/ellipses.html',
   'math/real-and-imaginary.html',
-  'math/formulas.html'
+  'math/formulas.html',
+  'math/open-questions.html'
 ];
 const ALL_PAGES = [...PAGES.map(({ file }) => file), ...QUARTO_PAGES];
 

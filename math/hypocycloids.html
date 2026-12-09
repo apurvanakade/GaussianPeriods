@@ -391,16 +391,29 @@ window.Quarto = {
 <p>The reason is that, under these hypotheses, <span class="math inline">\(1 + \omega + \dots + \omega^{d-1} \equiv 0 \pmod n\)</span>. Writing <span class="math inline">\(z_j = \zeta_n^{k\omega^{j-1}}\)</span> for <span class="math inline">\(j = 1, \dots, d-1\)</span>, the last term of <span class="math inline">\(\eta_k\)</span> is then <span class="math inline">\(\zeta_n^{k\omega^{d-1}} = 1/(z_1 z_2 \cdots z_{d-1})\)</span>, so <span class="math display">\[
 \eta_k = z_1 + z_2 + \dots + z_{d-1} + \frac{1}{z_1 z_2 \cdots z_{d-1}},
 \]</span> and the values of this expression, as <span class="math inline">\(z_1, \dots, z_{d-1}\)</span> range over the unit circle, are exactly the points of <span class="math inline">\(H_d\)</span>.</p>
+<p>Both parts also hold for composite <span class="math inline">\(n\)</span> whenever <span class="math inline">\(1 + \omega + \dots + \omega^{d-1} \equiv 0 \pmod n\)</span> and <span class="math inline">\(d\)</span> is an odd prime: see <a href="../math/prime-powers.html#composite-n">Shape of Prime Powers</a>. Drawn in order of <span class="math inline">\(k\)</span>, the periods show a <a href="../math/rolling-hypocycloids.html">rolling hypocycloid</a>.</p>
+<section id="any-n" class="level2">
+<h2 class="anchored" data-anchor-id="any-n">Any <span class="math inline">\(n\)</span></h2>
+<p>The first part needs much less. For <span class="math inline">\(d = 2\)</span>, the formula above gives the segment <span class="math inline">\([-2, 2]\)</span>, which we call <span class="math inline">\(H_2\)</span>.</p>
+<div id="prp-hypocycloid-bound" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 1</strong></span> Let <span class="math inline">\(n \ge 2\)</span> be any integer and suppose that <span class="math inline">\(d \ge 2\)</span> and <span class="math inline">\(\gcd(n, \omega - 1) = 1\)</span>. Then every Gaussian period <span class="math inline">\(\eta_k\)</span> lies in <span class="math inline">\(H_d\)</span>.</p>
+</div>
+<p>This is Proposition 3.1(b) of <span class="citation" data-cites="Lutz2019GraphicalModuli">Lutz (<a href="#ref-Lutz2019GraphicalModuli" role="doc-biblioref">2019</a>)</span>. Here <span class="math inline">\(d\)</span> need not be prime, and the periods need not fill <span class="math inline">\(H_d\)</span>.</p>
+<p>The reason is that <span class="math inline">\((\omega - 1)(1 + \omega + \dots + \omega^{d-1}) = \omega^d - 1 \equiv 0 \pmod n\)</span>, so <span class="math inline">\(1 + \omega + \dots + \omega^{d-1} \equiv 0 \pmod n\)</span> and the <span class="math inline">\(d\)</span> terms of <span class="math inline">\(\eta_k\)</span> have product <span class="math inline">\(1\)</span>.</p>
 
 
 
+</section>
 
 <div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">References</h2><div id="refs" class="references csl-bib-body hanging-indent" role="list">
 <div id="ref-Duke2015ThePeriods" class="csl-entry" role="listitem">
-Duke, William, Stephan Ramon Garcia, and Bob Lutz. 2015. <span>“<span class="nocase">The graphic nature of Gaussian periods</span>.”</span> <em>Proceedings of the American Mathematical Society</em> 143 (5): 1849–63. <a href="https://doi.org/10.1090/S0002-9939-2015-12322-2">https://doi.org/10.1090/S0002-9939-2015-12322-2</a>.
+Duke, William, Stephan Ramon Garcia, and Bob Lutz. 2015. <span>“<span class="nocase">The graphic nature of Gaussian periods</span>.”</span> <em>Proceedings of the American Mathematical Society</em> 143 (5): 1849–63. <a href="https://doi.org/10.1090/S0002-9939-2015-12322-2">https://doi.org/10.1090/S0002-9939-2015-12322-2</a>. <a href="https://arxiv.org/abs/1212.6825">arXiv:1212.6825</a>.
 </div>
 <div id="ref-Garcia2015GaussSupercharacters" class="csl-entry" role="listitem">
 Garcia, Stephan Ramon, Trevor Hyde, and Bob Lutz. 2015. <span>“<span class="nocase">Gauss’ hidden menagerie: from cyclotomy to supercharacters</span>.”</span> <em>Notices of the American Mathematical Society</em> 62 (8): 878–88. <a href="https://arxiv.org/abs/1501.07507">https://arxiv.org/abs/1501.07507</a>.
+</div>
+<div id="ref-Lutz2019GraphicalModuli" class="csl-entry" role="listitem">
+Lutz, Bob. 2019. <span>“<span class="nocase">Graphical cyclic supercharacters for composite moduli</span>.”</span> <em>Proceedings of the American Mathematical Society</em> 147 (9): 3649–63. <a href="https://doi.org/10.1090/proc/13094">https://doi.org/10.1090/proc/13094</a>. <a href="https://arxiv.org/abs/1601.01031">arXiv:1601.01031</a>.
 </div>
 </div></section></div></main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">

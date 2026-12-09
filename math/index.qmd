@@ -9,11 +9,13 @@ listing:
     - chinese-remainder-theorem.qmd
     - prime-powers.qmd
     - hypocycloids.qmd
+    - rolling-hypocycloids.qmd
     - sums-of-hypocycloids.qmd
     - segments.qmd
     - ellipses.qmd
     - real-and-imaginary.qmd
     - formulas.qmd
+    - open-questions.qmd
   template: ../_pages/listing.ejs
   sort: false
 ---

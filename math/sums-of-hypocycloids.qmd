@@ -33,4 +33,6 @@ $$
 $$
 and each of them lies in $H_r$.
 
-The convex hull of $H_r$ is the regular $r$-gon with vertices $r\,\zeta_r^{\,j}$. Scaled by $1/r^{b-1}$, the Minkowski sum lies in this $r$-gon and comes arbitrarily close to each of its points as $b$ grows.
+The convex hull of $H_r$ is the regular $r$-gon with vertices $r\,\zeta_r^{\,j}$. Scaled by $1/r^{b-1}$, the Minkowski sum lies in this $r$-gon and comes arbitrarily close to each of its points as $b$ grows [@Lutz2019GraphicalModuli, Proposition 2.2].
+
+Both parts of @thm-sums-of-hypocycloids also hold for composite $n$ whenever $\Phi_d(\omega) \equiv 0 \pmod n$: see [Shape of Prime Powers](prime-powers.qmd#composite-n).
