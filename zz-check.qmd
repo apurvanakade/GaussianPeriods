@@ -1,5 +1,0 @@
----
-title: check
----
-
-{{< periods n=20000001 w=3 >}}
