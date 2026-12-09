@@ -415,6 +415,21 @@ g_d(z_1, \dots, z_{\varphi(d)}) = \sum_{j=0}^{d-1}\ \prod_{i=0}^{\varphi(d)-1} z
 </div>
 <p>This is the case <span class="math inline">\(m = 1\)</span> of Theorem 13 of <span class="citation" data-cites="Platt2024VisualAnalogues">Platt (<a href="#ref-Platt2024VisualAnalogues" role="doc-biblioref">2024</a>)</span>. If <span class="math inline">\(n\)</span> is coprime to <span class="math inline">\(d\)</span>, the hypothesis says that <span class="math inline">\(\omega\)</span> has order <span class="math inline">\(d\)</span> modulo every prime power dividing <span class="math inline">\(n\)</span>. For example, <span class="math inline">\(n = 7^2 \cdot 13^2 \cdot 19\)</span> and <span class="math inline">\(\omega = 21823\)</span> give <span class="math inline">\(d = 3\)</span>, and the periods fill the region inside a hypocycloid with three cusps (<a href="../visualizer.html?n=157339&amp;w=21823&amp;c=1">plot</a>).</p>
 </section>
+<section id="several-orders" class="level2">
+<h2 class="anchored" data-anchor-id="several-orders">Several orders</h2>
+<p>When <span class="math inline">\(\omega\)</span> has different orders modulo the prime powers dividing <span class="math inline">\(n\)</span>, a weaker statement remains. Let <span class="math inline">\(\mu(x)\)</span> be a product of distinct cyclotomic polynomials <span class="math inline">\(\Phi_e(x)\)</span>, with each <span class="math inline">\(e\)</span> dividing <span class="math inline">\(d\)</span>, such that <span class="math inline">\(\mu(\omega) \equiv 0 \pmod n\)</span>. Define <span class="math inline">\(g_\mu\)</span> as <span class="math inline">\(g_d\)</span> was defined, with <span class="math inline">\(\mu\)</span> in place of <span class="math inline">\(\Phi_d\)</span> and <span class="math inline">\(\deg\mu\)</span> in place of <span class="math inline">\(\varphi(d)\)</span>.</p>
+<div id="prp-several-orders" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 1</strong></span> Every Gaussian period is a value of <span class="math inline">\(g_\mu\)</span>: <span class="math display">\[
+\eta_k = g_\mu\!\left(\zeta_n^{k},\ \zeta_n^{k\omega},\ \dots,\ \zeta_n^{k\omega^{\deg\mu - 1}}\right).
+\]</span> If <span class="math inline">\(n\)</span> is coprime to <span class="math inline">\(d\)</span>, the product of the <span class="math inline">\(\Phi_e\)</span> over the distinct orders <span class="math inline">\(e\)</span> of <span class="math inline">\(\omega\)</span> modulo the prime powers dividing <span class="math inline">\(n\)</span> is such a <span class="math inline">\(\mu\)</span>, and no <span class="math inline">\(\mu\)</span> of smaller degree exists.</p>
+</div>
+<p>This is Remark 22 of <span class="citation" data-cites="Platt2024VisualAnalogues">Platt (<a href="#ref-Platt2024VisualAnalogues" role="doc-biblioref">2024</a>)</span> in the case of Gaussian periods. So the plot lies in the image of a torus whose dimension is the sum of the <span class="math inline">\(\varphi(e)\)</span> over those orders. Whether the periods fill that image is not known: see <a href="../math/open-questions.html">Open Questions</a>.</p>
+<ul>
+<li><span class="math inline">\(\mu = \Phi_d\)</span>: all the orders are equal, and the periods fill the image (<a href="#thm-composite-shape" class="quarto-xref">Theorem&nbsp;3</a>).</li>
+<li><span class="math inline">\(\mu = \Phi_a\Phi_b\)</span> with <span class="math inline">\(a\)</span> and <span class="math inline">\(b\)</span> coprime: the image is a set of products (<a href="../math/chinese-remainder-theorem.html">Chinese Remainder Theorem</a>).</li>
+<li><span class="math inline">\(\mu = 1 + x + \dots + x^{d-1}\)</span>: the image is the region inside the hypocycloid with <span class="math inline">\(d\)</span> cusps (<a href="../math/hypocycloids.html#any-n">Hypocycloids</a>).</li>
+</ul>
+</section>
 <section id="known-shapes" class="level2">
 <h2 class="anchored" data-anchor-id="known-shapes">Known shapes</h2>
 <p>The image of <span class="math inline">\(g_d\)</span> is known for some <span class="math inline">\(d\)</span>:</p>

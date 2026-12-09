@@ -12,7 +12,9 @@ listing:
     - rolling-hypocycloids.qmd
     - sums-of-hypocycloids.qmd
     - segments.qmd
+    - stretching.qmd
     - ellipses.qmd
+    - rhombi.qmd
     - real-and-imaginary.qmd
     - formulas.qmd
     - open-questions.qmd

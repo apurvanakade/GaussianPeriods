@@ -12,9 +12,14 @@ The results on these pages explain a plot in three steps: split $n$ into factors
 When $\omega$ has orders with a common factor modulo two prime powers dividing $n$, the plot is not a set of products. Each period is a sum of several products ([Theorem 2](chinese-remainder-theorem.qmd#orders-with-a-common-factor) of the Chinese Remainder Theorem page), and the shape of the set of such sums is not known in general.
 
 - If the orders are all equal to $d$ and $\Phi_d(\omega) \equiv 0 \pmod n$, the shape is that of a [prime power](prime-powers.qmd#composite-n).
-- Theorem 3.7 of @Lutz2019GraphicalModuli treats $n = p\,n'$ with $p$ prime under conditions on $p$ and on the orders. It explains ellipses, rhombi and stretched hypocycloids; it is not yet on these pages.
+- Under the hypotheses of [Stretched Plots](stretching.qmd), [Ellipses](ellipses.qmd) or [Rhombi](rhombi.qmd), the color classes modulo a prime $p$ are stretched plots, lie on ellipses, or lie in rhombi.
 
-Neither applies to the plots below, taken from the references and from the [gallery](../index.html). For them the pages give only the [symmetry](symmetry.qmd), the [bound](hypocycloids.qmd#any-n) by the hypocycloid with $d$ cusps when $\gcd(n, \omega - 1) = 1$, and the formula above.
+None of these applies to the plots below, taken from the references and from the [gallery](../index.html). For them the pages give only the [symmetry](symmetry.qmd), the formula above, and a region that contains the plot: the image of a torus whose dimension depends on the orders ([Several orders](prime-powers.qmd#several-orders)), which for $\gcd(n, \omega - 1) = 1$ lies inside the [hypocycloid](hypocycloids.qmd#any-n) with $d$ cusps.
+
+Two questions:
+
+- What are the shapes of these plots?
+- Do the periods fill the image of the torus as $n$ grows with the orders fixed? For equal orders they do.
 
 | $n$ | $\omega$ | Orders of $\omega$ modulo the prime powers | Source | |
 |---|---|---|---|---|
@@ -38,7 +43,13 @@ Neither applies to the plots below, taken from the references and from the [gall
 ## $n = 2^j - 1$ and $\omega = 2$
 
 Here $d = j$ and $\eta_k = \zeta_n^{k} + \zeta_n^{2k} + \zeta_n^{4k} + \dots + \zeta_n^{2^{j-1}k}$. The plots all have the same look, and @Lutz2019GraphicalModuli leaves it unexplained.
-The first row of the table above is the case $j = 14$. For a prime $j$, $\Phi_j(2) = 2^j - 1 = n$, so the periods lie in the hypocycloid with $j$ cusps ([Shape of Prime Powers](prime-powers.qmd#composite-n)); but $n$ is far too small for them to fill it, and the pattern they make inside it is not explained.
+The first row of the table above is the case $j = 14$. There $n = 127 \cdot 129$ and $2^7 \equiv -1 \pmod{129}$, so the general formula at the end of [Rhombi](rhombi.qmd) applies with $u = 14$:
+$$
+\eta_k = 2\sum_{j=0}^{6} \zeta_{127}^{\,2^j k_1}\cos\frac{2\pi\,2^j k_2}{129},
+$$
+with $k_1 \equiv k \cdot 129^{-1} \pmod{127}$ and $k_2 \equiv k \cdot 127^{-1} \pmod{129}$. It names no shape.
+
+For a prime $j$, $\Phi_j(2) = 2^j - 1 = n$, so the periods lie in the hypocycloid with $j$ cusps ([Shape of Prime Powers](prime-powers.qmd#composite-n)); but $n$ is far too small for them to fill it, and the pattern they make inside it is not explained.
 
 Plots: [$j = 11$](../visualizer.html?n=2047&w=2&c=1), [$j = 14$](../visualizer.html?n=16383&w=2&c=1), [$j = 15$](../visualizer.html?n=32767&w=2&c=1), [$j = 16$](../visualizer.html?n=65535&w=2&c=1), [$j = 19$](../visualizer.html?n=524287&w=2&c=1), [$j = 20$](../visualizer.html?n=1048575&w=2&c=1).
 

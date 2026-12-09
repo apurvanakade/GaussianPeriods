@@ -43,5 +43,5 @@ For each k in [0, n), the period is Σ over r in ⟨ω⟩ ⊂ (Z/nZ)^× of e^{2�
 
 ## TODO
 
-- `math/`: the pages hold only the definition or theorem; examples and proofs are still to write. `math/formulas.qmd` collects the cases with a formula but no geometric description, and `math/open-questions.qmd` what no page explains, with the example plots concerned (linked to the visualizer by `?n=&w=&c=`). Theorem 3.7 of Lutz (ellipses, rhombi, stretched hypocycloids) is not written up.
+- `math/`: the pages hold only the definition or theorem; examples and proofs are still to write. `math/formulas.qmd` collects the cases with a formula but no geometric description, and `math/open-questions.qmd` what no page explains, with the example plots concerned (linked to the visualizer by `?n=&w=&c=`).
 - Figures in Quarto pages: a shortcode drawing a live plot with `compute/worker.js` and `modules/canvas-renderer.js`, static PNGs for large n.

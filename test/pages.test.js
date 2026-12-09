@@ -24,7 +24,9 @@ const QUARTO_PAGES = [
   'math/rolling-hypocycloids.html',
   'math/sums-of-hypocycloids.html',
   'math/segments.html',
+  'math/stretching.html',
   'math/ellipses.html',
+  'math/rhombi.html',
   'math/real-and-imaginary.html',
   'math/formulas.html',
   'math/open-questions.html'
