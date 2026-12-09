@@ -17,4 +17,22 @@ So the points of the plot for $n$ whose index is a multiple of $n/m$ form the pl
 
 This is part of Proposition 2.2 of @Duke2015ThePeriods.
 
+::: {#fig-reduction .plots}
+
+{{< periods n=1680 w=319 c=3 >}}
+
+{{< periods n=8880 w=319 c=3 >}}
+
+{{< periods n=12432 w=319 c=3 >}}
+
+{{< periods n=20720 w=319 c=5 >}}
+
+{{< periods n=15540 w=319 c=3 >}}
+
+{{< periods n=62160 w=319 c=3 >}}
+
+$\omega = 319$ and five divisors $m$ of $n = 62160 = 2^4 \cdot 3 \cdot 5 \cdot 7 \cdot 37$, namely $n/37$, $n/7$, $n/5$, $n/3$ and $n/4$, then $n$ itself (last). The order of $\omega$ is $6$ modulo $n/37 = 1680$ and $12$ modulo the others, so the last plot contains the first scaled by $2$ and each of the next four as it is [@Duke2015ThePeriods, Fig. 3].
+
+:::
+
 The reason is that $\zeta_n^{(n/m)\,k' x} = \zeta_m^{k' x}$ depends only on $x$ modulo $m$, and the $d$ powers of $\omega$ modulo $n$ reduce to the $d_m$ powers of $\omega$ modulo $m$, each of them $d/d_m$ times.

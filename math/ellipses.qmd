@@ -30,7 +30,40 @@ $$
 This is the case $u = 2$, $v = 1$ of Theorem 3.7(a) of @Lutz2019GraphicalModuli; see [Stretched Plots](stretching.qmd).
 In @cor-ellipse, $F_0$ and $F_1$ are the two periods $\tfrac12(-1 \pm \sqrt p)$ of the squares modulo $p$, so $a = -1$ and $b = \pm\sqrt p$.
 
-For example, $n = 5 \cdot 137$ and $\omega = 273$ give the ellipse with semi-axes $1$ and $\sqrt 5$ ([plot](../visualizer.html?n=685&w=273&c=5)), and $n = 17 \cdot 269$, $\omega = 1613$ gives two ellipses ([plot](../visualizer.html?n=4573&w=1613&c=17)).
+For example, $n = 5 \cdot 137$ and $\omega = 273$ give the ellipse with semi-axes $1$ and $\sqrt 5$, and $n = 17 \cdot 269$, $\omega = 1613$ gives two ellipses.
+
+::: {#fig-ellipses .plots}
+
+{{< periods n=685 w=273 c=5 >}}
+
+{{< periods n=4573 w=1613 c=17 >}}
+
+{{< periods n=5069 w=684 c=37 >}}
+
+Colored by $k$ modulo $p$. First $n = 5 \cdot 137$, one ellipse, with semi-axes $1$ and $\sqrt 5$. Then $n = 17 \cdot 269$, where $\omega$ has order $8$ modulo $17$: two ellipses. Last, $n = 37 \cdot 137$ and $\omega = 684$, one ellipse, with semi-axes $1$ and $\sqrt{37}$ [@Lutz2019GraphicalModuli, Fig. 7].
+
+:::
+
+## Ellipses inside an astroid
+
+Suppose, in @thm-ellipse-stretch, that $\omega$ has order $4$ modulo $p$. Then $\omega^2 \equiv -1 \pmod p$, so
+$$
+F_0 = 2\cos\frac{2\pi k_1}{p}, \qquad F_1 = 2\cos\frac{2\pi k_1\omega}{p},
+$$
+and the semi-axes satisfy $|a| + |b| = 2\max(|F_0|, |F_1|) \le 4$. There are $(p-1)/4$ ellipses.
+The ellipses $x^2/a^2 + y^2/b^2 = 1$ with $|a| + |b| = 4$ all touch the astroid, the [hypocycloid](hypocycloids.qmd) with four cusps, so for a large $p$ the plot resembles the region $H_4$ inside it [@Lutz2019GraphicalModuli, Section 4.1].
+
+::: {#fig-ellipses-astroid .plots}
+
+{{< periods n=3127 w=235 c=53 >}}
+
+{{< periods n=68723 w=1234 c=3617 >}}
+
+{{< periods n=11663 w=1711 c=109 >}}
+
+Ellipses inside an astroid, colored by $k$ modulo $p$: $(p, m) = (53, 59)$, $(3617, 19)$ and $(109, 107)$ [@Lutz2019GraphicalModuli, Fig. 9].
+
+:::
 
 ## The original form
 
@@ -66,5 +99,23 @@ $$
 $$
 and $\{0, 4\} = 2Q + 2$, $\{2, 4\} = Q - 2$ modulo $5$: here $a = 2$ is not a square modulo $5$ and $c = 1$ is.
 Also $\omega \equiv -1 \pmod{307}$ and $\omega$ generates the units modulo $5$, so @cor-ellipse applies as well.
+
+:::
+
+::: {#fig-ellipses-original .plots}
+
+{{< periods n=1535 w=613 c=5 >}}
+
+{{< periods n=66005 w=613 c=43 >}}
+
+{{< periods n=559 w=171 c=13 >}}
+
+{{< periods n=19565 w=171 c=35 >}}
+
+{{< periods n=770 w=153 c=5 >}}
+
+{{< periods n=30030 w=1693 c=39 >}}
+
+Three pairs. The first plot of a pair, colored by $k$ modulo $p$, is one ellipse with semi-axes $1$ and $\sqrt p$: $n = 5 \cdot 307$, $13 \cdot 43$ and $2 \cdot 5 \cdot 7 \cdot 11$, with $p = 5$, $13$, $5$. The second is for $n$ multiplied by $43$, by $35$ and by $39$: it contains the first, scaled by $7$, $1$ and $3$ ([Reduction Modulo a Divisor](reduction.qmd)), and in the last two pairs it has the [symmetries](symmetry.qmd) of a regular $5$-gon and a regular hexagon [@Duke2015ThePeriods, Fig. 8].
 
 :::

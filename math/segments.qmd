@@ -26,6 +26,18 @@ Let $n = p^a$ be a power of an odd prime $p$.
 
 The second part is from Section 5 of @Garcia2015GaussSupercharacters.
 
+::: {#fig-segments .plots}
+
+{{< periods n=105 w=104 >}}
+
+{{< periods n=83521 w=27493 >}}
+
+{{< periods n=83521 w=20051 >}}
+
+First $n = 105$ and $\omega = 104 = n - 1$, the projection of a regular $105$-gon [@Duke2015ThePeriods, Fig. 6]. Then $n = 17^4$, twice, with $\omega = 27493$ of order $4$ and $\omega = 20051$ of order $8$: the periods fill $[-4, 4]$ and $[-8, 8]$.
+
+:::
+
 The reason for the first part is that $-1$ is the only residue of order $2$ modulo $p^a$, so $\omega^{d/2} \equiv -1 \pmod n$ and the terms of $\eta_k$ pair into complex conjugates:
 $$
 \eta_k = \sum_{j=0}^{d/2-1} \left( \zeta_n^{k\omega^j} + \zeta_n^{-k\omega^j} \right) = \sum_{j=0}^{d/2-1} 2\cos\frac{2\pi k\omega^j}{n}.

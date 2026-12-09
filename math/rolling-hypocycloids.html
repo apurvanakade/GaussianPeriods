@@ -62,8 +62,8 @@ div.csl-indent {
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-08e743b8a00363a0142a1433e4fed0e3.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-0b4086e6437d976ec020b8cf1ab7e0c7.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-3de2133c2b4fec1005b4a5640377ad0e.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-23016aee2b2a553f4bde4934accab6ff.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-af065c88fd0aec18b4c8ddcc85e2ff64.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
 <script src="../site_libs/quarto-contrib/mathviz-1.19.1/mathviz.min.js" defer=""></script>
 <script src="../site_libs/quarto-contrib/mathviz-smooth-scroll-1.19.1/smooth-scroll.js"></script>
 <link href="../site_libs/quarto-contrib/mathviz-smooth-scroll-1.19.1/smooth-scroll.css" rel="stylesheet">
@@ -109,6 +109,8 @@ div.csl-indent {
   })();
 </script>
 <link rel="stylesheet" href="../navbar.css">
+<link rel="stylesheet" href="../embed.css">
+<script type="module" src="../embed.js"></script>
 
   <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
   <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
@@ -382,16 +384,30 @@ window.Quarto = {
 </div>
 <p>This is Proposition 8 of <span class="citation" data-cites="Platt2024VisualAnalogues">Platt (<a href="#ref-Platt2024VisualAnalogues" role="doc-biblioref">2024</a>)</span>.</p>
 <p>As <span class="math inline">\(k\)</span> increases, the center goes around the unit circle one way while the copy of <span class="math inline">\(H_{d-1}\)</span> turns the other way: it rolls inside the hypocycloid with <span class="math inline">\(d\)</span> cusps, and each of its cusps traces that hypocycloid. For <span class="math inline">\(d = 3\)</span> a segment rolls inside a deltoid. Plotting the periods a batch of consecutive <span class="math inline">\(k\)</span> at a time shows the motion.</p>
+<div id="fig-rolling" class="plots quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-rolling-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="gp-embed" data-n="371293" data-w="220860" data-c="1" data-animate="true" style="--gp-embed-width: 420px; --gp-embed-ratio: 420 / 420"><a href="../visualizer.html?n=371293&amp;w=220860&amp;c=1">Plot of the Gaussian periods for N = 371293, ω = 220860, colors = 1</a></div>
+<div class="gp-embed" data-n="161051" data-w="37107" data-c="1" data-animate="true" style="--gp-embed-width: 420px; --gp-embed-ratio: 420 / 420"><a href="../visualizer.html?n=161051&amp;w=37107&amp;c=1">Plot of the Gaussian periods for N = 161051, ω = 37107, colors = 1</a></div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-rolling-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: The periods drawn in order of <span class="math inline">\(k\)</span>; Play draws them again. First <span class="math inline">\(n = 13^5\)</span> and <span class="math inline">\(d = 3\)</span>, a segment rolling inside <span class="math inline">\(H_3\)</span>; then <span class="math inline">\(n = 11^5\)</span> and <span class="math inline">\(d = 5\)</span>, a copy of <span class="math inline">\(H_4\)</span> rolling inside <span class="math inline">\(H_5\)</span> <span class="citation" data-cites="Platt2024VisualAnalogues">(<a href="#ref-Platt2024VisualAnalogues" role="doc-biblioref">Platt 2024, fig. 3</a>)</span>.
+</figcaption>
+</figure>
+</div>
 <p>The reason is that <span class="math inline">\(\omega + \omega^2 + \dots + \omega^{d-1} \equiv -1 \pmod n\)</span>, so the terms of <span class="math inline">\(\eta_k\)</span> after the first have product <span class="math inline">\(\zeta_n^{-k}\)</span>. Multiplied by <span class="math inline">\(e^{2\pi i k/((d-1)n)}\)</span>, they become <span class="math inline">\(d - 1\)</span> numbers of absolute value <span class="math inline">\(1\)</span> with product <span class="math inline">\(1\)</span>, and the sum of such numbers lies in <span class="math inline">\(H_{d-1}\)</span>. The same holds for composite <span class="math inline">\(n\)</span> whenever <span class="math inline">\(1 + \omega + \dots + \omega^{d-1} \equiv 0 \pmod n\)</span>.</p>
 
 
-
-
-<div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">References</h2><div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">References</h2>
+<div id="refs" class="references csl-bib-body hanging-indent" role="list">
 <div id="ref-Platt2024VisualAnalogues" class="csl-entry" role="listitem">
 Platt, Samantha. 2024. <span>“<span class="nocase">Visual Aspects of Gaussian Periods and Analogues</span>.”</span> <em>International Journal of Number Theory</em> 20 (9): 2227–66. <a href="https://doi.org/10.1142/S1793042124501082">https://doi.org/10.1142/S1793042124501082</a>. <a href="https://arxiv.org/abs/2308.05220">arXiv:2308.05220</a>.
 </div>
-</div></section></div></main> <!-- /main -->
+</div>
+</section></div>
+<nav class="page-nav" aria-label="Pages of this section"><a class="page-nav-prev" href="hypocycloids.html" rel="prev"><span class="page-nav-label">Previous</span><span class="page-nav-title">Hypocycloids</span></a><a class="page-nav-up" href="index.html"><span class="page-nav-label">All pages</span><span class="page-nav-title">Math</span></a><a class="page-nav-next" href="sums-of-hypocycloids.html" rel="next"><span class="page-nav-label">Next</span><span class="page-nav-title">Sums of Hypocycloids</span></a></nav>
+
+</main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     // Ensure there is a toggle, if there isn't float one in the top right

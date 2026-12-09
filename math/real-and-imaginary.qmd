@@ -17,6 +17,18 @@ $$
 $$
 For example, if $\omega = n - 1$ then $\eta_k = \zeta_n^{k} + \zeta_n^{-k} = 2\cos(2\pi k/n)$.
 
+::: {#fig-real .plots}
+
+{{< periods n=855 w=164 >}}
+
+{{< periods n=105 w=104 >}}
+
+{{< periods n=121 w=94 >}}
+
+Real periods: $n = 855$ and $\omega = 164$, where $\omega^3 \equiv -1$; $n = 105$ and $\omega = 104 = n - 1$; $n = 121$ and $\omega = 94$, where $\omega^5 \equiv -1$ [@Duke2015ThePeriods, Fig. 6].
+
+:::
+
 ::: {#prp-real-imaginary}
 
 Let $n$ be even. If $\tfrac{n}{2} - 1 \in \langle\omega\rangle$, then $\eta_k$ is real for every even $k$ and purely imaginary for every odd $k$.
@@ -28,5 +40,17 @@ $$
 \eta_k = \sum_{x \in \langle\omega\rangle} \zeta_n^{k(n/2 - x)} = (-1)^k\, \overline{\eta_k}.
 $$
 For example, $n = 912$ and $\omega = 71$: here $71^9 \equiv 455 = \tfrac{n}{2} - 1 \pmod{912}$.
+
+::: {#fig-real-imaginary .plots}
+
+{{< periods n=912 w=71 c=2 >}}
+
+{{< periods n=400 w=39 c=2 >}}
+
+{{< periods n=552 w=275 c=2 >}}
+
+Periods on the two axes, colored by the parity of $k$: $n = 912$ and $\omega = 71$; $n = 400$ and $\omega = 39$, where $\omega^5 \equiv 199$; $n = 552$ and $\omega = 275 = \tfrac{n}{2} - 1$ [@Duke2015ThePeriods, Fig. 7].
+
+:::
 
 Both statements are from Section 4 of @Duke2015ThePeriods; the second is Proposition 4.3 there, in an equivalent form.

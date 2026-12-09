@@ -21,6 +21,18 @@ $$
 
 This is from Section 5 of @Garcia2015GaussSupercharacters. The periods are real, so they fill a [segment](segments.qmd): the set of values of this expression as $z_1, \dots, z_{r-1}$ range over the unit circle.
 
+For $r = 3$ the expression is $2\operatorname{Re}(z_1 + z_2 + z_2/z_1) = |1 + z_1 + \overline{z_2}|^2 - 3$, and the segment is $[-3, 6]$.
+
+::: {#fig-formula-2r .plots}
+
+{{< periods n=117649 w=34968 >}}
+
+{{< periods n=161051 w=27216 >}}
+
+First $n = 7^6$ and $\omega = 34968$, of order $6$: the periods fill $[-3, 6]$. Then $n = 11^5$ and $\omega = 27216$, of order $10$.
+
+:::
+
 ## A product of two odd primes
 
 ::: {#prp-formula-rs}
@@ -37,5 +49,17 @@ $$
 
 This is equation (10) of @Garcia2015GaussSupercharacters, where the first sum is printed with $j$ starting at $1$.
 The periods fill the set of values of this expression as the $(r-1)(s-1)$ numbers $z_{ij}$ range over the unit circle.
+
+::: {#fig-formula-rs .plots}
+
+{{< periods n=923521 w=781528 >}}
+
+{{< periods n=79507 w=4059 >}}
+
+{{< periods n=357911 w=30852 >}}
+
+The set of values for $d = 15$, $21$ and $35$: $n = 31^4$ [as in @Platt2024VisualAnalogues, Fig. 2], $n = 43^3$ with $\omega = 4059$, and $n = 71^3$ with $\omega = 30852$.
+
+:::
 
 The reason is that $1 + \alpha + \dots + \alpha^{r-1} \equiv 0$ and $1 + \beta + \dots + \beta^{s-1} \equiv 0 \pmod n$, so each term of $\eta_k$ with $i = r-1$ or $j = s-1$ is a product of the others or of their inverses.

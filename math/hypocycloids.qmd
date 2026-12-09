@@ -28,6 +28,36 @@ Let $n = p^a$ be a power of an odd prime $p$, and suppose that the order $d$ of 
 
 This is Theorem 1.1 of @Duke2015ThePeriods; see also Proposition 1 of @Garcia2015GaussSupercharacters. It is the case of a prime $d$ in [Shape of Prime Powers](prime-powers.qmd).
 
+::: {#fig-hypocycloids .plots}
+
+{{< periods n=912673 w=61074 >}}
+
+{{< periods n=923521 w=62996 >}}
+
+{{< periods n=3736489 w=537832 >}}
+
+The periods fill $H_3$, $H_5$ and $H_7$: $n = 97^3$, $31^4$ and $1933^2$, with $\omega$ of order $d = 3, 5, 7$ [@Garcia2015GaussSupercharacters, Fig. 9].
+
+:::
+
+::: {#fig-hypocycloids-fill .plots}
+
+{{< periods n=2017 w=294 >}}
+
+{{< periods n=32587 w=10922 >}}
+
+{{< periods n=200017 w=35098 >}}
+
+{{< periods n=4019 w=1551 >}}
+
+{{< periods n=32173 w=3223 >}}
+
+{{< periods n=200033 w=11073 >}}
+
+The periods fill $H_d$ as $n$ grows. The first three: $d = 3$ and the primes $n = 2017$, $32587$, $200017$. The last three: $d = 7$ and the primes $n = 4019$, $32173$, $200033$; for a larger $d$ it takes a larger $n$ to reach the cusps [@Duke2015ThePeriods, Fig. 9].
+
+:::
+
 The reason is that, under these hypotheses, $1 + \omega + \dots + \omega^{d-1} \equiv 0 \pmod n$.
 Writing $z_j = \zeta_n^{k\omega^{j-1}}$ for $j = 1, \dots, d-1$, the last term of $\eta_k$ is then $\zeta_n^{k\omega^{d-1}} = 1/(z_1 z_2 \cdots z_{d-1})$, so
 $$

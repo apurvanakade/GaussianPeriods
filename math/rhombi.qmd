@@ -26,7 +26,21 @@ If moreover $\omega$ generates all the units modulo $p$, so that $d_p = p - 1$ a
 :::
 
 This is Theorem 3.7(b) of @Lutz2019GraphicalModuli for $u = 4$ and $v = 1$, with its Section 4.2.
-For example, $n = 7 \cdot 1229$ and $\omega = 3055$ give the rhombus with vertices $\pm 2$ and $\pm 2i\sqrt 7$ ([plot](../visualizer.html?n=8603&w=3055&c=7)), and $n = 37 \cdot 2465$, $\omega = 1322$ gives six rhombi ([plot](../visualizer.html?n=91205&w=1322&c=37)).
+For example, $n = 7 \cdot 1229$ and $\omega = 3055$ give the rhombus with vertices $\pm 2$ and $\pm 2i\sqrt 7$, and $n = 37 \cdot 2465$, $\omega = 1322$ gives six rhombi.
+
+::: {#fig-rhombi .plots}
+
+{{< periods n=8603 w=3055 c=7 >}}
+
+{{< periods n=44299 w=809 c=31 >}}
+
+{{< periods n=367319 w=24527 c=31 >}}
+
+{{< periods n=91205 w=1322 c=37 >}}
+
+Colored by $k$ modulo $p$. First $n = 7 \cdot 1229$ and $n = 31 \cdot 1429$, where $\omega$ generates the units modulo $p$: one rhombus, with vertices $\pm 2$ and $\pm 2i\sqrt p$. Then $n = 31 \cdot 17^2 \cdot 41$, where $\omega$ has order $6$ modulo $31$, five rhombi [@Lutz2019GraphicalModuli, Fig. 10]; and $n = 37 \cdot 5 \cdot 17 \cdot 29$, where $\omega$ has order $6$ modulo $37$, six rhombi [@Duke2015ThePeriods, Fig. 1].
+
+:::
 
 The reason is again the formula for [orders with a common factor](chinese-remainder-theorem.qmd#orders-with-a-common-factor), with $u = 4$: $\eta_k = \sum_{j=0}^{3} F_j E_j$, where $F_j = \eta_{k_1\omega^j}(p; \omega^4)$ and $E_j = \zeta_m^{k_2\omega^j}$.
 Because $\omega^2 \equiv -1 \pmod m$, $E_{j+2} = \overline{E_j}$. Because $d_p \equiv 2 \pmod 4$, $\omega^4$ and $\omega^2$ have the same powers modulo $p$, which gives $F_{j+2} = F_j$, and $-1$ is $\omega$ times one of them, which gives $F_1 = \overline{F_0}$.

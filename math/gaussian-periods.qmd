@@ -30,4 +30,26 @@ Directly from the definition:
 
 For example, if $\omega = 1$ then $d = 1$ and $\eta_k = \zeta_n^k$: the plot is the set of $n$th roots of unity, the vertices of a regular $n$-gon.
 
+{{< periods n=12 w=1 width=260 >}}
+
+For most $n$ and $\omega$ the plot is far less plain:
+
+::: {#fig-examples .plots}
+
+{{< periods n=357193 w=8862 c=113 >}}
+
+{{< periods n=405557 w=5507 c=113 >}}
+
+{{< periods n=273615 w=184747 c=51 >}}
+
+{{< periods n=328549 w=6077 c=13 >}}
+
+{{< periods n=477493 w=2547 c=31 >}}
+
+{{< periods n=1432479 w=1463 c=73 >}}
+
+Six plots, each colored by the residue of $k$ modulo $c$: the "eye", "jewel", "disco ball", "loudspeaker", "bird" and "spacecraft" of @Garcia2015GaussSupercharacters, Figs. 1, 2 and 5.
+
+:::
+
 Gauss studied these sums for prime $n$. For the general case and its plots, see @Duke2015ThePeriods and @Garcia2015GaussSupercharacters.

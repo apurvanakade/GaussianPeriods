@@ -62,8 +62,8 @@ div.csl-indent {
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-08e743b8a00363a0142a1433e4fed0e3.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-0b4086e6437d976ec020b8cf1ab7e0c7.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-3de2133c2b4fec1005b4a5640377ad0e.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-23016aee2b2a553f4bde4934accab6ff.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-af065c88fd0aec18b4c8ddcc85e2ff64.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
 <script src="../site_libs/quarto-contrib/mathviz-1.19.1/mathviz.min.js" defer=""></script>
 <script src="../site_libs/quarto-contrib/mathviz-smooth-scroll-1.19.1/smooth-scroll.js"></script>
 <link href="../site_libs/quarto-contrib/mathviz-smooth-scroll-1.19.1/smooth-scroll.css" rel="stylesheet">
@@ -389,6 +389,18 @@ p^b\,\eta_{k/p^b}(p^{a-b}) &amp; \text{if } p^b \text{ divides } k, \\
 \]</span> So if <span class="math inline">\(p\)</span> divides <span class="math inline">\(d\)</span>, the plot for <span class="math inline">\(p^a\)</span> is the origin together with the plot for <span class="math inline">\(p^{a-b}\)</span>, scaled by <span class="math inline">\(p^b\)</span>.</p>
 </div>
 <p>This is Proposition 2.4 of <span class="citation" data-cites="Duke2015ThePeriods">Duke et al. (<a href="#ref-Duke2015ThePeriods" role="doc-biblioref">2015</a>)</span>.</p>
+<p>For example, <span class="math inline">\(\omega = 7627\)</span> has order <span class="math inline">\(39 = 13 \cdot 3\)</span> modulo <span class="math inline">\(13^5\)</span> and order <span class="math inline">\(3\)</span> modulo <span class="math inline">\(13^4\)</span>. The plot for <span class="math inline">\(13^5\)</span> is the origin together with the plot for <span class="math inline">\(13^4\)</span>, scaled by <span class="math inline">\(13\)</span>: a plot drawn to fill its frame shows the same picture for both, with one more point at the origin for <span class="math inline">\(13^5\)</span>.</p>
+<div id="fig-prime-power-reduction" class="plots quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-prime-power-reduction-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="gp-embed" data-n="371293" data-w="7627" data-c="1" style="--gp-embed-width: 420px; --gp-embed-ratio: 420 / 420"><a href="../visualizer.html?n=371293&amp;w=7627&amp;c=1">Plot of the Gaussian periods for N = 371293, ω = 7627, colors = 1</a></div>
+<div class="gp-embed" data-n="28561" data-w="7627" data-c="1" style="--gp-embed-width: 420px; --gp-embed-ratio: 420 / 420"><a href="../visualizer.html?n=28561&amp;w=7627&amp;c=1">Plot of the Gaussian periods for N = 28561, ω = 7627, colors = 1</a></div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-prime-power-reduction-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: <span class="math inline">\(\omega = 7627\)</span>. First <span class="math inline">\(n = 13^5\)</span>, where <span class="math inline">\(d = 39\)</span>; then <span class="math inline">\(n = 13^4\)</span>, where <span class="math inline">\(d = 3\)</span>.
+</figcaption>
+</figure>
+</div>
 </section>
 <section id="the-shape-when-d-divides-p---1" class="level2">
 <h2 class="anchored" data-anchor-id="the-shape-when-d-divides-p---1">The shape when <span class="math inline">\(d\)</span> divides <span class="math inline">\(p - 1\)</span></h2>
@@ -407,6 +419,19 @@ g_d(z_1, \dots, z_{\varphi(d)}) = \sum_{j=0}^{d-1}\ \prod_{i=0}^{\varphi(d)-1} z
 </ol>
 </div>
 <p>This is Theorem 6.3 of <span class="citation" data-cites="Duke2015ThePeriods">Duke et al. (<a href="#ref-Duke2015ThePeriods" role="doc-biblioref">2015</a>)</span> and Theorem 1 of <span class="citation" data-cites="Garcia2015GaussSupercharacters">Garcia et al. (<a href="#ref-Garcia2015GaussSupercharacters" role="doc-biblioref">2015</a>)</span>.</p>
+<div id="fig-prime-power-shape" class="plots quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-prime-power-shape-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="gp-embed" data-n="29791" data-w="23503" data-c="1" style="--gp-embed-width: 420px; --gp-embed-ratio: 420 / 420"><a href="../visualizer.html?n=29791&amp;w=23503&amp;c=1">Plot of the Gaussian periods for N = 29791, ω = 23503, colors = 1</a></div>
+<div class="gp-embed" data-n="371293" data-w="220860" data-c="1" style="--gp-embed-width: 420px; --gp-embed-ratio: 420 / 420"><a href="../visualizer.html?n=371293&amp;w=220860&amp;c=1">Plot of the Gaussian periods for N = 371293, ω = 220860, colors = 1</a></div>
+<div class="gp-embed" data-n="68921" data-w="46244" data-c="1" style="--gp-embed-width: 420px; --gp-embed-ratio: 420 / 420"><a href="../visualizer.html?n=68921&amp;w=46244&amp;c=1">Plot of the Gaussian periods for N = 68921, ω = 46244, colors = 1</a></div>
+<div class="gp-embed" data-n="923521" data-w="781528" data-c="1" style="--gp-embed-width: 420px; --gp-embed-ratio: 420 / 420"><a href="../visualizer.html?n=923521&amp;w=781528&amp;c=1">Plot of the Gaussian periods for N = 923521, ω = 781528, colors = 1</a></div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-prime-power-shape-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: The image of <span class="math inline">\(g_d\)</span>, filled by the periods. First <span class="math inline">\(d = 3\)</span>, for <span class="math inline">\(n = 31^3\)</span> and <span class="math inline">\(n = 13^5\)</span>; then <span class="math inline">\(d = 5\)</span> for <span class="math inline">\(n = 41^3\)</span>, and <span class="math inline">\(d = 15\)</span> for <span class="math inline">\(n = 31^4\)</span>. These are the plots of <span class="citation" data-cites="Platt2024VisualAnalogues">Platt (<a href="#ref-Platt2024VisualAnalogues" role="doc-biblioref">2024</a>)</span>, Fig. 2, except that the last one there is for <span class="math inline">\(n = 31^5\)</span> and the same <span class="math inline">\(\omega\)</span> modulo <span class="math inline">\(31^5\)</span>: more points in the same shape.
+</figcaption>
+</figure>
+</div>
 <p>So the shape depends only on <span class="math inline">\(d\)</span>: it is the image in the plane of a torus of dimension <span class="math inline">\(\varphi(d)\)</span>. The reason for the first part is that <span class="math inline">\(\Phi_d(\omega) \equiv 0 \pmod n\)</span>, so <span class="math inline">\(\omega^j \equiv \sum_i c_{ij}\,\omega^i \pmod n\)</span>.</p>
 <p>The periods do more than fill the image: they are equidistributed in it. The proportion of indices <span class="math inline">\(k\)</span> with <span class="math inline">\(\eta_k\)</span> in a given region tends to the proportion of the torus that <span class="math inline">\(g_d\)</span> maps into that region, which is why some parts of a plot are denser than others <span class="citation" data-cites="Platt2024VisualAnalogues">(<a href="#ref-Platt2024VisualAnalogues" role="doc-biblioref">Platt 2024</a>, Remark 21)</span>.</p>
 </section>
@@ -415,7 +440,7 @@ g_d(z_1, \dots, z_{\varphi(d)}) = \sum_{j=0}^{d-1}\ \prod_{i=0}^{\varphi(d)-1} z
 <div id="thm-composite-shape" class="theorem">
 <p><span class="theorem-title"><strong>Theorem 3</strong></span> Let <span class="math inline">\(n \ge 2\)</span> be any integer, and suppose that <span class="math inline">\(\Phi_d(\omega) \equiv 0 \pmod n\)</span>. Then both parts of <a href="#thm-prime-power-shape" class="quarto-xref">Theorem&nbsp;2</a> hold, with <span class="math inline">\(n\)</span> growing among the moduli that have such an <span class="math inline">\(\omega\)</span>.</p>
 </div>
-<p>This is the case <span class="math inline">\(m = 1\)</span> of Theorem 13 of <span class="citation" data-cites="Platt2024VisualAnalogues">Platt (<a href="#ref-Platt2024VisualAnalogues" role="doc-biblioref">2024</a>)</span>. If <span class="math inline">\(n\)</span> is coprime to <span class="math inline">\(d\)</span>, the hypothesis says that <span class="math inline">\(\omega\)</span> has order <span class="math inline">\(d\)</span> modulo every prime power dividing <span class="math inline">\(n\)</span>. For example, <span class="math inline">\(n = 7^2 \cdot 13^2 \cdot 19\)</span> and <span class="math inline">\(\omega = 21823\)</span> give <span class="math inline">\(d = 3\)</span>, and the periods fill the region inside a hypocycloid with three cusps (<a href="../visualizer.html?n=157339&amp;w=21823&amp;c=1">plot</a>).</p>
+<p>This is the case <span class="math inline">\(m = 1\)</span> of Theorem 13 of <span class="citation" data-cites="Platt2024VisualAnalogues">Platt (<a href="#ref-Platt2024VisualAnalogues" role="doc-biblioref">2024</a>)</span>. If <span class="math inline">\(n\)</span> is coprime to <span class="math inline">\(d\)</span>, the hypothesis says that <span class="math inline">\(\omega\)</span> has order <span class="math inline">\(d\)</span> modulo every prime power dividing <span class="math inline">\(n\)</span>. For example, <span class="math inline">\(n = 7^2 \cdot 13^2 \cdot 19\)</span> and <span class="math inline">\(\omega = 21823\)</span> give <span class="math inline">\(d = 3\)</span>, and the periods fill the region inside a hypocycloid with three cusps <span class="citation" data-cites="Platt2024VisualAnalogues">(<a href="#ref-Platt2024VisualAnalogues" role="doc-biblioref">Platt 2024, fig. 5</a>)</span>.</p>
 <div class="gp-embed" data-n="157339" data-w="21823" data-c="1" style="--gp-embed-width: 420px; --gp-embed-ratio: 420 / 420"><a href="../visualizer.html?n=157339&amp;w=21823&amp;c=1">Plot of the Gaussian periods for N = 157339, ω = 21823, colors = 1</a></div>
 </section>
 <section id="several-orders" class="level2">
@@ -444,10 +469,9 @@ g_d(z_1, \dots, z_{\varphi(d)}) = \sum_{j=0}^{d-1}\ \prod_{i=0}^{\varphi(d)-1} z
 </ul>
 
 
-
 </section>
-
-<div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">References</h2><div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">References</h2>
+<div id="refs" class="references csl-bib-body hanging-indent" role="list">
 <div id="ref-Duke2015ThePeriods" class="csl-entry" role="listitem">
 Duke, William, Stephan Ramon Garcia, and Bob Lutz. 2015. <span>“<span class="nocase">The graphic nature of Gaussian periods</span>.”</span> <em>Proceedings of the American Mathematical Society</em> 143 (5): 1849–63. <a href="https://doi.org/10.1090/S0002-9939-2015-12322-2">https://doi.org/10.1090/S0002-9939-2015-12322-2</a>. <a href="https://arxiv.org/abs/1212.6825">arXiv:1212.6825</a>.
 </div>
@@ -457,7 +481,11 @@ Garcia, Stephan Ramon, Trevor Hyde, and Bob Lutz. 2015. <span>“<span class="no
 <div id="ref-Platt2024VisualAnalogues" class="csl-entry" role="listitem">
 Platt, Samantha. 2024. <span>“<span class="nocase">Visual Aspects of Gaussian Periods and Analogues</span>.”</span> <em>International Journal of Number Theory</em> 20 (9): 2227–66. <a href="https://doi.org/10.1142/S1793042124501082">https://doi.org/10.1142/S1793042124501082</a>. <a href="https://arxiv.org/abs/2308.05220">arXiv:2308.05220</a>.
 </div>
-</div></section></div></main> <!-- /main -->
+</div>
+</section></div>
+<nav class="page-nav" aria-label="Pages of this section"><a class="page-nav-prev" href="chinese-remainder-theorem.html" rel="prev"><span class="page-nav-label">Previous</span><span class="page-nav-title">Chinese Remainder Theorem</span></a><a class="page-nav-up" href="index.html"><span class="page-nav-label">All pages</span><span class="page-nav-title">Math</span></a><a class="page-nav-next" href="hypocycloids.html" rel="next"><span class="page-nav-label">Next</span><span class="page-nav-title">Hypocycloids</span></a></nav>
+
+</main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     // Ensure there is a toggle, if there isn't float one in the top right
