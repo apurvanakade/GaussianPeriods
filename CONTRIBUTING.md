@@ -154,6 +154,19 @@ CI checks that the pages render, and `npm test` checks that every `site_libs/` f
 - Any other new page: add `<name>.qmd` with a `nav-current`, list it under `render` in `_quarto.yml` and in `QUARTO_PAGES` in `test/pages.test.js`.
 - `references.bib` is the bibliography. The About page lists every entry in it. Give an entry with a DOI its arXiv page as `url` (`https://arxiv.org/abs/<id>`): `_pages/references.lua` then adds an `arXiv:` link beside the DOI, since a journal's page is often not open access.
 - A page shows an example plot with the `periods` shortcode, or links it as `../visualizer.html?n=<n>&w=<ω>&c=<colors>`.
+- Several plots make a figure: a `::: {#fig-<name> .plots}` block around the shortcodes, each on a line of its own, with the caption as the block's last paragraph. The plots share the text column in a CSS grid of three columns (two with `.plots-2`; fewer on a narrow page), and each plot's N, ω and colors are written under it (`_pages/_page.scss`). In the caption, say what each plot shows and cite the figure it is taken from (`[@Key, Fig. 3]`); a plot that is in no reference gets its n and ω written out.
+
+  ```markdown
+  ::: {#fig-ellipses .plots}
+
+  {{< periods n=685 w=273 c=5 >}}
+
+  {{< periods n=4573 w=1613 c=17 >}}
+
+  Colored by $k$ modulo $p$ [@Lutz2019GraphicalModuli, Fig. 7].
+
+  :::
+  ```
 
 ## Git blame
 
