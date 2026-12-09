@@ -1,5 +1,6 @@
 // Owns the hover tooltip over the canvas: k, color class and coordinates of
-// the point under the pointer (found by hover-index.js).
+// the point under the pointer (found by hover-index.js). The color class is
+// written as the color strip labels it (color-filter.js): k ≡ j (mod c).
 
 import { state } from './state.js';
 import { findHoverPoint } from './hover-index.js';
@@ -23,7 +24,7 @@ export function initTooltip({ canvas }) {
     tooltip.style.left = `${mx + 12}px`;
     tooltip.style.top = `${my + 12}px`;
     tooltip.textContent =
-      `k = ${nearest.k}\ncolor = ${nearest.color}\n` +
+      `k = ${nearest.k}\nk ≡ ${nearest.color} (mod ${state.plot.colorCount})\n` +
       `Re ≈ ${nearest.real.toFixed(5)}\nIm ≈ ${nearest.imag.toFixed(5)}`;
   });
 
