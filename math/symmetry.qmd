@@ -27,3 +27,31 @@ $$
 If $\gcd(m, n/m) = 1$ and the points are colored by the residue of $k$ modulo $m$, then the $m$ color classes are rotations of one another: the rotation through $2\pi/m$ takes the class of $j$ to the class of $j + n/m$.
 
 :::
+
+::: {#fig-symmetry-multiples .plots}
+
+{{< periods n=20485 w=4609 >}}
+
+{{< periods n=40970 w=4609 c=2 >}}
+
+{{< periods n=61455 w=4609 c=3 >}}
+
+{{< periods n=81940 w=4609 c=4 >}}
+
+{{< periods n=122910 w=4609 c=6 >}}
+
+{{< periods n=245820 w=4609 c=12 >}}
+
+$\omega = 4609$ and $n = 20485\,m$ for $m = 1, 2, 3, 4, 6, 12$. Since $4608 = 2^9 \cdot 3^2$ and $20485 = 5 \cdot 17 \cdot 241$, here $\gcd(n, \omega - 1) = m$: the first plot has no rotational symmetry, and the others have the symmetries of a regular $m$-gon. The points are colored by $k$ modulo $m$, so the color classes are rotations of one another (@cor-symmetry-colors); the class of $0$ is the first plot itself, by [Reduction Modulo a Divisor](reduction.qmd) [@Duke2015ThePeriods, Figs. 4 and 5].
+
+:::
+
+::: {#fig-symmetry-atoms .plots .plots-2}
+
+{{< periods n=255255 w=254 c=11 >}}
+
+{{< periods n=455175 w=3599 c=7 >}}
+
+Left: $n = 3 \cdot 5 \cdot 7 \cdot 11 \cdot 13 \cdot 17$ and $\omega = 254$, with $\gcd(n, 253) = 11$. Right: $n = 3^2 \cdot 5^2 \cdot 7 \cdot 17^2$ and $\omega = 3599$, with $\gcd(n, 3598) = 7$. Each is colored by $k$ modulo $m$ [@Garcia2015GaussSupercharacters, Fig. 4].
+
+:::

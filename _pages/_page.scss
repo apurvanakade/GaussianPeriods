@@ -44,3 +44,69 @@ main.content {
     margin-top: 0.25rem;
   }
 }
+
+// A figure of embedded plots: `::: {#fig-name .plots}` around `periods`
+// shortcodes, with the caption as its last paragraph. The plots share the
+// column in a grid of at most --plots-columns columns (three; two with
+// `.plots-2`), each plot a square as wide as its column; a narrow page has
+// fewer columns. A plot alone keeps the width its shortcode gives it.
+.plots {
+  --plots-columns: 3;
+  --plots-gap: 0.75rem;
+
+  &.plots-2 {
+    --plots-columns: 2;
+  }
+
+  // Quarto wraps the figure's content in this <div>, before the caption.
+  > figure > div {
+    display: grid;
+    // Columns no narrower than 11rem, and no narrower than one of
+    // --plots-columns equal columns: so never more columns than that.
+    grid-template-columns: repeat(
+      auto-fit,
+      minmax(
+        max(
+          min(100%, 11rem),
+          calc((100% - (var(--plots-columns) - 1) * var(--plots-gap)) / var(--plots-columns))
+        ),
+        1fr
+      )
+    );
+    gap: var(--plots-gap);
+    justify-items: center;
+  }
+
+  .gp-embed {
+    margin: 0;
+  }
+
+  .gp-embed:not(:only-child) {
+    width: 100%;
+    // In a grid a plot is too small to carry its caption (N, ω and colors)
+    // inside it, as embed.css has it: the caption goes under the plot, on the
+    // page and in the page's colors. The margin is room for two lines of it.
+    margin-bottom: 2.4rem;
+    overflow: visible;
+
+    .gp-embed-caption {
+      top: calc(100% + 0.3rem);
+      right: 0;
+      bottom: auto;
+      left: 0;
+      max-width: none;
+      color: var(--bs-secondary-color);
+      font-size: 0.72rem;
+      letter-spacing: 0;
+      text-align: center;
+
+      &:hover {
+        color: var(--bs-body-color);
+      }
+
+      &:focus-visible {
+        outline-color: currentColor;
+      }
+    }
+  }
+}

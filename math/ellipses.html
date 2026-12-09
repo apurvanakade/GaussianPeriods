@@ -62,8 +62,8 @@ div.csl-indent {
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-08e743b8a00363a0142a1433e4fed0e3.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-0b4086e6437d976ec020b8cf1ab7e0c7.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-3de2133c2b4fec1005b4a5640377ad0e.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-98d71a7bf37c455853965c41402aa5a9.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-11b2fe6af6aa3bd1250bd6683ae6d07a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
 <script src="../site_libs/quarto-contrib/mathviz-1.19.1/mathviz.min.js" defer=""></script>
 <script src="../site_libs/quarto-contrib/mathviz-smooth-scroll-1.19.1/smooth-scroll.js"></script>
 <link href="../site_libs/quarto-contrib/mathviz-smooth-scroll-1.19.1/smooth-scroll.css" rel="stylesheet">
@@ -109,6 +109,8 @@ div.csl-indent {
   })();
 </script>
 <link rel="stylesheet" href="../navbar.css">
+<link rel="stylesheet" href="../embed.css">
+<script type="module" src="../embed.js"></script>
 
   <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
   <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
@@ -387,7 +389,37 @@ window.Quarto = {
 \]</span></p>
 </div>
 <p>This is the case <span class="math inline">\(u = 2\)</span>, <span class="math inline">\(v = 1\)</span> of Theorem 3.7(a) of <span class="citation" data-cites="Lutz2019GraphicalModuli">Lutz (<a href="#ref-Lutz2019GraphicalModuli" role="doc-biblioref">2019</a>)</span>; see <a href="../math/stretching.html">Stretched Plots</a>. In <a href="#cor-ellipse" class="quarto-xref">Corollary&nbsp;1</a>, <span class="math inline">\(F_0\)</span> and <span class="math inline">\(F_1\)</span> are the two periods <span class="math inline">\(\tfrac12(-1 \pm \sqrt p)\)</span> of the squares modulo <span class="math inline">\(p\)</span>, so <span class="math inline">\(a = -1\)</span> and <span class="math inline">\(b = \pm\sqrt p\)</span>.</p>
-<p>For example, <span class="math inline">\(n = 5 \cdot 137\)</span> and <span class="math inline">\(\omega = 273\)</span> give the ellipse with semi-axes <span class="math inline">\(1\)</span> and <span class="math inline">\(\sqrt 5\)</span> (<a href="../visualizer.html?n=685&amp;w=273&amp;c=5">plot</a>), and <span class="math inline">\(n = 17 \cdot 269\)</span>, <span class="math inline">\(\omega = 1613\)</span> gives two ellipses (<a href="../visualizer.html?n=4573&amp;w=1613&amp;c=17">plot</a>).</p>
+<p>For example, <span class="math inline">\(n = 5 \cdot 137\)</span> and <span class="math inline">\(\omega = 273\)</span> give the ellipse with semi-axes <span class="math inline">\(1\)</span> and <span class="math inline">\(\sqrt 5\)</span>, and <span class="math inline">\(n = 17 \cdot 269\)</span>, <span class="math inline">\(\omega = 1613\)</span> gives two ellipses.</p>
+<div id="fig-ellipses" class="plots quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ellipses-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="gp-embed" data-n="685" data-w="273" data-c="5" style="--gp-embed-width: 420px; --gp-embed-ratio: 420 / 420"><a href="../visualizer.html?n=685&amp;w=273&amp;c=5">Plot of the Gaussian periods for N = 685, ω = 273, colors = 5</a></div>
+<div class="gp-embed" data-n="4573" data-w="1613" data-c="17" style="--gp-embed-width: 420px; --gp-embed-ratio: 420 / 420"><a href="../visualizer.html?n=4573&amp;w=1613&amp;c=17">Plot of the Gaussian periods for N = 4573, ω = 1613, colors = 17</a></div>
+<div class="gp-embed" data-n="5069" data-w="684" data-c="37" style="--gp-embed-width: 420px; --gp-embed-ratio: 420 / 420"><a href="../visualizer.html?n=5069&amp;w=684&amp;c=37">Plot of the Gaussian periods for N = 5069, ω = 684, colors = 37</a></div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ellipses-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Colored by <span class="math inline">\(k\)</span> modulo <span class="math inline">\(p\)</span>. Left: <span class="math inline">\(n = 5 \cdot 137\)</span>, one ellipse, with semi-axes <span class="math inline">\(1\)</span> and <span class="math inline">\(\sqrt 5\)</span>. Middle: <span class="math inline">\(n = 17 \cdot 269\)</span>, where <span class="math inline">\(\omega\)</span> has order <span class="math inline">\(8\)</span> modulo <span class="math inline">\(17\)</span>: two ellipses. Right: <span class="math inline">\(n = 37 \cdot 137\)</span> and <span class="math inline">\(\omega = 684\)</span>, one ellipse, with semi-axes <span class="math inline">\(1\)</span> and <span class="math inline">\(\sqrt{37}\)</span> <span class="citation" data-cites="Lutz2019GraphicalModuli">(<a href="#ref-Lutz2019GraphicalModuli" role="doc-biblioref">Lutz 2019, fig. 7</a>)</span>.
+</figcaption>
+</figure>
+</div>
+<section id="ellipses-inside-an-astroid" class="level2">
+<h2 class="anchored" data-anchor-id="ellipses-inside-an-astroid">Ellipses inside an astroid</h2>
+<p>Suppose, in <a href="#thm-ellipse-stretch" class="quarto-xref">Theorem&nbsp;1</a>, that <span class="math inline">\(\omega\)</span> has order <span class="math inline">\(4\)</span> modulo <span class="math inline">\(p\)</span>. Then <span class="math inline">\(\omega^2 \equiv -1 \pmod p\)</span>, so <span class="math display">\[
+F_0 = 2\cos\frac{2\pi k_1}{p}, \qquad F_1 = 2\cos\frac{2\pi k_1\omega}{p},
+\]</span> and the semi-axes satisfy <span class="math inline">\(|a| + |b| = 2\max(|F_0|, |F_1|) \le 4\)</span>. There are <span class="math inline">\((p-1)/4\)</span> ellipses. The ellipses <span class="math inline">\(x^2/a^2 + y^2/b^2 = 1\)</span> with <span class="math inline">\(|a| + |b| = 4\)</span> all touch the astroid, the <a href="../math/hypocycloids.html">hypocycloid</a> with four cusps, so for a large <span class="math inline">\(p\)</span> the plot resembles the region <span class="math inline">\(H_4\)</span> inside it <span class="citation" data-cites="Lutz2019GraphicalModuli">(<a href="#ref-Lutz2019GraphicalModuli" role="doc-biblioref">Lutz 2019, sec. 4.1</a>)</span>.</p>
+<div id="fig-ellipses-astroid" class="plots quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ellipses-astroid-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="gp-embed" data-n="3127" data-w="235" data-c="53" style="--gp-embed-width: 420px; --gp-embed-ratio: 420 / 420"><a href="../visualizer.html?n=3127&amp;w=235&amp;c=53">Plot of the Gaussian periods for N = 3127, ω = 235, colors = 53</a></div>
+<div class="gp-embed" data-n="68723" data-w="1234" data-c="3617" style="--gp-embed-width: 420px; --gp-embed-ratio: 420 / 420"><a href="../visualizer.html?n=68723&amp;w=1234&amp;c=3617">Plot of the Gaussian periods for N = 68723, ω = 1234, colors = 3617</a></div>
+<div class="gp-embed" data-n="11663" data-w="1711" data-c="109" style="--gp-embed-width: 420px; --gp-embed-ratio: 420 / 420"><a href="../visualizer.html?n=11663&amp;w=1711&amp;c=109">Plot of the Gaussian periods for N = 11663, ω = 1711, colors = 109</a></div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ellipses-astroid-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: Ellipses inside an astroid, colored by <span class="math inline">\(k\)</span> modulo <span class="math inline">\(p\)</span>: <span class="math inline">\((p, m) = (53, 59)\)</span>, <span class="math inline">\((3617, 19)\)</span> and <span class="math inline">\((109, 107)\)</span> <span class="citation" data-cites="Lutz2019GraphicalModuli">(<a href="#ref-Lutz2019GraphicalModuli" role="doc-biblioref">Lutz 2019, fig. 9</a>)</span>.
+</figcaption>
+</figure>
+</div>
+</section>
 <section id="the-original-form" class="level2">
 <h2 class="anchored" data-anchor-id="the-original-form">The original form</h2>
 <p>The ellipse of <a href="#cor-ellipse" class="quarto-xref">Corollary&nbsp;1</a> was first found under a different hypothesis.</p>
@@ -409,6 +441,21 @@ J_+ = \{\, aq + b : q \in Q \,\} \quad\text{and}\quad J_- = \{\, cq - b : q \in 
 <p><span class="theorem-title"><strong>Example 1</strong></span> Take <span class="math inline">\(n = 1535 = 5 \cdot 307\)</span> and <span class="math inline">\(\omega = 613\)</span>, with <span class="math inline">\(p = 5\)</span> and <span class="math inline">\(Q = \{1, 4\}\)</span>. Then <span class="math display">\[
 \langle\omega\rangle = \{1,\ 613,\ 1227,\ 1229\} = \{\, 307j + 1 : j \in \{0, 4\} \,\} \cup \{\, 307j - 1 : j \in \{2, 4\} \,\},
 \]</span> and <span class="math inline">\(\{0, 4\} = 2Q + 2\)</span>, <span class="math inline">\(\{2, 4\} = Q - 2\)</span> modulo <span class="math inline">\(5\)</span>: here <span class="math inline">\(a = 2\)</span> is not a square modulo <span class="math inline">\(5\)</span> and <span class="math inline">\(c = 1\)</span> is. Also <span class="math inline">\(\omega \equiv -1 \pmod{307}\)</span> and <span class="math inline">\(\omega\)</span> generates the units modulo <span class="math inline">\(5\)</span>, so <a href="#cor-ellipse" class="quarto-xref">Corollary&nbsp;1</a> applies as well.</p>
+</div>
+<div id="fig-ellipses-original" class="plots quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ellipses-original-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="gp-embed" data-n="1535" data-w="613" data-c="5" style="--gp-embed-width: 420px; --gp-embed-ratio: 420 / 420"><a href="../visualizer.html?n=1535&amp;w=613&amp;c=5">Plot of the Gaussian periods for N = 1535, ω = 613, colors = 5</a></div>
+<div class="gp-embed" data-n="559" data-w="171" data-c="13" style="--gp-embed-width: 420px; --gp-embed-ratio: 420 / 420"><a href="../visualizer.html?n=559&amp;w=171&amp;c=13">Plot of the Gaussian periods for N = 559, ω = 171, colors = 13</a></div>
+<div class="gp-embed" data-n="770" data-w="153" data-c="5" style="--gp-embed-width: 420px; --gp-embed-ratio: 420 / 420"><a href="../visualizer.html?n=770&amp;w=153&amp;c=5">Plot of the Gaussian periods for N = 770, ω = 153, colors = 5</a></div>
+<div class="gp-embed" data-n="66005" data-w="613" data-c="43" style="--gp-embed-width: 420px; --gp-embed-ratio: 420 / 420"><a href="../visualizer.html?n=66005&amp;w=613&amp;c=43">Plot of the Gaussian periods for N = 66005, ω = 613, colors = 43</a></div>
+<div class="gp-embed" data-n="19565" data-w="171" data-c="35" style="--gp-embed-width: 420px; --gp-embed-ratio: 420 / 420"><a href="../visualizer.html?n=19565&amp;w=171&amp;c=35">Plot of the Gaussian periods for N = 19565, ω = 171, colors = 35</a></div>
+<div class="gp-embed" data-n="30030" data-w="1693" data-c="39" style="--gp-embed-width: 420px; --gp-embed-ratio: 420 / 420"><a href="../visualizer.html?n=30030&amp;w=1693&amp;c=39">Plot of the Gaussian periods for N = 30030, ω = 1693, colors = 39</a></div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ellipses-original-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3: Top: <span class="math inline">\(n = 5 \cdot 307\)</span>, <span class="math inline">\(13 \cdot 43\)</span> and <span class="math inline">\(2 \cdot 5 \cdot 7 \cdot 11\)</span>, colored by <span class="math inline">\(k\)</span> modulo <span class="math inline">\(p = 5\)</span>, <span class="math inline">\(13\)</span>, <span class="math inline">\(5\)</span>: one ellipse, with semi-axes <span class="math inline">\(1\)</span> and <span class="math inline">\(\sqrt p\)</span>. Bottom: <span class="math inline">\(n\)</span> multiplied by <span class="math inline">\(43\)</span>, by <span class="math inline">\(35\)</span> and by <span class="math inline">\(39\)</span>. Each plot contains the one above it, scaled by <span class="math inline">\(7\)</span>, <span class="math inline">\(1\)</span> and <span class="math inline">\(3\)</span> (<a href="../math/reduction.html">Reduction Modulo a Divisor</a>), and the last two have the <a href="../math/symmetry.html">symmetries</a> of a regular <span class="math inline">\(5\)</span>-gon and a regular hexagon <span class="citation" data-cites="Duke2015ThePeriods">(<a href="#ref-Duke2015ThePeriods" role="doc-biblioref">Duke et al. 2015, fig. 8</a>)</span>.
+</figcaption>
+</figure>
 </div>
 
 

@@ -40,7 +40,37 @@ So each color class is a copy of the plot for $n_2$, scaled by $|\eta_{k_1}(n_1)
 
 @thm-crt is Theorem 2.1 of @Duke2015ThePeriods, which treats any number of pairwise coprime factors, with the hypothesis on the orders as corrected in @Lutz2019GraphicalModuli.
 
-For example, $n = 1033 \cdot 1031$ and $\omega = 219191$: the orders are $3$ and $5$, so the plot is the set of products of a point of a plot filling the [hypocycloid](hypocycloids.qmd) region $H_3$ and a point of one filling $H_5$ ([plot](../visualizer.html?n=1065023&w=219191&c=1031)).
+For example, take $n_1 = 5$, $n_2 = 251 \cdot 281$ and $\omega = 54184$. Modulo $5$, $\omega \equiv -1$ has order $2$, and the plot for $5$ is the three numbers $2\cos(2\pi k/5)$: $2$ and $\tfrac12(-1 \pm \sqrt 5)$. Modulo $n_2$, $\omega$ has order $5$ and the plot fills the [hypocycloid](hypocycloids.qmd) region $H_5$. So the plot for $n = 5 n_2$ is three copies of the plot for $n_2$, scaled by $2$, $0.618\ldots$ and $-1.618\ldots$; colored by $k$ modulo $5$, each color class is one of the copies (@cor-crt-layers).
+
+::: {#fig-crt-product .plots .plots-2}
+
+{{< periods n=70531 w=54184 >}}
+
+{{< periods n=352655 w=54184 c=5 >}}
+
+$\omega = 54184$. Left: $n = 251 \cdot 281$. Right: $n = 5 \cdot 251 \cdot 281$, colored by $k$ modulo $5$: the set of products of a point of the left plot and one of $2$, $\tfrac12(-1 \pm \sqrt 5)$ [@Garcia2015GaussSupercharacters, Fig. 6].
+
+:::
+
+When both factors are large, the plot is the set of products of two filled regions:
+
+::: {#fig-crt-hypocycloids .plots}
+
+{{< periods n=1065023 w=219191 c=1031 >}}
+
+{{< periods n=1340939 w=120562 c=1163 >}}
+
+{{< periods n=1971191 w=240237 c=1409 >}}
+
+$n = 1033 \cdot 1031$, $1153 \cdot 1163$ and $1399 \cdot 1409$, a product of two primes on which $\omega$ has order $3$ and order $r = 5, 7, 11$: the set of products of a point of a plot filling $H_3$ and a point of one filling $H_r$. Each is colored by $k$ modulo the second prime, so a color class is a copy of the plot filling $H_3$. The products of the cusps are $3r$ points, but only the first plot shows them: in the others the periods modulo the second prime are too few near the cusps of $H_r$ off the real axis [@Lutz2019GraphicalModuli, Fig. 5].
+
+:::
+
+A copy can also sit inside another. For $n = 127^2 \cdot 401$ and $\omega = 6085605$, the orders are $3$ and $10$: the periods modulo $401$ are real ([Segments](segments.qmd)), and each color class modulo $401$ is the plot for $127^2$, which fills $H_3$, scaled by one of them.
+
+{{< periods n=6467729 w=6085605 c=401 >}}
+
+This is Fig. 7 of @Garcia2015GaussSupercharacters.
 
 The reason is that $x_1 n_2 + x_2 n_1 \equiv 1 \pmod n$ for $x_1 = n_2^{-1} \bmod n_1$ and $x_2 = n_1^{-1} \bmod n_2$, so
 $$

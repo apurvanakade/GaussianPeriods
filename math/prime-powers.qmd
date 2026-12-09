@@ -24,6 +24,18 @@ So if $p$ divides $d$, the plot for $p^a$ is the origin together with the plot f
 
 This is Proposition 2.4 of @Duke2015ThePeriods.
 
+For example, $\omega = 7627$ has order $39 = 13 \cdot 3$ modulo $13^5$ and order $3$ modulo $13^4$. The plot for $13^5$ is the origin together with the plot for $13^4$, scaled by $13$: a plot drawn to fill its frame shows the same picture for both, with one more point at the origin for $13^5$.
+
+::: {#fig-prime-power-reduction .plots .plots-2}
+
+{{< periods n=371293 w=7627 >}}
+
+{{< periods n=28561 w=7627 >}}
+
+$\omega = 7627$. Left: $n = 13^5$, where $d = 39$. Right: $n = 13^4$, where $d = 3$.
+
+:::
+
 ## The shape when $d$ divides $p - 1$
 
 Let $\Phi_d(x)$ be the $d$th cyclotomic polynomial, the product of $x - \zeta$ over the roots of unity $\zeta$ of order exactly $d$. Its degree is $\varphi(d)$, the number of such roots.
@@ -50,6 +62,20 @@ $$
 
 This is Theorem 6.3 of @Duke2015ThePeriods and Theorem 1 of @Garcia2015GaussSupercharacters.
 
+::: {#fig-prime-power-shape .plots .plots-2}
+
+{{< periods n=29791 w=23503 >}}
+
+{{< periods n=371293 w=220860 >}}
+
+{{< periods n=68921 w=46244 >}}
+
+{{< periods n=923521 w=781528 >}}
+
+The image of $g_d$, filled by the periods. Top: $d = 3$, for $n = 31^3$ and $n = 13^5$. Bottom: $d = 5$ for $n = 41^3$, and $d = 15$ for $n = 31^4$. These are the plots of @Platt2024VisualAnalogues, Fig. 2, except that the last one there is for $n = 31^5$ and the same $\omega$ modulo $31^5$: more points in the same shape.
+
+:::
+
 So the shape depends only on $d$: it is the image in the plane of a torus of dimension $\varphi(d)$.
 The reason for the first part is that $\Phi_d(\omega) \equiv 0 \pmod n$, so $\omega^j \equiv \sum_i c_{ij}\,\omega^i \pmod n$.
 
@@ -65,7 +91,7 @@ Let $n \ge 2$ be any integer, and suppose that $\Phi_d(\omega) \equiv 0 \pmod n$
 
 This is the case $m = 1$ of Theorem 13 of @Platt2024VisualAnalogues.
 If $n$ is coprime to $d$, the hypothesis says that $\omega$ has order $d$ modulo every prime power dividing $n$.
-For example, $n = 7^2 \cdot 13^2 \cdot 19$ and $\omega = 21823$ give $d = 3$, and the periods fill the region inside a hypocycloid with three cusps ([plot](../visualizer.html?n=157339&w=21823&c=1)).
+For example, $n = 7^2 \cdot 13^2 \cdot 19$ and $\omega = 21823$ give $d = 3$, and the periods fill the region inside a hypocycloid with three cusps [@Platt2024VisualAnalogues, Fig. 5].
 
 {{< periods n=157339 w=21823 c=1 >}}
 
