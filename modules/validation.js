@@ -1,49 +1,51 @@
 // Checks the visualizer's inputs before anything is computed: n, ω and
-// colors for a new plot, and a new color count for the plot on screen. Each
-// check writes the reason for a rejection to the status element it is given.
+// colors for a new plot, and a new color count for the plot on screen. The
+// validate functions write the reason for a rejection to the status element
+// they are given; inputError returns it (the embedded plots use that).
 
 import { MAX_N } from '../compute/gaussian-periods.js';
 import { gcd } from '../compute/number-theory.js';
 
-// Validate n, w, c parameters before computing
+// Why n, w, c can't be plotted, or null if they can.
 // Rules: w and n coprime, colors a proper divisor of n (point k has color k mod colors)
-export function validateInput(n, w, c, statusText) {
+export function inputError(n, w, c) {
   if (!Number.isInteger(n) || !Number.isInteger(w) || !Number.isInteger(c)) {
-    statusText.textContent = 'N, ω and colors must be integers.';
-    return false;
+    return 'N, ω and colors must be integers.';
   }
 
   if (n < 2 || w < 1 || c < 1) {
-    statusText.textContent = 'Use N >= 2, ω >= 1 and colors >= 1.';
-    return false;
+    return 'Use N >= 2, ω >= 1 and colors >= 1.';
   }
 
   if (n > MAX_N) {
-    statusText.textContent = `N can be at most ${MAX_N.toLocaleString()}; larger plots need more memory than a browser tab has.`;
-    return false;
+    return `N can be at most ${MAX_N.toLocaleString()}; larger plots need more memory than a browser tab has.`;
   }
 
   if (!Number.isSafeInteger(w)) {
-    statusText.textContent = 'ω is too large to handle exactly; reduce it mod N first.';
-    return false;
+    return 'ω is too large to handle exactly; reduce it mod N first.';
   }
 
   if (gcd(n, w) !== 1) {
-    statusText.textContent = `N and ω must be coprime. gcd(${n}, ${w}) = ${gcd(n, w)}.`;
-    return false;
+    return `N and ω must be coprime. gcd(${n}, ${w}) = ${gcd(n, w)}.`;
   }
 
   if (n % c !== 0) {
-    statusText.textContent = `colors must divide N. ${c} does not divide ${n}.`;
-    return false;
+    return `colors must divide N. ${c} does not divide ${n}.`;
   }
 
   if (c === n) {
-    statusText.textContent = 'colors must be less than N.';
-    return false;
+    return 'colors must be less than N.';
   }
 
-  return true;
+  return null;
+}
+
+// Validate n, w, c parameters before computing: whether they can be plotted,
+// with the reason written to statusText if not.
+export function validateInput(n, w, c, statusText) {
+  const error = inputError(n, w, c);
+  if (error) statusText.textContent = error;
+  return error === null;
 }
 
 // Validate recoloring with new color count on existing plot

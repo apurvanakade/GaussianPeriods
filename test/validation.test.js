@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { validateInput, validateRecolorInput } from '../modules/validation.js';
+import { inputError, validateInput, validateRecolorInput } from '../modules/validation.js';
 import { MAX_N } from '../compute/gaussian-periods.js';
 
 // validateInput and validateRecolorInput report through a status element;
@@ -113,4 +113,20 @@ test('validateRecolorInput rejects a modulus equal to n', () => {
   const s = status();
   assert.equal(validateRecolorInput(12, 12, s), false);
   assert.equal(s.textContent, 'colors must be less than N.');
+});
+
+test('inputError returns the reason validateInput writes, or null', () => {
+  assert.equal(inputError(13, 3, 1), null);
+  for (const [n, w, c] of [
+    [13.5, 3, 1],
+    [1, 1, 1],
+    [12, 4, 1],
+    [12, 5, 5],
+    [12, 5, 12],
+    [NaN, 3, 1]
+  ]) {
+    const s = status();
+    assert.equal(validateInput(n, w, c, s), false);
+    assert.equal(inputError(n, w, c), s.textContent, `n=${n} w=${w} c=${c}`);
+  }
 });

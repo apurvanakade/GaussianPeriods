@@ -3,7 +3,8 @@
 // box-zoom mode, in the colors canvas-theme.js reads from styles.css. Every
 // function takes the canvas's 2D context; the canvas is ctx.canvas. Nothing
 // here touches the DOM on import. drawPlot also draws the light PNG download
-// (export.js) on a canvas of its own, in other colors.
+// (export.js) on a canvas of its own, in other colors, and an embedded plot
+// (embed/embed.js) on its canvas, from a state of its own.
 //
 // The points are drawn in one of two ways:
 // - a plot of up to BIG_PLOT_POINTS points: a circle per orbit (draw-order.js),
@@ -77,8 +78,9 @@ function drawBigPlot(ctx, state, layer, palette, { centerX, centerY, scale }) {
       originX: (centerX * zoomFactor + panX) * dpr,
       originY: (centerY * zoomFactor + panY) * dpr,
       scale: scale * zoomFactor * dpr,
-      // One CSS pixel a side at any zoom, and never less than a device pixel.
-      size: Math.max(1, Math.round(dpr))
+      // The same size at any zoom (one CSS pixel a side in the visualizer),
+      // and never less than a device pixel.
+      size: Math.max(1, Math.round(viewport.bigPointSize * dpr))
     },
     colors: packPalette(palette),
     colorCount: plot.colorCount,

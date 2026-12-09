@@ -152,16 +152,19 @@ main {
   min-height: 0;
 }
 
+/* The embedded plot (embed.css) fills the figure, over the image. */
 .live-figure img,
-.live-figure canvas {
+.live-figure .gp-embed {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
+  margin: 0;
+  aspect-ratio: auto;
 }
 
-/* The image shows until the canvas starts drawing, and instead of it with
-   reduced motion. The canvas fades out between plots (live-plot.js's FADE_MS). */
+/* The image shows until the plot starts drawing, and instead of it with
+   reduced motion. The plot fades out between presets (live-plot.js's FADE_MS). */
 .live-figure img {
   object-fit: contain;
   transition: opacity 0.7s ease;
@@ -171,7 +174,7 @@ main {
   opacity: 0;
 }
 
-.live-figure canvas {
+.live-figure .gp-embed {
   opacity: 0;
   transition: opacity 0.7s ease;
 }
@@ -267,7 +270,7 @@ main {
   .tile img,
   .tile-label,
   .live-figure img,
-  .live-figure canvas {
+  .live-figure .gp-embed {
     transition: none;
   }
 

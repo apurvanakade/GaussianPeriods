@@ -1,6 +1,6 @@
 // How many points of a plot are shown at each moment of an animation that
-// draws them in order of k: the visualizer's (animation.js) and the home
-// page's live tile (home/live-plot.js). Pure functions.
+// draws them in order of k: the visualizer's (animation.js) and an embedded
+// plot's (embed/player.js). Pure functions.
 
 import { ANIMATION_DURATION_MS } from './config.js';
 

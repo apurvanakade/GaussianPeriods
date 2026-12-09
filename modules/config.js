@@ -24,5 +24,5 @@ export const HOVER_RADIUS = 10;
 export const BIG_PLOT_HOVER_RADIUS = 5;
 
 // How long an animation takes to draw a whole plot, whatever its n: the
-// visualizer's at speed 1, and the home page's live tile.
+// visualizer's at speed 1, and an embedded plot's.
 export const ANIMATION_DURATION_MS = 8000;

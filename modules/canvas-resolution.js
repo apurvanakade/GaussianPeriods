@@ -1,37 +1,5 @@
-// Sharp canvases on high-density screens: the backing store gets
-// devicePixelRatio pixels per CSS pixel, and the context is scaled so drawing
-// code keeps working in CSS pixels.
-
-// The pixel-ratio cap of the home page's live tile, bounding its cost on very
-// dense screens.
-export const MAX_PIXEL_RATIO = 2;
-
-// Sizes canvas for a CSS box of cssWidth by cssHeight and scales ctx to it
-// (by the rounded size over the CSS size, so a fractional ratio maps the CSS
-// box exactly onto the canvas). Resizing clears the canvas, so it is resized
-// only when the size changes; changed says whether it was. Returns the ratio
-// used.
-export function fitCanvas(
-  canvas,
-  ctx,
-  cssWidth,
-  cssHeight,
-  maxRatio,
-  devicePixelRatio = globalThis.devicePixelRatio
-) {
-  const ratio = Math.min(devicePixelRatio || 1, maxRatio);
-  const width = Math.round(cssWidth * ratio);
-  const height = Math.round(cssHeight * ratio);
-  const changed = canvas.width !== width || canvas.height !== height;
-  if (changed) {
-    canvas.width = width;
-    canvas.height = height;
-  }
-  const scaleX = cssWidth > 0 ? width / cssWidth : ratio;
-  const scaleY = cssHeight > 0 ? height / cssHeight : ratio;
-  ctx.setTransform(scaleX, 0, 0, scaleY, 0, 0);
-  return { ratio, changed };
-}
+// Following the screen's pixel density, for canvases sized in device pixels
+// (canvas-renderer.js's syncCanvasSize).
 
 // Calls callback whenever devicePixelRatio changes (browser zoom, or the
 // window moving to a screen of another density). Returns a function that

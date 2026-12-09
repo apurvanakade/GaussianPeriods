@@ -8,7 +8,7 @@
 // share of the plot per second, not a number of points per second, so a plot
 // of twenty million points takes as long as one of twenty. The slider halves
 // or doubles that time at each step. The timing itself is animation-timing.js,
-// shared with the home page's live tile.
+// shared with the embedded plots.
 
 import { state, resetAnimationState, cancelAnimationLoop, pointCount } from './state.js';
 import { ANIMATION_DURATION_MS } from './config.js';

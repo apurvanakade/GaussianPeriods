@@ -12,20 +12,20 @@ import {
 import { startLivePlot } from './modules/home/live-plot.js';
 
 const liveTile = document.querySelector('.live-tile');
-const liveCanvas = document.getElementById('liveCanvas');
+const livePlot = document.getElementById('livePlot');
 const liveCaption = document.getElementById('liveCaption');
 const liveOpen = document.getElementById('liveOpen');
 
 liveTile.insertAdjacentHTML('afterend', mosaicHtml(EXAMPLES));
 
-// The image under the canvas. It is made here, not in index.html, because the
-// first preset is picked at random: index.html has no image to name.
+// The image under the live plot. It is made here, not in index.html, because
+// the first preset is picked at random: index.html has no image to name.
 const liveImage = new Image(640, 640);
 liveImage.alt = '';
-liveCanvas.before(liveImage);
+livePlot.before(liveImage);
 
-// The tile's text follows the plot on the canvas, and so does the image under
-// it, which shows until the canvas starts and again if it stops (reduced
+// The tile's text follows the plot being drawn, and so does the image under
+// it, which shows until the plot starts and again if it stops (reduced
 // motion).
 function show(preset) {
   liveImage.src = thumbnailPath(preset);
@@ -40,7 +40,7 @@ const presets = liveTileOrder(EXAMPLES);
 show(presets[0]);
 
 startLivePlot({
-  canvas: liveCanvas,
+  root: livePlot,
   presets,
   onShow: show,
   onLive(isLive) {

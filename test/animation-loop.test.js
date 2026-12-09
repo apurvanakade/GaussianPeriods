@@ -306,3 +306,23 @@ test('destroy stops the loop and removes its listeners', () => {
   assert.equal(fake.pending, 0);
   assert.equal(fake.listenerCount(), 0);
 });
+
+test('honorReducedMotion: false runs with reduced motion and never draws a still frame', () => {
+  const fake = fakeEnv({ reduced: true });
+  const r = recorder();
+  const loop = createAnimationLoop({
+    target: {},
+    ...r,
+    immediate: false,
+    honorReducedMotion: false,
+    env: fake.env
+  });
+  assert.equal(loop.running, true);
+  assert.equal(loop.reducedMotion, false);
+  fake.frame();
+  fake.setReduced(false);
+  fake.setReduced(true);
+  fake.frame();
+  assert.equal(r.frames.length, 2);
+  assert.deepEqual(r.stills, []);
+});
