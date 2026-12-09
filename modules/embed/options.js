@@ -5,7 +5,8 @@
 //
 //   <div class="gp-embed" data-n="157339" data-w="21823" data-c="1"></div>
 //
-// data-n, data-w, data-c: N, ω and colors, whole numbers.
+// data-n, data-w, data-c: N, ω and colors, whole numbers. colors is 1 if
+//   data-c is left out.
 // data-animate: draw the plot point by point, in order of k, when it comes on
 //   screen. Without it the plot is shown whole, until Play is pressed.
 // data-controls: Play / Pause and Stop buttons. On unless set to "false".
@@ -27,11 +28,13 @@ function integer(value) {
 }
 
 // The options in an element's dataset: { view: { n, w, c }, animate, controls,
-// caption, axes, grid }. A number that is missing or not written in digits is
-// NaN, which validation.js's inputError then rejects.
+// caption, axes, grid }. c is 1 if data-c is left out. A number that is
+// otherwise missing or not written in digits is NaN, which validation.js's
+// inputError then rejects.
 export function embedOptions(dataset) {
+  const c = dataset.c === undefined ? 1 : integer(dataset.c);
   return {
-    view: { n: integer(dataset.n), w: integer(dataset.w), c: integer(dataset.c) },
+    view: { n: integer(dataset.n), w: integer(dataset.w), c },
     animate: flag(dataset.animate, false),
     controls: flag(dataset.controls, true),
     caption: flag(dataset.caption, true),

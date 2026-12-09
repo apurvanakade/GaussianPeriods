@@ -17,6 +17,12 @@ test('embedOptions: by default a whole plot with buttons and a caption', () => {
   });
 });
 
+test('embedOptions: colors is 1 if data-c is left out', () => {
+  const { view } = embedOptions({ n: '15', w: '4' });
+  assert.deepEqual(view, { n: 15, w: 4, c: 1 });
+  assert.equal(inputError(view.n, view.w, view.c), null);
+});
+
 test('embedOptions: animate and controls are flags of their own', () => {
   const view = { n: '15', w: '4', c: '3' };
   assert.equal(embedOptions({ ...view, animate: '' }).animate, true);

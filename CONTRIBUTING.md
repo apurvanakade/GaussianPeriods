@@ -127,7 +127,7 @@ The page loads `embed.css` and `<script type="module" src="embed.js"></script>`.
 | `axes`, `grid`    | The axes and grid lines: off unless `true`                                                   |
 
 - On an element the options are `data-` attributes (`data-animate="true"`); `modules/embed/options.js` reads them. The size is the element's own, set with CSS (`--gp-embed-width`, `--gp-embed-ratio`).
-- The shortcode fails the render if `n`, `w` and `c` can't be plotted.
+- The shortcode fails the render if `n`, `w` and `c` can't be plotted: it checks what the visualizer checks (`n` from 2 to `MAX_N`, `w` at least 1 and a safe integer, `n` and `w` coprime, `c` a divisor of `n` less than `n`).
 - With reduced motion an animated plot is shown whole; its Play button still works.
 - The home page's live tile is an embedded plot; `modules/home/live-plot.js` shows one example after another in it.
 

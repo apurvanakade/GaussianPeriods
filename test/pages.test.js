@@ -169,6 +169,18 @@ test('a Quarto page with an embedded plot loads embed.css and embed.js from the 
   }
 });
 
+// The shortcode checks at render time what inputError checks in the browser,
+// so its largest n is MAX_N.
+test('the periods shortcode allows the same largest N as the visualizer', async () => {
+  const { MAX_N } = await import('../compute/gaussian-periods.js');
+  const lua = read('_pages/periods.lua');
+  assert.equal(Number(lua.match(/^local MAX_N = (\d+)$/m)?.[1]), MAX_N);
+  assert.equal(
+    Number(lua.match(/^local MAX_SAFE_INTEGER = (\d+)$/m)?.[1]),
+    Number.MAX_SAFE_INTEGER
+  );
+});
+
 test('the home page loads embed.css before its own stylesheet', () => {
   const html = read('index.html');
   const embed = html.indexOf('<link rel="stylesheet" href="embed.css" />');

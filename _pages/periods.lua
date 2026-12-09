@@ -27,20 +27,28 @@ local function to_root()
   return offset .. '/'
 end
 
--- A whole number of at least `least` from the shortcode's `name`, or
+-- The largest n: MAX_N in compute/gaussian-periods.js (test/pages.test.js
+-- checks that the two agree).
+local MAX_N = 20000000
+
+-- The largest ω handled exactly: JavaScript's Number.MAX_SAFE_INTEGER.
+local MAX_SAFE_INTEGER = 9007199254740991
+
+-- A whole number from `least` to `most` from the shortcode's `name`, or
 -- `default` if the shortcode leaves it out.
-local function whole(kwargs, name, least, default)
+local function whole(kwargs, name, least, most, default)
   local text = pandoc.utils.stringify(kwargs[name])
   if text == '' then
     assert(default ~= nil, 'periods shortcode: ' .. name .. ' is missing')
     return default
   end
-  local value = text:match('^%d+$') and tonumber(text)
+  local value = text:match('^%d+$') and math.tointeger(tonumber(text))
   assert(
-    value and value >= least,
-    'periods shortcode: ' .. name .. ' must be a whole number of at least ' .. least .. ', not "' .. text .. '"'
+    value and value >= least and value <= most,
+    'periods shortcode: ' .. name .. ' must be a whole number from ' .. least .. ' to ' .. most
+      .. ', not "' .. text .. '"'
   )
-  return math.tointeger(value)
+  return value
 end
 
 local function gcd(a, b)
@@ -61,15 +69,15 @@ return {
       return pandoc.Null()
     end
 
-    local n = whole(kwargs, 'n', 2)
-    local w = whole(kwargs, 'w', 1)
-    local c = whole(kwargs, 'c', 1, 1)
+    local n = whole(kwargs, 'n', 2, MAX_N)
+    local w = whole(kwargs, 'w', 1, MAX_SAFE_INTEGER)
+    local c = whole(kwargs, 'c', 1, n, 1)
     local where = 'periods shortcode (n=' .. n .. ', w=' .. w .. ', c=' .. c .. '): '
     assert(gcd(n, w) == 1, where .. 'n and w must be coprime')
     assert(n % c == 0 and c < n, where .. 'c must divide n and be less than n')
 
-    local width = whole(kwargs, 'width', 1, 0)
-    local height = whole(kwargs, 'height', 1, 0)
+    local width = whole(kwargs, 'width', 1, MAX_SAFE_INTEGER, 0)
+    local height = whole(kwargs, 'height', 1, MAX_SAFE_INTEGER, 0)
     if width == 0 and height == 0 then
       width, height = 420, 420
     elseif width == 0 then
