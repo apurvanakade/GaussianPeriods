@@ -7,6 +7,7 @@ project:
   output-dir: .
   render:
     - about.qmd
+    - math/*.qmd
 
 website:
   title: 'Gaussian Periods'
@@ -17,8 +18,13 @@ bibliography: references.bib
 
 # mathviz (https://github.com/apurvanakade/mathviz) is used for its Quarto
 # theme and its fonts only: no apps, so neither its stylesheet nor Plotly.
+#
+# chrome.lua gives each page the site's <head> lines (_pages/head.html:
+# theme.js, the bridge from it to Quarto's color schemes, navbar.css) and the
+# site's navbar (_pages/navbar.html), with the page's `nav-current` link marked.
 filters:
   - mathviz
+  - _pages/chrome.lua
 mathviz:
   css: false
   plotly: false
@@ -32,9 +38,6 @@ format:
     theme:
       dark: [_extensions/apurvanakade/mathviz/theme/mathviz-dark.scss, _pages/theme-dark.scss]
       light: [_extensions/apurvanakade/mathviz/theme/mathviz-light.scss, _pages/theme-light.scss]
-    # theme.js, the bridge from it to Quarto's color schemes, and navbar.css.
-    include-in-header: _pages/head.html
-    include-before-body: _pages/navbar.html
     grid:
       body-width: 680px
     callout-icon: false

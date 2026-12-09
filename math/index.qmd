@@ -1,0 +1,15 @@
+---
+title: Math
+description-meta: The mathematics behind the plots of Gaussian periods.
+listing:
+  contents:
+    - gaussian-periods.qmd
+    - hypocycloids.qmd
+    - ellipses.qmd
+    - real-and-imaginary.qmd
+    - chinese-remainder-theorem.qmd
+  template: ../_pages/listing.ejs
+  sort: false
+---
+
+The definitions and theorems behind the plots, stated in terms of roots of unity.

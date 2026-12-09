@@ -6,6 +6,8 @@ LICENSE
 # Written by Quarto: the rendered pages, their libraries, and the installed
 # extension.
 about.html
+math/*.html
+listings.json
 site_libs/
 _extensions/
 .quarto/
