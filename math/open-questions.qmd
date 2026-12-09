@@ -27,6 +27,7 @@ Two questions:
 | $20485 = 5 \cdot 17 \cdot 241$ | $4609$ | $2, 8, 8$ | @Duke2015ThePeriods, Fig. 4 | [plot](../visualizer.html?n=20485&w=4609&c=1) |
 | $44161 = 13 \cdot 43 \cdot 79$ | $608$ | $6, 3, 3$ | @Duke2015ThePeriods, Fig. 4 | [plot](../visualizer.html?n=44161&w=608&c=13) |
 | $51319 = 19 \cdot 37 \cdot 73$ | $138$ | $9, 6, 6$ | @Duke2015ThePeriods, Fig. 4 | [plot](../visualizer.html?n=51319&w=138&c=19) |
+| $51319 = 19 \cdot 37 \cdot 73$ | $27$ | $6, 6, 4$ | @Duke2015ThePeriods, Fig. 4 | [plot](../visualizer.html?n=51319&w=27&c=19) |
 | $52059 = 3 \cdot 7 \cdot 37 \cdot 67$ | $766$ | $1, 6, 3, 3$ | @Duke2015ThePeriods, Fig. 1 | [plot](../visualizer.html?n=52059&w=766&c=7) |
 | $62160 = 2^4 \cdot 3 \cdot 5 \cdot 7 \cdot 37$ | $319$ | $2, 1, 2, 3, 12$ | @Duke2015ThePeriods, Fig. 3 | [plot](../visualizer.html?n=62160&w=319&c=777) |
 | $68913 = 3^2 \cdot 13 \cdot 19 \cdot 31$ | $88$ | $3, 6, 6, 6$ | @Duke2015ThePeriods, Fig. 4 | [plot](../visualizer.html?n=68913&w=88&c=3) |
@@ -54,7 +55,7 @@ Two questions:
 
 {{< periods n=16383 w=2 >}}
 
-Six of them [@Duke2015ThePeriods, Fig. 4]. The fourth, $n = 51319$ and $\omega = 27$, has orders $6, 6, 4$.
+Six of them [@Duke2015ThePeriods, Fig. 4].
 
 :::
 

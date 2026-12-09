@@ -8,8 +8,11 @@
 -- It also writes the "References" section around the list, at the end of the
 -- page, with the markup of Quarto's appendix (which is off: `appendix-style:
 -- none` in _quarto.yml), so that a filter after this one can add to the page
--- below the references (_pages/page-nav.lua). A page that places the list
+-- below the references (_pages/page-nav.lua). It follows the page's sections,
+-- not inside the last one (_pages/sections.lua). A page that places the list
 -- itself, in a `#refs` block (about.qmd), keeps it there as it is.
+
+local close_sections = require('sections')
 
 local SECTION_OPEN = '<div id="quarto-appendix" class="default">'
   .. '<section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography">'
@@ -60,6 +63,7 @@ function Pandoc(doc)
   if not placed and list and list.t == 'Div' and list.identifier == 'refs' then
     doc.blocks:remove()
     if #list.content > 0 then
+      doc = close_sections(doc)
       doc.blocks:extend({
         pandoc.RawBlock('html', SECTION_OPEN),
         list,

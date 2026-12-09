@@ -10,6 +10,8 @@
 -- in no list (the listing itself, about.qmd) gets nothing. Styled in
 -- _pages/_page.scss.
 
+local close_sections = require('sections')
+
 local function read(path)
   local file = io.open(path, 'r')
   if not file then
@@ -76,7 +78,9 @@ function Pandoc(doc)
     if page == name then
       -- The end of the page: this filter runs after _pages/references.lua,
       -- which ends the page with the references. (Anything included
-      -- "after-body" lands below the site's footer.)
+      -- "after-body" lands below the site's footer.) After the page's last
+      -- section, not inside it (_pages/sections.lua).
+      doc = close_sections(doc)
       doc.blocks:insert(pandoc.RawBlock(
         'html',
         '<nav class="page-nav" aria-label="Pages of this section">'
