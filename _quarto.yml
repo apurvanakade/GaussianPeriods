@@ -29,6 +29,8 @@ citeproc: false
 filters:
   - mathviz
   - _pages/chrome.lua
+  # Previous / all pages / next, under each page that a listing names.
+  - _pages/page-nav.lua
   # After Quarto's own filters, which resolve @thm-... cross-references: what
   # is left with an @ is a citation.
   - path: _pages/references.lua

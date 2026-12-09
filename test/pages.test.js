@@ -186,3 +186,20 @@ test('the home page loads embed.css before its own stylesheet', () => {
   const embed = html.indexOf('<link rel="stylesheet" href="embed.css" />');
   assert.ok(embed >= 0 && embed < html.indexOf('<link rel="stylesheet" href="home.css" />'));
 });
+
+// _pages/page-nav.lua: a page that a listing names links the pages before and
+// after it in the listing's order, and the listing.
+test('each math page links the previous page, the listing and the next page', () => {
+  const pages = [...read('math/index.qmd').matchAll(/^\s+-\s+(\S+)\.qmd$/gm)].map((m) => m[1]);
+  assert.ok(pages.length > 1, 'math/index.qmd lists its pages');
+  pages.forEach((page, i) => {
+    const html = read(`math/${page}.html`);
+    const [nav] = html.match(/<nav class="page-nav".*?<\/nav>/s) ?? [];
+    assert.ok(nav, `math/${page}.html has the links`);
+    const to = (rel) => nav.match(new RegExp(`href="([^"]+)" rel="${rel}"`))?.[1];
+    assert.equal(to('prev'), i > 0 ? `${pages[i - 1]}.html` : undefined, `${page}: previous`);
+    assert.equal(to('next'), pages[i + 1] ? `${pages[i + 1]}.html` : undefined, `${page}: next`);
+    assert.match(nav, /<a class="page-nav-up" href="index\.html">/, `${page}: listing`);
+  });
+  assert.doesNotMatch(read('math/index.html'), /class="page-nav"/, 'the listing has none');
+});
