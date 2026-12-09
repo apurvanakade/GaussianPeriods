@@ -95,5 +95,5 @@ The image of $g_d$ is known for some $d$:
 
 - $d$ an odd prime: the region inside a [hypocycloid](hypocycloids.qmd).
 - $d$ a power of an odd prime: a [sum of hypocycloids](sums-of-hypocycloids.qmd).
-- $d$ a power of $2$: a [segment](segments.qmd).
+- $d$ even: a [segment](segments.qmd) of the real axis, which is $[-d, d]$ when $d$ is a power of $2$.
 - Other $d$: see [Formulas Without a Shape](formulas.qmd) and [Open Questions](open-questions.qmd).

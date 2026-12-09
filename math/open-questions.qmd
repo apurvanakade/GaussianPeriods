@@ -53,11 +53,11 @@ For a prime $j$, $\Phi_j(2) = 2^j - 1 = n$, so the periods lie in the hypocycloi
 
 Plots: [$j = 11$](../visualizer.html?n=2047&w=2&c=1), [$j = 14$](../visualizer.html?n=16383&w=2&c=1), [$j = 15$](../visualizer.html?n=32767&w=2&c=1), [$j = 16$](../visualizer.html?n=65535&w=2&c=1), [$j = 19$](../visualizer.html?n=524287&w=2&c=1), [$j = 20$](../visualizer.html?n=1048575&w=2&c=1).
 
-## The shape for an order that is not a prime power
+## The shape for an odd order that is not a prime power
 
-For a prime power $n$ and $d$ dividing $p - 1$, the periods fill the image of the function $g_d$ of [Shape of Prime Powers](prime-powers.qmd). That image is a region with a name only when $d$ is a power of a prime.
+For a prime power $n$ and $d$ dividing $p - 1$, the periods fill the image of the function $g_d$ of [Shape of Prime Powers](prime-powers.qmd). For even $d$ it is a [segment](segments.qmd) of the real axis: $x^{d/2} \equiv -1 \pmod{\Phi_d(x)}$, so the terms of $g_d$ pair into complex conjugates. For odd $d$ it is a region with a name only when $d$ is a power of a prime.
 
-- What is the image of $g_d$ for other $d$, the smallest being $d = 6, 10, 12, 14, 15$? See [Formulas Without a Shape](formulas.qmd). For example, $n = 31^2$ and $\omega = 235$ give $d = 15$ ([plot](../visualizer.html?n=961&w=235&c=1)).
+- What is the image of $g_d$ for an odd $d$ that is not a prime power, the smallest being $d = 15, 21, 33, 35$? See [Formulas Without a Shape](formulas.qmd). For example, $n = 31^2$ and $\omega = 235$ give $d = 15$ ([plot](../visualizer.html?n=961&w=235&c=1)).
 - For a prime $d$, the image is the set of traces of the unitary matrices of determinant $1$ and size $d$. Is the image for other $d$ the set of traces of a group of such matrices?
 
 Both are asked in @Platt2024VisualAnalogues, Question 6.

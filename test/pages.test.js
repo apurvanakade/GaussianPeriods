@@ -63,6 +63,22 @@ function navbar(file) {
   );
 }
 
+// navbar() takes the way to the root off each link, so check here that every
+// local link has it, once.
+test('every local link in the navbar goes through the root of the site', () => {
+  for (const file of ALL_PAGES) {
+    const [nav] = read(file).match(/<nav class="navbar">[\s\S]*?<\/nav>/);
+    for (const [, href] of nav.matchAll(/href="([^"]+)"/g)) {
+      if (/^[a-z]+:/.test(href)) continue;
+      const root = toRoot(file);
+      assert.ok(
+        href.startsWith(root) && !href.slice(root.length).startsWith('../'),
+        `${file}: ${href}`
+      );
+    }
+  }
+});
+
 test('every page has the same navbar', () => {
   const [first, ...rest] = ALL_PAGES.map(navbar);
   for (const nav of rest) assert.equal(nav, first);
