@@ -11,6 +11,7 @@ It draws Gaussian periods, which are sums of roots of unity, as points in the co
 The [gallery](index.html) shows a selection of them, and the [visualizer](visualizer.html) draws the plot for any parameters you choose.
 
 The code is released under the [MIT License](https://github.com/apurvanakade/GaussianPeriods/blob/main/LICENSE).
+The text of this page and of the [math pages](math/index.html) is © 2026 Apurva Nakade, released under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 ## References
 

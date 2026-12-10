@@ -99,6 +99,11 @@ flowchart TD
   worker --> math
 ```
 
+## License
+
+- Code: [MIT License](LICENSE), © 2026 Joshua Dayal and Apurva Nakade.
+- Text of the site's prose pages (`about.qmd`, `math/*.qmd` and the HTML rendered from them): © 2026 Apurva Nakade, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
 ## More
 
 - [How the periods are computed](compute/README.md)
