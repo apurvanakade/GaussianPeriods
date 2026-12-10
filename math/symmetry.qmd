@@ -1,6 +1,7 @@
 ---
 title: Symmetry
 description: The plot is unchanged by a rotation through $2\pi/m$, where $m = \gcd(n, \omega - 1)$, and by reflection in the real axis.
+image: ../images/thumbs/gaussian-period-n245820-w4609-c30.png
 ---
 
 ::: {.callout-warning appearance="simple"}

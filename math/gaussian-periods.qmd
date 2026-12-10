@@ -1,6 +1,7 @@
 ---
 title: What are Gaussian periods?
 description: Sums of roots of unity, one for each residue modulo $n$.
+image: ../images/thumbs/gaussian-period-n357193-w8862-c113.png
 ---
 
 ::: {.callout-warning appearance="simple"}

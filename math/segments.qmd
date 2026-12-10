@@ -1,6 +1,7 @@
 ---
 title: Segments
 description: For a power $n$ of an odd prime, when the order of $\omega$ is a power of $2$, the periods fill a segment of the real axis.
+image: ../images/thumbs/gaussian-period-n83521-w27493-c1.png
 ---
 
 ::: {.callout-warning appearance="simple"}

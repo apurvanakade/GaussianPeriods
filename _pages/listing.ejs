@@ -1,11 +1,14 @@
-<% /* A listing page's list: each page's title, linked, over its description.
-      Quarto's own templates leave an empty column for the date and author, and
-      write each file's modification time into the page. Styled in _page.scss. */ %>
-<ul class="page-list">
+<% /* A listing page's pages, as a grid of cards: each page's image (the
+      `image` in its front matter, a plot from the page), then its title,
+      linked, over its description. The title's link covers the whole card.
+      Quarto's own templates leave room for the date and author, and write each
+      file's modification time into the page. Styled in _page.scss. */ %>
+<ul class="page-grid">
 <% for (const item of items) { %>
-  <li>
-    <a class="page-list-title" href="<%- item.path %>"><%= item.title %></a>
-    <div class="page-list-description"><%= item.description %></div>
+  <li class="page-card">
+    <img class="page-card-image" src="<%- item.image %>" alt="" width="640" height="640" loading="lazy" decoding="async">
+    <a class="page-card-title" href="<%- item.path %>"><%= item.title %></a>
+    <div class="page-card-description"><%= item.description %></div>
   </li>
 <% } %>
 </ul>

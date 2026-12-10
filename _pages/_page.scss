@@ -23,25 +23,69 @@ main.content {
   font-size: 1.0625rem;
 }
 
-// A listing page's list of pages (_pages/listing.ejs): a linked title over a
-// line of description, with a rule between the pages.
-.page-list {
+// A listing page's pages (_pages/listing.ejs): a grid of cards, each a plot
+// from the page over its linked title and a line of description. Three
+// columns, two in a narrow window.
+.page-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
   list-style: none;
   margin: 2rem 0 0;
   padding: 0;
 
-  li {
-    padding: 1rem 0;
-    border-top: 1px solid $border-color;
+  @media (min-width: 40rem) {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.page-card {
+  // For the title's link, which covers the card.
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid $border-color;
+  border-radius: 0.5rem;
+  transition: border-color 0.15s;
+
+  &:hover,
+  &:focus-within {
+    border-color: $link-color;
   }
 
-  .page-list-title {
-    font-size: 1.25rem;
+  // The plot is drawn on black (scripts/render-thumbnails.mjs), in both
+  // color schemes.
+  .page-card-image {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    background: #000;
+  }
+
+  .page-card-title {
+    padding: 0.75rem 0.85rem 0;
     font-weight: 600;
+    line-height: 1.3;
+    text-decoration: none;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+    }
   }
 
-  .page-list-description {
-    margin-top: 0.25rem;
+  &:hover .page-card-title {
+    text-decoration: underline;
+  }
+
+  .page-card-description {
+    padding: 0.35rem 0.85rem 0.85rem;
+    color: var(--bs-secondary-color);
+    font-size: 0.875rem;
+    line-height: 1.45;
   }
 }
 

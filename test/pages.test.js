@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, posix } from 'node:path';
+import { pageHasPlot, pageImages } from '../scripts/page-images.mjs';
 
 // Each hand-written page and the stylesheet of its own.
 const PAGES = [
@@ -202,4 +203,21 @@ test('each math page links the previous page, the listing and the next page', ()
     assert.match(nav, /<a class="page-nav-up" href="index\.html">/, `${page}: listing`);
   });
   assert.doesNotMatch(read('math/index.html'), /class="page-nav"/, 'the listing has none');
+});
+
+// _pages/listing.ejs draws each page's `image` on its card in the listing.
+test("each math page's image is a plot from the page, and the listing shows it", () => {
+  const listing = read('math/index.html');
+  const pages = pageImages();
+  assert.ok(pages.length > 1, 'math/ has pages');
+  for (const { page, image, file, n, w, c } of pages) {
+    assert.ok(image, `math/${page}.qmd has an image`);
+    assert.ok(file, `${page}: ${image} is an image in images/thumbs/`);
+    assert.ok(existsSync(new URL(`../${file}`, import.meta.url)), `${file} exists`);
+    assert.ok(pageHasPlot(page, { n, w, c }), `${page}: the page has that plot`);
+    assert.ok(
+      listing.includes(`<img class="page-card-image" src="${image}"`),
+      `${page}: the listing shows it`
+    );
+  }
 });

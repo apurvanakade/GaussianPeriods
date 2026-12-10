@@ -1,6 +1,7 @@
 ---
 title: Reduction Modulo a Divisor
 description: For each divisor $m$ of $n$, the plot for $n$ contains a scaled copy of the plot for $m$.
+image: ../images/thumbs/gaussian-period-n1680-w319-c3.png
 ---
 
 ::: {.callout-warning appearance="simple"}

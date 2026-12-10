@@ -1,6 +1,7 @@
 ---
 title: Ellipses
 description: When $n = pm$ and $\omega \equiv -1$ modulo $m$, each color class modulo $p$ lies on an ellipse.
+image: ../images/thumbs/gaussian-period-n66005-w613-c43.png
 ---
 
 ::: {.callout-warning appearance="simple"}

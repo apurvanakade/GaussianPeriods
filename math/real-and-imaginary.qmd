@@ -1,6 +1,7 @@
 ---
 title: Real and Imaginary
 description: When every period lies on the real axis, or on the two axes.
+image: ../images/thumbs/gaussian-period-n912-w71-c2.png
 ---
 
 ::: {.callout-warning appearance="simple"}
