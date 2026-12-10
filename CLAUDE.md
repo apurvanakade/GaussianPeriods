@@ -48,6 +48,6 @@ For each k in [0, n), the period is Σ over r in ⟨ω⟩ ⊂ (Z/nZ)^× of e^{2�
 
 ## TODO
 
-- `math/`: the pages were generated with AI and are being verified one at a time. A page not yet verified starts with a `.callout-warning` saying so (right after its front matter); delete the callout once the page is checked.
+- `math/`: the pages were generated with AI and are being verified one at a time. A page not yet verified, new pages included, starts with a `.callout-warning` saying so (right after its front matter); delete the callout once the page is checked.
 - `math/`: the pages hold the definition or theorem and example plots; proofs are still to write. `math/formulas.qmd` collects the cases with a formula but no geometric description, and `math/open-questions.qmd` what no page explains, with the example plots concerned.
 - Figures in the math pages: the references' figures of Gaussian periods are embedded, and examples that are in no reference (their n and ω written out in the caption) where a result had none. Not embedded: the references' drawings of the hypocycloids and of the boundaries of their sums, and a plot of the bound of `math/hypocycloids.qmd`'s "Any n" (an embedded plot can't draw a curve over its points). An embedded plot keeps its points in memory while its page is open (`math/open-questions.qmd` has 14).
