@@ -36,13 +36,13 @@ Color the points by the residue of $k$ modulo a divisor $c$ of $n$. The rotation
 
 {{< periods n=61455 w=4609 c=15 >}}
 
-{{< periods n=81940 w=4609 c=5 >}}
+{{< periods n=81940 w=4609 c=10 >}}
 
 {{< periods n=122910 w=4609 c=15 >}}
 
-{{< periods n=245820 w=4609 c=15 >}}
+{{< periods n=245820 w=4609 c=30 >}}
 
-$\omega = 4609$ and $n = 20485\,m$ for $m = 1, 2, 3, 4, 6, 12$. Since $4608 = 2^9 \cdot 3^2$ and $20485 = 5 \cdot 17 \cdot 241$, here $\gcd(n, \omega - 1) = m$: the first plot has no rotational symmetry, and the others have the symmetries of a regular $m$-gon [@Duke2015ThePeriods, Figs. 4 and 5]. The points are colored by $k$ modulo $c = 5, 10, 15, 5, 15, 15$, and the rotation through $2\pi/m$ takes the class of $j$ to the class of $j + 20485$ (@cor-symmetry-colors). Since $\omega \equiv -1 \pmod 5$, the indices $k$ and $-k$ modulo $5$ give the same points: a point with $k \not\equiv 0 \pmod 5$ lies in two color classes, and is drawn in one of the two colors. Colored by $k$ modulo $m$ instead, as in the source, each plot is $m$ rotated copies of the first, one in each color ([Reduction Modulo a Divisor](reduction.qmd)).
+$\omega = 4609$ and $n = 20485\,m$ for $m = 1, 2, 3, 4, 6, 12$. Since $4608 = 2^9 \cdot 3^2$ and $20485 = 5 \cdot 17 \cdot 241$, here $\gcd(n, \omega - 1) = m$: the first plot has no rotational symmetry, and the others have the symmetries of a regular $m$-gon [@Duke2015ThePeriods, Figs. 4 and 5]. The points are colored by $k$ modulo $c = 5, 10, 15, 10, 15, 30$, and the rotation through $2\pi/m$ takes the class of $j$ to the class of $j + 20485$ (@cor-symmetry-colors). Since $\omega \equiv -1 \pmod 5$, the indices $k$ and $-k$ modulo $5$ give the same points: a point with $k \not\equiv 0 \pmod 5$ lies in two color classes, and is drawn in one of the two colors. Colored by $k$ modulo $m$ instead, as in the source, each plot is $m$ rotated copies of the first, one in each color ([Reduction Modulo a Divisor](reduction.qmd)).
 
 :::
 
