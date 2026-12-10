@@ -30,7 +30,7 @@ Two questions:
 | $51319 = 19 \cdot 37 \cdot 73$ | $27$ | $6, 6, 4$ | @Duke2015ThePeriods, Fig. 4 | [plot](../visualizer.html?n=51319&w=27&c=19) |
 | $52059 = 3 \cdot 7 \cdot 37 \cdot 67$ | $766$ | $1, 6, 3, 3$ | @Duke2015ThePeriods, Fig. 1 | [plot](../visualizer.html?n=52059&w=766&c=7) |
 | $62160 = 2^4 \cdot 3 \cdot 5 \cdot 7 \cdot 37$ | $319$ | $2, 1, 2, 3, 12$ | @Duke2015ThePeriods, Fig. 3 | [plot](../visualizer.html?n=62160&w=319&c=777) |
-| $68913 = 3^2 \cdot 13 \cdot 19 \cdot 31$ | $88$ | $3, 6, 6, 6$ | @Duke2015ThePeriods, Fig. 4 | [plot](../visualizer.html?n=68913&w=88&c=3) |
+| $68913 = 3^2 \cdot 13 \cdot 19 \cdot 31$ | $88$ | $3, 6, 6, 6$ | @Duke2015ThePeriods, Fig. 4 | [plot](../visualizer.html?n=68913&w=88&c=9) |
 | $255255 = 3 \cdot 5 \cdot 7 \cdot 11 \cdot 13 \cdot 17$ | $254$ | $2, 2, 3, 1, 12, 2$ | @Garcia2015GaussSupercharacters, Fig. 4 | [plot](../visualizer.html?n=255255&w=254&c=1001) |
 | $328549 = 13 \cdot 127 \cdot 199$ | $9247$ | $6, 9, 6$ | @Garcia2015GaussSupercharacters, Fig. 3 | [plot](../visualizer.html?n=328549&w=9247&c=127) |
 | $398157 = 3 \cdot 17 \cdot 37 \cdot 211$ | $1070$ | $2, 2, 9, 6$ | @Lutz2019GraphicalModuli, Fig. 11 | [plot](../visualizer.html?n=398157&w=1070&c=1) |
@@ -43,7 +43,7 @@ Two questions:
 
 ::: {#fig-open-duke .plots}
 
-{{< periods n=68913 w=88 c=3 >}}
+{{< periods n=68913 w=88 c=9 >}}
 
 {{< periods n=20485 w=4609 >}}
 
