@@ -42,7 +42,7 @@ Color the points by the residue of $k$ modulo a divisor $c$ of $n$. The rotation
 
 {{< periods n=245820 w=4609 c=30 >}}
 
-$\omega = 4609$ and $n = 20485\,m$ for $m = 1, 2, 3, 4, 6, 12$. Since $4608 = 2^9 \cdot 3^2$ and $20485 = 5 \cdot 17 \cdot 241$, here $\gcd(n, \omega - 1) = m$: a numerical check finds no rotational symmetry of the first plot, about the origin or about the centroid of its points, though none is proved to be missing ([The full symmetry group](#the-full-symmetry-group)), and the others have the symmetries of a regular $m$-gon [@Duke2015ThePeriods, Figs. 4 and 5]. The points are colored by $k$ modulo $c = 5, 10, 15, 10, 15, 30$, and the rotation through $2\pi/m$ takes the class of $j$ to the class of $j + 20485$ (@cor-symmetry-colors). Since $\omega \equiv -1 \pmod 5$, the indices $k$ and $-k$ modulo $5$ give the same points: a point with $k \not\equiv 0 \pmod 5$ lies in two color classes, and is drawn in one of the two colors. Colored by $k$ modulo $m$ instead, as in the source, each plot is $m$ rotated copies of the first, one in each color ([Reduction Modulo a Divisor](reduction.qmd)).
+$\omega = 4609$ and $n = 20485\,m$ for $m = 1, 2, 3, 4, 6, 12$. Since $4608 = 2^9 \cdot 3^2$ and $20485 = 5 \cdot 17 \cdot 241$, here $\gcd(n, \omega - 1) = m$: the first plot shows no rotational symmetry (a numerical check finds none; see [The full symmetry group](#the-full-symmetry-group)), and the others have the symmetries of a regular $m$-gon [@Duke2015ThePeriods, Figs. 4 and 5]. The points are colored by $k$ modulo $c = 5, 10, 15, 10, 15, 30$, and the rotation through $2\pi/m$ takes the class of $j$ to the class of $j + 20485$ (@cor-symmetry-colors). Since $\omega \equiv -1 \pmod 5$, the indices $k$ and $-k$ modulo $5$ give the same points: a point with $k \not\equiv 0 \pmod 5$ lies in two color classes, and is drawn in one of the two colors. Colored by $k$ modulo $m$ instead, as in the source, each plot is $m$ rotated copies of the first, one in each color ([Reduction Modulo a Divisor](reduction.qmd)).
 
 :::
 
@@ -75,4 +75,4 @@ For $m = 1$ the theorem gives only the reflection in the real axis. Let $g$ be t
 
 - For $m = 1$ and $g > 0$, which plots have a symmetry other than the reflection in the real axis?
 
-A numerical search of every $n \le 500$ and every $\omega$ finds such a symmetry only in plots of $2$ points. The first plot of @fig-symmetry-multiples has $g > 0$, and the search finds no symmetry of it other than the reflection. See [Open Questions](open-questions.qmd#the-symmetry-group).
+A numerical search of every $n \le 500$ and every $\omega$ finds such a symmetry only in plots of $2$ points. The first plot of @fig-symmetry-multiples has $g > 0$, and a numerical check finds no symmetry of it other than the reflection. See [Open Questions](open-questions.qmd#the-symmetry-group).
