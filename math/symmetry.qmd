@@ -58,9 +58,21 @@ First $n = 3 \cdot 5 \cdot 7 \cdot 11 \cdot 13 \cdot 17$ and $\omega = 254$, wit
 
 ## The full symmetry group
 
-@thm-symmetry is a lower bound: the symmetries of the plot include those of a regular $m$-gon. It does not say that the plot has no others.
+@thm-symmetry gives symmetries of the plot; it does not say that there are no others. Here a symmetry is a rotation, reflection or other isometry of the plane that takes the set of points of the plot to itself, and $d$ is the order of $\omega$ modulo $n$.
 
-- What is the group of all symmetries of the plot, in terms of $n$ and $\omega$?
-- Is it ever larger than the group of a regular $m$-gon?
+::: {#prp-symmetry-exact}
 
-No example of a larger group is known here. The plots of @fig-symmetry-multiples have no other symmetry [@Duke2015ThePeriods, Example 3.2], and a search of every $n \le 500$ and every $\omega$ finds no other symmetry in any plot of more than $3$ points. A plot of $2$ points, as $\{2, -1\}$ for $n = 3$ and $\omega = 2$, has the half-turn about their midpoint, which the theorem does not give. See [Open Questions](open-questions.qmd#the-symmetry-group).
+The points of the plot of modulus $d$ are the $m$ points $d\,\zeta_m^{\,j}$, and every other point has modulus less than $d$. If $m \ge 2$, the symmetries of the plot are exactly those of a regular $m$-gon.
+
+:::
+
+@Duke2015ThePeriods observe this in the plots of @fig-symmetry-multiples (Example 3.2), without a proof. The reason:
+
+- $\eta_k$ is a sum of $d$ numbers of modulus $1$, so $|\eta_k| \le d$, with equality only if they are all equal. That happens exactly when $\zeta_n^{k\omega} = \zeta_n^{k}$, that is, when $n$ divides $k(\omega - 1)$, that is, when $k$ is a multiple of $n/m$. Then $\eta_k = d\,\zeta_n^{k}$ is one of the $m$ points.
+- A symmetry fixes the centroid of the points of the plot. For $m \ge 2$ the centroid is $0$, because the rotation through $2\pi/m$ fixes it. So the symmetry is $z \mapsto uz$ or $z \mapsto u\bar z$ with $|u| = 1$, and it takes the point $\eta_0 = d$ to a point of modulus $d$: $u$ is a power of $\zeta_m$.
+
+For $m = 1$ the theorem gives only the reflection in the real axis. Let $c$ be the centroid of the points of the plot, each counted once; it is real. If $c \le 0$ there is no other symmetry, by the same argument: $d$ is then the one point of the plot farthest from $c$, so a symmetry fixes both $c$ and $d$. If $c > 0$ the argument fails, and there can be another symmetry: a plot of $2$ points, as $\{2, -1\}$ for $n = 3$ and $\omega = 2$, has the half-turn about their midpoint.
+
+- For $m = 1$ and $c > 0$, which plots have a symmetry other than the reflection in the real axis?
+
+A search of every $n \le 500$ and every $\omega$ finds none with more than $3$ points. See [Open Questions](open-questions.qmd#the-symmetry-group).
