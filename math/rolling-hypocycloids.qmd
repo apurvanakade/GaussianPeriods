@@ -1,6 +1,7 @@
 ---
 title: Rolling Hypocycloids
 description: Drawn in order of $k$, the periods lie in a hypocycloid region with $d - 1$ cusps that rolls inside the one with $d$ cusps.
+image: ../images/thumbs/gaussian-period-n161051-w37107-c1.png
 ---
 
 ::: {.callout-warning appearance="simple"}

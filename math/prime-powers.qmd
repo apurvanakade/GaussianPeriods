@@ -1,6 +1,7 @@
 ---
 title: Shape of Prime Powers
 description: For a prime power $n$, the periods fill the image of a torus, and that image depends only on the order of $\omega$.
+image: ../images/thumbs/gaussian-period-n68921-w46244-c1.png
 ---
 
 ::: {.callout-warning appearance="simple"}

@@ -1,6 +1,7 @@
 ---
 title: Chinese Remainder Theorem
 description: For coprime $n_1$ and $n_2$, the periods modulo $n_1 n_2$ are products of periods modulo $n_1$ and modulo $n_2$.
+image: ../images/thumbs/gaussian-period-n352655-w54184-c5.png
 ---
 
 ::: {.callout-warning appearance="simple"}

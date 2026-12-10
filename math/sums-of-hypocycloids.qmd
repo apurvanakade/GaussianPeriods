@@ -1,6 +1,7 @@
 ---
 title: Sums of Hypocycloids
 description: When the order of $\omega$ is a power of an odd prime, the periods fill a sum of hypocycloid regions.
+image: ../images/thumbs/gaussian-period-n1018081-w84669-c1.png
 ---
 
 ::: {.callout-warning appearance="simple"}

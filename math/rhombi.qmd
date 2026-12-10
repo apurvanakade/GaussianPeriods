@@ -1,6 +1,7 @@
 ---
 title: Rhombi
 description: When $n = pm$ and $\omega$ has order $4$ modulo $m$, each color class modulo $p$ lies in a rhombus.
+image: ../images/thumbs/gaussian-period-n91205-w1322-c37.png
 ---
 
 ::: {.callout-warning appearance="simple"}

@@ -1,6 +1,7 @@
 ---
 title: Formulas Without a Shape
 description: Orders of $\omega$ for which the periods have a formula, but no full geometric description yet.
+image: ../images/thumbs/gaussian-period-n79507-w4059-c1.png
 ---
 
 ::: {.callout-warning appearance="simple"}

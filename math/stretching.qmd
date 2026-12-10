@@ -1,6 +1,7 @@
 ---
 title: Stretched Plots
 description: When $n = pm$ and $\omega^j \equiv -1$ modulo $m$, each color class modulo $p$ is the plot for $m$ stretched along the two axes.
+image: ../images/thumbs/gaussian-period-n91205-w2337-c17.png
 ---
 
 ::: {.callout-warning appearance="simple"}

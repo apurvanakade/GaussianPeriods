@@ -1,6 +1,7 @@
 ---
 title: Open Questions
 description: Plots and shapes that the results on these pages do not explain.
+image: ../images/thumbs/gaussian-period-n988113-w710216-c211.png
 ---
 
 ::: {.callout-warning appearance="simple"}

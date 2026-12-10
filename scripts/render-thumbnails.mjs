@@ -1,11 +1,13 @@
-// Renders the home page's tile image for every example:
+// Renders the home page's tile image for every example, and the image each
+// math page shows in the listing:
 //   npm run thumbnails [-- --force]
 // writes images/thumbs/gaussian-period-n<n>-w<w>-c<c>.png for each example in
-// examples.js that has none yet (--force: for every example). Run it after
-// adding one. It needs only Node: the points come from the
-// worker's own computation and the PNG is written here.
+// examples.js and each math page's `image` (scripts/page-images.mjs) that has
+// none yet (--force: for all of them). Run it after adding one. It needs only
+// Node: the points come from the worker's own computation and the PNG is
+// written here.
 //
-// A tile shows the plot alone, filling a black square: no axes or grid.
+// An image shows the plot alone, filling a black square: no axes or grid.
 
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { deflateSync, crc32 } from 'node:zlib';
@@ -17,6 +19,7 @@ import { buildPalette } from '../modules/color-utils.js';
 import { paintPoints, packPalette, unpackRgb } from '../modules/pixel-painter.js';
 import { thumbnailPath } from '../modules/home/mosaic.js';
 import { tileLayout } from '../modules/home/tile-plot.js';
+import { pageImages } from './page-images.mjs';
 
 // The image's side in pixels. The largest tile is about this wide on a
 // laptop screen; the others scale it down.
@@ -95,11 +98,16 @@ const root = new URL('../', import.meta.url);
 const force = process.argv.includes('--force');
 mkdirSync(new URL('images/thumbs/', root), { recursive: true });
 
-for (const preset of EXAMPLES) {
-  const file = new URL(thumbnailPath(preset), root);
+// The examples, then the math pages' plots that are not among them.
+const plots = new Map();
+for (const plot of [...EXAMPLES, ...pageImages().filter((page) => page.file)]) {
+  plots.set(thumbnailPath(plot), plot);
+}
+
+for (const [path, { n, w, c }] of plots) {
+  const file = new URL(path, root);
   if (!force && existsSync(file)) continue;
-  const { n, w, c } = preset;
   const png = encodePng(rasterize(computeGaussianPeriods(n, w), c), SIZE);
   writeFileSync(file, png);
-  console.log(`${thumbnailPath(preset)} (${Math.round(png.length / 1024)} KB)`);
+  console.log(`${path} (${Math.round(png.length / 1024)} KB)`);
 }
