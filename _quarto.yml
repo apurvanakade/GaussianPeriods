@@ -12,7 +12,6 @@ project:
 website:
   title: 'Gaussian Periods'
   search: false
-  page-footer: '&copy; 2026 Joshua Dayal and Apurva Nakade'
 
 bibliography: references.bib
 

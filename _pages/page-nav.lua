@@ -77,8 +77,7 @@ function Pandoc(doc)
   for i, page in ipairs(pages) do
     if page == name then
       -- The end of the page: this filter runs after _pages/references.lua,
-      -- which ends the page with the references. (Anything included
-      -- "after-body" lands below the site's footer.) After the page's last
+      -- which ends the page with the references. After the page's last
       -- section, not inside it (_pages/sections.lua).
       doc = close_sections(doc)
       doc.blocks:insert(pandoc.RawBlock(
