@@ -193,13 +193,6 @@ main {
   color: #fff;
 }
 
-.footer {
-  padding: 1.5rem 2rem;
-  color: #888;
-  font-size: 0.85rem;
-  text-align: center;
-}
-
 /* Wide screens: more columns, so the live tile still fits above the fold. */
 @media (min-width: 1700px) {
   :root {
@@ -283,8 +276,4 @@ main {
 /* Light theme: the page around the plots turns light; the tiles stay black. */
 html[data-theme='light'] {
   --mosaic-line: #f4f1e8;
-}
-
-html[data-theme='light'] .footer {
-  color: #6e685e;
 }
