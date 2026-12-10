@@ -113,11 +113,11 @@ For a prime $d$, a hypocycloid region with $d - 1$ cusps [rolls](rolling-hypocyc
 
 ## The symmetry group
 
-Let $m = \gcd(n, \omega - 1)$. For $m \ge 2$ the symmetries of the plot are exactly those of a regular $m$-gon ([The full symmetry group](symmetry.qmd#the-full-symmetry-group)). For $m = 1$ the plot has the reflection in the real axis, and no other symmetry when the centroid $c$ of its points, each counted once, is $\le 0$.
+Let $m = \gcd(n, \omega - 1)$. For $m \ge 2$ the symmetries of the plot are exactly those of a regular $m$-gon ([The full symmetry group](symmetry.qmd#the-full-symmetry-group)). For $m = 1$ the plot has the reflection in the real axis, and no other symmetry when the centroid $g$ of its points, each counted once, is $\le 0$.
 
-- For $m = 1$ and $c > 0$, which plots have a symmetry other than the reflection in the real axis?
+- For $m = 1$ and $g > 0$, which plots have a symmetry other than the reflection in the real axis?
 
-A plot of $2$ points does, as $\{2, -1\}$ for $n = 3$ and $\omega = 2$: the half-turn about their midpoint. A search of every $n \le 500$ and every $\omega$ finds none with more than $3$ points. The plot for $n = 20485$ and $\omega = 4609$ (@fig-open-duke) has $c > 0$.
+A plot of $2$ points does, as $\{2, -1\}$ for $n = 3$ and $\omega = 2$: the half-turn about their midpoint. A numerical search of every $n \le 500$ and every $\omega$ finds such a symmetry only in plots of $2$ points. The plot for $n = 20485$ and $\omega = 4609$ (@fig-open-duke) has $g > 0$, and a numerical check finds no symmetry of it other than the reflection.
 
 ## Colors
 
