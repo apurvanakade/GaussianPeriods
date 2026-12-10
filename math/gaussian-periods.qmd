@@ -3,6 +3,10 @@ title: What are Gaussian periods?
 description: Sums of roots of unity, one for each residue modulo $n$.
 ---
 
+::: {.callout-warning appearance="simple"}
+This page was generated with AI and has not yet been verified. We are reviewing and checking the pages one at a time; until then, it may contain errors. Please check a statement against the cited papers before relying on it.
+:::
+
 Fix an integer $n \ge 2$ and let $\zeta_n = e^{2\pi i/n}$, so that the $n$th roots of unity are $1, \zeta_n, \zeta_n^2, \dots, \zeta_n^{n-1}$.
 Let $\omega$ be an integer coprime to $n$, and let $d$ be its order modulo $n$: the smallest positive integer with $\omega^d \equiv 1 \pmod n$.
 
