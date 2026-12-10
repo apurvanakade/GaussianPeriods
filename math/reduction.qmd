@@ -34,7 +34,7 @@ This is part of Proposition 2.2 of @Duke2015ThePeriods.
 
 {{< periods n=15540 w=319 c=3 >}}
 
-{{< periods n=62160 w=319 c=3 >}}
+{{< periods n=62160 w=319 c=777 >}}
 
 $\omega = 319$ and five divisors $m$ of $n = 62160 = 2^4 \cdot 3 \cdot 5 \cdot 7 \cdot 37$, namely $n/37$, $n/7$, $n/5$, $n/3$ and $n/4$, then $n$ itself (last). The order of $\omega$ is $6$ modulo $n/37 = 1680$ and $12$ modulo the others, so the last plot contains the first scaled by $2$ and each of the next four as it is [@Duke2015ThePeriods, Fig. 3].
 

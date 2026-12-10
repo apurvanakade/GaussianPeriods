@@ -1,7 +1,7 @@
 ---
 title: Ellipses
 description: When $n = pm$ and $\omega \equiv -1$ modulo $m$, each color class modulo $p$ lies on an ellipse.
-image: ../images/thumbs/gaussian-period-n66005-w613-c43.png
+image: ../images/thumbs/gaussian-period-n66005-w613-c215.png
 ---
 
 ::: {.callout-warning appearance="simple"}
@@ -111,15 +111,15 @@ Also $\omega \equiv -1 \pmod{307}$ and $\omega$ generates the units modulo $5$, 
 
 {{< periods n=1535 w=613 c=5 >}}
 
-{{< periods n=66005 w=613 c=43 >}}
+{{< periods n=66005 w=613 c=215 >}}
 
 {{< periods n=559 w=171 c=13 >}}
 
-{{< periods n=19565 w=171 c=35 >}}
+{{< periods n=19565 w=171 c=455 >}}
 
 {{< periods n=770 w=153 c=5 >}}
 
-{{< periods n=30030 w=1693 c=39 >}}
+{{< periods n=30030 w=1693 c=195 >}}
 
 Three pairs. The first plot of a pair, colored by $k$ modulo $p$, is one ellipse with semi-axes $1$ and $\sqrt p$: $n = 5 \cdot 307$, $13 \cdot 43$ and $2 \cdot 5 \cdot 7 \cdot 11$, with $p = 5$, $13$, $5$. The second is for $n$ multiplied by $43$, by $35$ and by $39$: it contains the first, scaled by $7$, $1$ and $3$ ([Reduction Modulo a Divisor](reduction.qmd)), and in the last two pairs it has the [symmetries](symmetry.qmd) of a regular $5$-gon and a regular hexagon [@Duke2015ThePeriods, Fig. 8].
 

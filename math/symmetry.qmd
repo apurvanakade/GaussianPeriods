@@ -53,11 +53,11 @@ $\omega = 4609$ and $n = 20485\,m$ for $m = 1, 2, 3, 4, 6, 12$. Since $4608 = 2^
 
 ::: {#fig-symmetry-atoms .plots}
 
-{{< periods n=255255 w=254 c=11 >}}
+{{< periods n=255255 w=254 c=1001 >}}
 
-{{< periods n=455175 w=3599 c=7 >}}
+{{< periods n=455175 w=3599 c=2023 >}}
 
-First $n = 3 \cdot 5 \cdot 7 \cdot 11 \cdot 13 \cdot 17$ and $\omega = 254$, with $\gcd(n, 253) = 11$; then $n = 3^2 \cdot 5^2 \cdot 7 \cdot 17^2$ and $\omega = 3599$, with $\gcd(n, 3598) = 7$. Each is colored by $k$ modulo $m$ [@Garcia2015GaussSupercharacters, Fig. 4].
+First $n = 3 \cdot 5 \cdot 7 \cdot 11 \cdot 13 \cdot 17$ and $\omega = 254$, with $\gcd(n, 253) = 11$; then $n = 3^2 \cdot 5^2 \cdot 7 \cdot 17^2$ and $\omega = 3599$, with $\gcd(n, 3598) = 7$. They are colored by $k$ modulo $1001 = 7 \cdot 11 \cdot 13$ and modulo $2023 = 7 \cdot 17^2$ [@Garcia2015GaussSupercharacters, Fig. 4].
 
 :::
 
