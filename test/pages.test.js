@@ -188,6 +188,16 @@ test('the home page loads embed.css before its own stylesheet', () => {
   assert.ok(embed >= 0 && embed < html.indexOf('<link rel="stylesheet" href="home.css" />'));
 });
 
+// The animation's buttons are styled by play-controls.css wherever they are.
+test('the visualizer and embed.css load play-controls.css', () => {
+  const html = read('visualizer.html');
+  const controls = html.indexOf('<link rel="stylesheet" href="play-controls.css" />');
+  assert.ok(
+    controls >= 0 && controls < html.indexOf('<link rel="stylesheet" href="styles.css" />')
+  );
+  assert.ok(read('embed.css').includes("@import url('play-controls.css');"));
+});
+
 // _pages/page-nav.lua: a page that a listing names links the pages before and
 // after it in the listing's order, and the listing.
 test('each math page links the previous page, the listing and the next page', () => {

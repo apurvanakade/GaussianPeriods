@@ -3,7 +3,7 @@
 // visualizer's renderer (canvas-renderer.js), from a state of its own
 // (state.js's createState), so a page can hold any number of them. No zoom,
 // pan, tooltip or inputs; only the visualizer's animation, with Play / Pause
-// and Stop buttons (player.js).
+// and Stop buttons (player.js, ../play-controls.js).
 //
 // The plot is laid out as the gallery's tiles are (home/tile-plot.js): it
 // fills the box, and a plot of few distinct points gets larger ones.
@@ -23,6 +23,7 @@ import { createState, resetPlotState } from '../state.js';
 import { inputError } from '../validation.js';
 import { createWorkerManager } from '../worker-manager.js';
 import { plotDescription, visualizerHref } from './options.js';
+import { createPlayControls } from '../play-controls.js';
 import { createPlayer } from './player.js';
 
 // The colors of the canvas and the custom properties embed.css sets them in
@@ -35,26 +36,11 @@ const THEME_PROPERTIES = {
 
 const VISUALIZER_URL = new URL('../../visualizer.html', import.meta.url);
 
-const PLAY_ICONS = `
-  <svg class="icon-play" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z" /></svg>
-  <svg class="icon-pause" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z" /></svg>`;
-const STOP_ICON = `
-  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 5h14v14H5z" /></svg>`;
-
-function button(className, label, icons) {
-  const el = document.createElement('button');
-  el.type = 'button';
-  el.className = className;
-  el.setAttribute('aria-label', label);
-  el.innerHTML = icons;
-  return el;
-}
-
 // root: the element the plot goes in (class gp-embed); what it holds is
 //   replaced. Its box is the plot's: size it with CSS.
 // animate: draw each plot point by point when it is shown (not with reduced
 //   motion). Without it a plot is shown whole, until Play is pressed.
-// controls: Play / Pause and Stop buttons, over the plot.
+// controls: Play / Pause and Stop buttons, over the plot's top left corner.
 // caption: the plot's N, ω and colors, linked to the visualizer.
 // axes, grid: draw the axes and the grid lines.
 // onEnd(): a run of the animation reached the last point.
@@ -78,15 +64,16 @@ export function createEmbed(
   status.hidden = true;
   root.replaceChildren(canvas, status);
 
-  let playButton = null;
-  let stopButton = null;
+  let playControls = null;
   if (controls) {
-    playButton = button('gp-embed-button gp-embed-play', 'Play', PLAY_ICONS);
-    stopButton = button('gp-embed-button gp-embed-stop', 'Stop', STOP_ICON);
-    const bar = document.createElement('div');
-    bar.className = 'gp-embed-controls';
-    bar.append(playButton, stopButton);
-    root.append(bar);
+    playControls = createPlayControls({
+      onPlayPause() {
+        if (player.playing) player.pause();
+        else player.play();
+      },
+      onStop: () => player.stop()
+    });
+    root.append(playControls.element);
   }
 
   let captionLink = null;
@@ -120,11 +107,11 @@ export function createEmbed(
   }
 
   function syncControls() {
-    if (!controls) return;
-    playButton.classList.toggle('is-playing', player.playing);
-    playButton.setAttribute('aria-label', player.playing ? 'Pause' : 'Play');
-    playButton.disabled = state.plot.orbitOf.length === 0;
-    stopButton.disabled = player.k === 0;
+    playControls?.sync({
+      playing: player.playing,
+      canPlay: state.plot.orbitOf.length > 0,
+      canStop: player.k > 0
+    });
   }
 
   const player = createPlayer({
@@ -138,13 +125,6 @@ export function createEmbed(
     onEnd: () => onEnd()
   });
 
-  if (controls) {
-    playButton.addEventListener('click', () => {
-      if (player.playing) player.pause();
-      else player.play();
-    });
-    stopButton.addEventListener('click', () => player.stop());
-  }
   syncControls();
 
   // The canvas follows its box. Resizing clears it, so it is drawn again.

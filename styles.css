@@ -246,7 +246,7 @@ body.visualizer-fullscreen .navbar {
 
 .canvas-wrap.is-loading .canvas-toolbar,
 .canvas-wrap.is-loading #tooltip,
-.canvas-wrap.is-loading #animationCounter {
+.canvas-wrap.is-loading .plot-transport {
   opacity: 0;
   pointer-events: none;
 }
@@ -910,10 +910,35 @@ button:disabled {
 }
 
 /* The animation's k/n counter, over the canvas's top left corner. */
-#animationCounter {
+/* Over the plot's top left corner: the animation's Play / Pause and Stop
+   buttons (play-controls.css) and, while not every point is shown, the k/n
+   counter. */
+.plot-transport {
   position: absolute;
   top: 1rem;
   left: 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Boxed as the toolbar in the opposite corner is, and white: here the buttons
+   are the way to the animation, so they are not as quiet as on an embedded
+   plot. */
+.plot-transport .play-controls {
+  --play-controls-size: 1.75rem;
+  padding: 0.25rem;
+  border: 1px solid #444;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.8);
+}
+
+.plot-transport .play-controls-button {
+  color: #fff;
+}
+
+#animationCounter {
   padding: 0.4rem 0.6rem;
   color: #fff;
   font-size: 0.85rem;
@@ -995,35 +1020,13 @@ button:disabled {
   font-size: 0.8125rem;
 }
 
-/* The animation: Play / Pause and Stop beside its name, then two sliders of
-   the panel's width, each under its label and value. */
+/* The animation's sliders, of the panel's width, each under its label and
+   value. Its Play / Pause and Stop buttons are over the plot. */
 .animation {
   display: flex;
   flex-direction: column;
   align-items: stretch;
   gap: 0.75rem;
-}
-
-.icon-buttons {
-  display: flex;
-  gap: 0.375rem;
-}
-
-.controls .icon-btn {
-  display: grid;
-  place-items: center;
-  width: 1.75rem;
-  height: 1.75rem;
-  padding: 0;
-}
-
-.icon-btn .icon-pause,
-.icon-btn.is-playing .icon-play {
-  display: none;
-}
-
-.icon-btn.is-playing .icon-pause {
-  display: block;
 }
 
 .slider-field {
@@ -1103,6 +1106,13 @@ button:disabled {
   .canvas-toolbar {
     opacity: 1;
     pointer-events: auto;
+  }
+
+  /* The toolbar, always shown here, takes the top of the plot: the
+     animation's buttons go to the bottom left corner, above the color strip. */
+  .plot-transport {
+    top: auto;
+    bottom: calc(var(--canvas-footer-height) + 0.75rem);
   }
 
   .preset-gallery-grid {

@@ -1,7 +1,8 @@
 // Owns the animation that draws the points in order of k: its
-// requestAnimationFrame loop, its timing, and its controls (Play / Pause,
-// Stop, the progress bar, which can be dragged to any k, the k/n counter on
-// the canvas and the speed slider). Its state is state.animation. While it
+// requestAnimationFrame loop, its timing, and its controls (Play / Pause and
+// Stop over the plot's top left corner, with the k/n counter beside them; in
+// the panel the progress bar, which can be dragged to any k, and the speed
+// slider). Its state is state.animation. While it
 // plays the view is locked (state.js's viewLocked): no zoom or pan.
 //
 // A run draws the whole plot in a fixed time, whatever n is: the speed is a
@@ -13,6 +14,7 @@
 import { state, resetAnimationState, cancelAnimationLoop, pointCount } from './state.js';
 import { ANIMATION_DURATION_MS } from './config.js';
 import { runDuration, animationKAt, elapsedForK } from './animation-timing.js';
+import { createPlayControls } from './play-controls.js';
 import { syncZoomControls } from './zoom-controls.js';
 
 let ui; // the animation's controls, found by initAnimation
@@ -33,8 +35,13 @@ export function speedLabel(speed, baseMs = ANIMATION_DURATION_MS) {
 export function initAnimation({ redraw: requestRedraw }) {
   redraw = requestRedraw;
   ui = {
-    playButton: document.getElementById('playButton'),
-    stopButton: document.getElementById('stopButton'),
+    playControls: createPlayControls({
+      onPlayPause() {
+        if (state.animation.isPlaying) pauseAnimation();
+        else startAnimation();
+      },
+      onStop: stopAnimation
+    }),
     progress: document.getElementById('progressSlider'),
     progressValue: document.getElementById('progressValue'),
     counter: document.getElementById('animationCounter'),
@@ -43,11 +50,8 @@ export function initAnimation({ redraw: requestRedraw }) {
     statusText: document.getElementById('status')
   };
 
-  ui.playButton.addEventListener('click', () => {
-    if (state.animation.isPlaying) pauseAnimation();
-    else startAnimation();
-  });
-  ui.stopButton.addEventListener('click', stopAnimation);
+  // The buttons come before the counter, in #plotTransport.
+  ui.counter.before(ui.playControls.element);
   ui.progress.addEventListener('input', seekFromProgress);
   ui.progress.addEventListener('change', endSeek);
   ui.speedSlider.addEventListener('input', setSpeedFromSlider);
@@ -71,10 +75,7 @@ export function syncAnimationUI() {
   const n = pointCount(plot);
   const shown = animation.k || n;
 
-  const playLabel = animation.isPlaying ? 'Pause' : 'Play';
-  ui.playButton.classList.toggle('is-playing', animation.isPlaying);
-  ui.playButton.setAttribute('aria-label', playLabel);
-  ui.stopButton.disabled = animation.k === 0;
+  ui.playControls.sync({ playing: animation.isPlaying, canStop: animation.k > 0 });
 
   ui.progress.disabled = n === 0;
   ui.progress.max = Math.max(n, 1);
