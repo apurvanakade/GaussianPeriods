@@ -4,7 +4,9 @@
    navbar. */
 
 :root {
-  /* The mosaic's columns and the gap between its tiles. */
+  /* The mosaic's columns and the gap between its tiles. The columns of each
+     page width and the cells the live tile takes are also in
+     MOSAIC_LAYOUTS (modules/home/mosaic.js), which counts the large tiles. */
   --mosaic-columns: 6;
   --mosaic-gap: 2px;
   /* The lines between the tiles. */
