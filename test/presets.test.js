@@ -93,12 +93,94 @@ test('the number of large tiles is the one near one in six that leaves the fewes
   assert.equal(largeCount(2), 0);
 });
 
+// home.css's rules, in order: each one's selector, declarations, and the
+// media query it is in (null outside any).
+function cssRules(css) {
+  const rules = [];
+  const text = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  const parse = (body, media) => {
+    let at = 0;
+    while (at < body.length) {
+      const open = body.indexOf('{', at);
+      if (open < 0) break;
+      const prelude = body.slice(at, open).trim();
+      let depth = 1;
+      let close = open + 1;
+      for (; depth > 0; close++) {
+        if (body[close] === '{') depth++;
+        else if (body[close] === '}') depth--;
+      }
+      const inner = body.slice(open + 1, close - 1);
+      if (prelude.startsWith('@media')) parse(inner, prelude.slice('@media'.length).trim());
+      else {
+        const decls = {};
+        for (const decl of inner.split(';')) {
+          const colon = decl.indexOf(':');
+          if (colon > 0) decls[decl.slice(0, colon).trim()] = decl.slice(colon + 1).trim();
+        }
+        rules.push({ selector: prelude, media, decls });
+      }
+      at = close;
+    }
+  };
+  parse(text, null);
+  return rules;
+}
+
+// Whether a media query holds at a page width; null where it depends on
+// something other than the width.
+function mediaMatches(media, width) {
+  if (media === null) return true;
+  let matches = true;
+  for (const part of media.split(/\s+and\s+/)) {
+    const bound = /^\((min|max)-width:\s*(\d+)px\)$/.exec(part.trim());
+    if (!bound) return null;
+    const value = Number(bound[2]);
+    if (bound[1] === 'min' ? width < value : width > value) matches = false;
+  }
+  return matches;
+}
+
 test('the mosaic’s layouts are those of home.css', () => {
-  const css = readFileSync(new URL('home.css', root), 'utf8');
-  const columns = [...css.matchAll(/--mosaic-columns: (\d+);/g)].map((match) => Number(match[1]));
+  const rules = cssRules(readFileSync(new URL('home.css', root), 'utf8'));
+  const watched = {
+    ':root': ['--mosaic-columns'],
+    '.live-tile': ['grid-column', 'grid-row'],
+    '.tile-large': ['grid-column', 'grid-row']
+  };
+  const sets = (rule) => (watched[rule.selector] ?? []).some((prop) => prop in rule.decls);
+  // A query on something other than the width must not change the layout.
+  for (const rule of rules) {
+    if (mediaMatches(rule.media, 0) === null) assert.ok(!sets(rule), `@media ${rule.media}`);
+  }
+  const widths = [0];
+  for (const { media } of rules.filter(sets)) {
+    for (const match of (media ?? '').matchAll(/(\d+)px/g)) {
+      const value = Number(match[1]);
+      widths.push(value - 1, value, value + 1);
+    }
+  }
+  const span = (value) => Number(/^span (\d+)$/.exec(value)[1]);
+  const layouts = new Map();
+  for (const width of widths) {
+    const style = {};
+    for (const rule of rules) {
+      if (!(rule.selector in watched) || !mediaMatches(rule.media, width)) continue;
+      style[rule.selector] = { ...style[rule.selector], ...rule.decls };
+    }
+    const live = style['.live-tile'];
+    const large = style['.tile-large'];
+    // emptyCells counts four cells for a large tile.
+    assert.equal(span(large['grid-column']) * span(large['grid-row']), 4, `${width}px`);
+    const layout = {
+      columns: Number(style[':root']['--mosaic-columns']),
+      liveCells: span(live['grid-column']) * span(live['grid-row'])
+    };
+    layouts.set(JSON.stringify(layout), layout);
+  }
   assert.deepEqual(
-    columns.sort((a, b) => b - a),
-    MOSAIC_LAYOUTS.map((layout) => layout.columns)
+    [...layouts.values()].sort((a, b) => b.columns - a.columns),
+    MOSAIC_LAYOUTS
   );
 });
 
