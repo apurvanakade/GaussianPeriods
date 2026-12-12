@@ -909,7 +909,6 @@ button:disabled {
   }
 }
 
-/* The animation's k/n counter, over the canvas's top left corner. */
 /* Over the plot's top left corner: the animation's Play / Pause and Stop
    buttons (play-controls.css), its speed with a button either side to halve
    or double it and, while not every point is shown, the k/n counter. */
@@ -952,6 +951,7 @@ button:disabled {
   text-align: center;
 }
 
+/* The animation's k/n counter. */
 #animationCounter {
   padding: 0.4rem 0.6rem;
   color: #fff;

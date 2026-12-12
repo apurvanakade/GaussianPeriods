@@ -87,7 +87,7 @@ export function createState() {
       isPlaying: false,
       seeking: false, // the progress bar is being dragged during play: the loop waits for its release
       k: 0, // number of points shown; 0 shows them all (stopped)
-      speed: 1, // from the speed slider: a run takes config.js's ANIMATION_DURATION_MS over this
+      speed: 1, // from the slower / faster buttons beside Play, or a link's speed parameter (restoreAnimation): a run takes config.js's ANIMATION_DURATION_MS over this
       startTime: null, // rAF timestamp the current run counts from; null until its first frame
       elapsedTime: 0, // ms played before the last pause
       lastFrameTime: null, // rAF timestamp of the last frame drawn
