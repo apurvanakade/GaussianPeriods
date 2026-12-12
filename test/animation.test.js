@@ -1,22 +1,23 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { sliderFromSpeed, speedFromSlider, speedLabel } from '../modules/animation.js';
+import { SPEED_STEPS, speedFromStep, speedLabel, stepFromSpeed } from '../modules/animation.js';
+import { createState } from '../modules/state.js';
 
-test('speedFromSlider doubles the speed at each step', () => {
+test('speedFromStep doubles the speed at each step', () => {
   assert.deepEqual(
-    [-3, -2, -1, 0, 1, 2, 3, 4].map(speedFromSlider),
+    [-3, -2, -1, 0, 1, 2, 3, 4].map(speedFromStep),
     [0.125, 0.25, 0.5, 1, 2, 4, 8, 16]
   );
 });
 
-test('sliderFromSpeed is the position of a speed the slider has, or null', () => {
-  for (const value of [-3, 0, 4]) {
-    assert.equal(sliderFromSpeed(speedFromSlider(value), -3, 4), value);
+test('stepFromSpeed is the step of one of the speeds, or null', () => {
+  for (let step = SPEED_STEPS.min; step <= SPEED_STEPS.max; step++) {
+    assert.equal(stepFromSpeed(speedFromStep(step)), step);
   }
-  assert.equal(sliderFromSpeed(3, -3, 4), null);
-  assert.equal(sliderFromSpeed(32, -3, 4), null);
-  assert.equal(sliderFromSpeed(0.0625, -3, 4), null);
+  assert.equal(stepFromSpeed(3), null);
+  assert.equal(stepFromSpeed(speedFromStep(SPEED_STEPS.max + 1)), null);
+  assert.equal(stepFromSpeed(speedFromStep(SPEED_STEPS.min - 1)), null);
 });
 
 test('speedLabel names the speed and the time a run takes', () => {
@@ -25,11 +26,12 @@ test('speedLabel names the speed and the time a run takes', () => {
   assert.equal(speedLabel(16, 8000), '16x · 0.5 s');
 });
 
-test("visualizer.html's speed slider starts with the label of its value", () => {
+test("visualizer.html's speed starts as the state's, with its label as the tooltip", () => {
   const html = readFileSync(new URL('../visualizer.html', import.meta.url), 'utf8');
-  const [slider] = html.match(/<input\s+id="speedSlider"[^>]*>/);
-  const value = Number(slider.match(/\svalue="([^"]*)"/)[1]);
-  const label = speedLabel(speedFromSlider(value));
-  assert.ok(slider.includes(`aria-valuetext="${label}"`), slider);
-  assert.ok(html.includes(`<span id="speedValue" class="value">${label}</span>`));
+  const { speed } = createState().animation;
+  assert.ok(
+    html.includes(
+      `<output id="speedValue" class="speed-value" title="${speedLabel(speed)}">${speed}x</output>`
+    )
+  );
 });

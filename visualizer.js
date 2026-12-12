@@ -84,5 +84,7 @@ initTooltip({ canvas });
 initCanvasGestures({ canvas, state, draw: drawFrame, redraw });
 
 window.addEventListener('resize', redraw);
+// The canvas's box also changes when the color strip under it does.
+new ResizeObserver(redraw).observe(canvas);
 
 plotFromUrl();

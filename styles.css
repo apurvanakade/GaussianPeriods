@@ -44,38 +44,39 @@ body.visualizer-fullscreen .navbar {
   display: none;
 }
 
-.app.fullscreen .canvas-wrap {
-  padding-bottom: 0;
-}
-
 .app.fullscreen .color-previews-container {
   display: none;
 }
 
+/* The plot (.plot-area), which takes the height left, over the color strip,
+   which takes the height it needs. */
 .canvas-wrap {
-  --canvas-footer-height: 196px;
   flex: 1;
   min-width: 0;
+  display: flex;
+  flex-direction: column;
   border: 1px solid #333;
   border-radius: 4px;
   overflow: hidden;
   background: var(--canvas-bg);
-  position: relative;
   transition: border-color 0.2s ease;
-  padding-bottom: var(--canvas-footer-height);
+}
+
+/* The canvas fills it; the loading overlay, the toolbar, the animation's
+   buttons and the tooltip are placed over it. */
+.plot-area {
+  position: relative;
+  flex: 1;
+  min-height: 0;
 }
 
 .canvas-wrap:hover {
   border-color: #555;
 }
 
-.app.fullscreen .canvas-wrap {
-  --canvas-footer-height: 0px;
-}
-
 .loading-overlay {
   position: absolute;
-  inset: 0 0 var(--canvas-footer-height) 0;
+  inset: 0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -458,10 +459,7 @@ body.visualizer-fullscreen .navbar {
 }
 
 .color-previews-container {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
+  flex: none;
   background: rgba(0, 0, 0, 0.95);
   border-top: 1px solid #333;
   padding: 0.75rem 1rem;
@@ -592,7 +590,9 @@ body.visualizer-fullscreen .navbar {
   max-width: 200px;
 }
 
-canvas {
+.plot-area canvas {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   display: block;
@@ -911,8 +911,8 @@ button:disabled {
 
 /* The animation's k/n counter, over the canvas's top left corner. */
 /* Over the plot's top left corner: the animation's Play / Pause and Stop
-   buttons (play-controls.css) and, while not every point is shown, the k/n
-   counter. */
+   buttons (play-controls.css), its speed with a button either side to halve
+   or double it and, while not every point is shown, the k/n counter. */
 .plot-transport {
   position: absolute;
   top: 1rem;
@@ -936,6 +936,20 @@ button:disabled {
 
 .plot-transport .play-controls-button {
   color: #fff;
+}
+
+.speed-control {
+  align-items: center;
+}
+
+/* Wide enough for the longest speed (0.125x), so the buttons stay put. */
+.speed-value {
+  min-width: 3.4rem;
+  color: #fff;
+  font-size: 0.85rem;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
 }
 
 #animationCounter {
@@ -1112,7 +1126,7 @@ button:disabled {
      animation's buttons go to the bottom left corner, above the color strip. */
   .plot-transport {
     top: auto;
-    bottom: calc(var(--canvas-footer-height) + 0.75rem);
+    bottom: 0.75rem;
   }
 
   .preset-gallery-grid {

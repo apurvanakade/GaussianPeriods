@@ -1,8 +1,8 @@
 // Owns the animation that draws the points in order of k: its
-// requestAnimationFrame loop, its timing, and its controls (Play / Pause and
-// Stop over the plot's top left corner, with the k/n counter beside them; in
-// the panel the progress bar, which can be dragged to any k, and the speed
-// slider). Its state is state.animation. While it
+// requestAnimationFrame loop, its timing, and its controls (over the plot's
+// top left corner Play / Pause and Stop, the speed with a button either side
+// to halve or double it, and the k/n counter; in the panel the progress bar,
+// which can be dragged to any k). Its state is state.animation. While it
 // plays the view is locked (state.js's viewLocked): no zoom or pan.
 //
 // The URL holds the animation too (history.js): the points shown while it is
@@ -10,8 +10,8 @@
 //
 // A run draws the whole plot in a fixed time, whatever n is: the speed is a
 // share of the plot per second, not a number of points per second, so a plot
-// of twenty million points takes as long as one of twenty. The slider halves
-// or doubles that time at each step. The timing itself is animation-timing.js,
+// of twenty million points takes as long as one of twenty. Each step of the
+// speed halves or doubles that time. The timing itself is animation-timing.js,
 // shared with the embedded plots.
 
 import { state, resetAnimationState, cancelAnimationLoop, pointCount } from './state.js';
@@ -25,19 +25,21 @@ import { syncZoomControls } from './zoom-controls.js';
 let ui; // the animation's controls, found by initAnimation
 let redraw; // schedules a redraw of the canvas
 
-// The speed a position of the speed slider stands for: each step doubles it.
-export function speedFromSlider(value) {
-  return 2 ** value;
+// The speeds are 2^step for these steps: 0.125x to 16x, 1x at step 0.
+export const SPEED_STEPS = { min: -3, max: 4 };
+
+// The speed at a step: each step doubles it.
+export function speedFromStep(step) {
+  return 2 ** step;
 }
 
-// The slider position of a speed, or null if the slider (positions min..max)
-// has none for it.
-export function sliderFromSpeed(speed, min, max) {
-  const value = Math.log2(speed);
-  return Number.isInteger(value) && value >= min && value <= max ? value : null;
+// The step of a speed, or null if it is not one of the speeds.
+export function stepFromSpeed(speed) {
+  const step = Math.log2(speed);
+  return Number.isInteger(step) && step >= SPEED_STEPS.min && step <= SPEED_STEPS.max ? step : null;
 }
 
-// The speed slider's label: the speed and how long a run takes at it.
+// A speed in full: the speed and how long a run takes at it.
 export function speedLabel(speed, baseMs = ANIMATION_DURATION_MS) {
   const seconds = runDuration(speed, baseMs) / 1000;
   return `${speed}x · ${seconds} s`;
@@ -57,25 +59,30 @@ export function initAnimation({ redraw: requestRedraw }) {
     progress: document.getElementById('progressSlider'),
     progressValue: document.getElementById('progressValue'),
     counter: document.getElementById('animationCounter'),
-    speedSlider: document.getElementById('speedSlider'),
+    transport: document.getElementById('plotTransport'),
+    slowerButton: document.getElementById('slowerButton'),
+    fasterButton: document.getElementById('fasterButton'),
     speedValue: document.getElementById('speedValue'),
     statusText: document.getElementById('status')
   };
 
-  // The buttons come before the counter, in #plotTransport.
-  ui.counter.before(ui.playControls.element);
+  // Play / Pause and Stop come first in #plotTransport, before the speed.
+  ui.transport.prepend(ui.playControls.element);
   ui.progress.addEventListener('input', seekFromProgress);
   ui.progress.addEventListener('change', endSeek);
-  ui.speedSlider.addEventListener('input', setSpeedFromSlider);
+  ui.slowerButton.addEventListener('click', () => stepSpeed(-1));
+  ui.fasterButton.addEventListener('click', () => stepSpeed(1));
   showSpeed(state.animation.speed);
 }
 
-// Show the speed on the slider's label and, since the slider's value is an
-// exponent, as the slider's aria-valuetext for screen readers.
+// Show the speed between its buttons (how long a run takes is its tooltip),
+// and disable the button that has no further step.
 function showSpeed(speed) {
-  const label = speedLabel(speed);
-  ui.speedValue.textContent = label;
-  ui.speedSlider.setAttribute('aria-valuetext', label);
+  const step = stepFromSpeed(speed);
+  ui.speedValue.textContent = `${speed}x`;
+  ui.speedValue.title = speedLabel(speed);
+  ui.slowerButton.disabled = step <= SPEED_STEPS.min;
+  ui.fasterButton.disabled = step >= SPEED_STEPS.max;
 }
 
 // Make the controls show state.animation and the plot's size: Play or Pause,
@@ -145,7 +152,7 @@ function startAnimation() {
 }
 
 // Show the animation as a link's state has it, from a stopped one: at its
-// speed (1 if the slider has no such speed), with `shown` points (all of them
+// speed (1 if it is not one of the speeds), with `shown` points (all of them
 // if that is null or not a number of points part way through the plot), and
 // playing from there if play is set. With reduced motion it does not start
 // on its own: Play still works.
@@ -153,10 +160,7 @@ export function restoreAnimation({ shown, speed, play }) {
   const { animation, plot } = state;
   resetAnimationState(state);
 
-  const { speedSlider } = ui;
-  const position = sliderFromSpeed(speed ?? 1, Number(speedSlider.min), Number(speedSlider.max));
-  speedSlider.value = position ?? 0;
-  animation.speed = speedFromSlider(Number(speedSlider.value));
+  animation.speed = speedFromStep(stepFromSpeed(speed ?? 1) ?? 0);
   showSpeed(animation.speed);
 
   const n = pointCount(plot);
@@ -221,9 +225,12 @@ function endSeek() {
   if (animation.isPlaying) animation.frameId = requestAnimationFrame(animationFrame);
 }
 
-function setSpeedFromSlider() {
+// Halve (by -1) or double (by 1) the speed, within the speeds there are.
+function stepSpeed(by) {
   const { animation } = state;
-  animation.speed = speedFromSlider(parseFloat(ui.speedSlider.value));
+  const step = stepFromSpeed(animation.speed) + by;
+  if (step < SPEED_STEPS.min || step > SPEED_STEPS.max) return;
+  animation.speed = speedFromStep(step);
   showSpeed(animation.speed);
 
   // Carry on from the current point at the new speed.
