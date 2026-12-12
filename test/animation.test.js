@@ -1,13 +1,22 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { speedFromSlider, speedLabel } from '../modules/animation.js';
+import { sliderFromSpeed, speedFromSlider, speedLabel } from '../modules/animation.js';
 
 test('speedFromSlider doubles the speed at each step', () => {
   assert.deepEqual(
     [-3, -2, -1, 0, 1, 2, 3, 4].map(speedFromSlider),
     [0.125, 0.25, 0.5, 1, 2, 4, 8, 16]
   );
+});
+
+test('sliderFromSpeed is the position of a speed the slider has, or null', () => {
+  for (const value of [-3, 0, 4]) {
+    assert.equal(sliderFromSpeed(speedFromSlider(value), -3, 4), value);
+  }
+  assert.equal(sliderFromSpeed(3, -3, 4), null);
+  assert.equal(sliderFromSpeed(32, -3, 4), null);
+  assert.equal(sliderFromSpeed(0.0625, -3, 4), null);
 });
 
 test('speedLabel names the speed and the time a run takes', () => {

@@ -5,6 +5,9 @@
 // slider). Its state is state.animation. While it
 // plays the view is locked (state.js's viewLocked): no zoom or pan.
 //
+// The URL holds the animation too (history.js): the points shown while it is
+// paused, that it plays, and its speed.
+//
 // A run draws the whole plot in a fixed time, whatever n is: the speed is a
 // share of the plot per second, not a number of points per second, so a plot
 // of twenty million points takes as long as one of twenty. The slider halves
@@ -14,6 +17,8 @@
 import { state, resetAnimationState, cancelAnimationLoop, pointCount } from './state.js';
 import { ANIMATION_DURATION_MS } from './config.js';
 import { runDuration, animationKAt, elapsedForK } from './animation-timing.js';
+import { reducedMotionQuery } from './animation-loop.js';
+import { syncUrl } from './history.js';
 import { createPlayControls } from './play-controls.js';
 import { syncZoomControls } from './zoom-controls.js';
 
@@ -23,6 +28,13 @@ let redraw; // schedules a redraw of the canvas
 // The speed a position of the speed slider stands for: each step doubles it.
 export function speedFromSlider(value) {
   return 2 ** value;
+}
+
+// The slider position of a speed, or null if the slider (positions min..max)
+// has none for it.
+export function sliderFromSpeed(speed, min, max) {
+  const value = Math.log2(speed);
+  return Number.isInteger(value) && value >= min && value <= max ? value : null;
 }
 
 // The speed slider's label: the speed and how long a run takes at it.
@@ -128,7 +140,31 @@ function startAnimation() {
   animation.startTime = null; // the first frame counts from elapsedTime
   animation.isPlaying = true;
   syncAnimationUI();
+  syncUrl(); // the URL says it plays; it is not written again until it stops
   animation.frameId = requestAnimationFrame(animationFrame);
+}
+
+// Show the animation as a link's state has it, from a stopped one: at its
+// speed (1 if the slider has no such speed), with `shown` points (all of them
+// if that is null or not a number of points part way through the plot), and
+// playing from there if play is set. With reduced motion it does not start
+// on its own: Play still works.
+export function restoreAnimation({ shown, speed, play }) {
+  const { animation, plot } = state;
+  resetAnimationState(state);
+
+  const { speedSlider } = ui;
+  const position = sliderFromSpeed(speed ?? 1, Number(speedSlider.min), Number(speedSlider.max));
+  speedSlider.value = position ?? 0;
+  animation.speed = speedFromSlider(Number(speedSlider.value));
+  showSpeed(animation.speed);
+
+  const n = pointCount(plot);
+  if (Number.isInteger(shown) && shown >= 1 && shown < n) seek(shown);
+  syncAnimationUI();
+  redraw();
+
+  if (play && n > 0 && !reducedMotionQuery().matches) startAnimation();
 }
 
 // Stop at the current point, keeping the points shown so far.
@@ -192,4 +228,5 @@ function setSpeedFromSlider() {
 
   // Carry on from the current point at the new speed.
   if (animation.k > 0) seek(animation.k);
+  syncUrl();
 }

@@ -33,6 +33,15 @@ function bindToggle(button, option) {
   });
 }
 
+// Turn the axes and the grid lines on or off, as the buttons do.
+export function setDisplayOptions({ axes, grid }) {
+  const { viewport } = state;
+  viewport.showAxes = axes;
+  viewport.showGridlines = grid;
+  ui.axesBtn.classList.toggle('active', axes);
+  ui.gridlineBtn.classList.toggle('active', grid);
+}
+
 export function isFullscreen() {
   return ui.app.classList.contains('fullscreen');
 }

@@ -1,21 +1,24 @@
 // Owns making the plot on screen from the n / ω / colors inputs: reading
 // and validating them, computing the points in the worker behind the loading
 // overlay, recoloring in place when only colors changes, the plot's summary
-// and the status message, and showing a history entry's view on Back/Forward.
+// and the status message, and showing the state in the URL: on the first
+// load, and a history entry's on Back/Forward.
 // The plot's data is state.plot; its metadata and summary rows are plot-info.js's.
 
 import { state, resetPlotState, setColorCount, pointCount } from './state.js';
 import { evaluateExpression } from './expression.js';
 import { validateInput, validateRecolorInput } from './validation.js';
-import { resetViewport } from './viewport.js';
+import { resetViewport, setView } from './viewport.js';
+import { plotTransform } from './plot-layout.js';
 import { computeAsync, terminateWorker } from './worker-manager.js';
 import { getParamsFromUrl } from './url-state.js';
 import { buildPlotInfo, buildSummaryRows } from './plot-info.js';
-import { saveView, onHistoryNavigate } from './history.js';
+import { saveView, releaseUrl, onHistoryNavigate } from './history.js';
 import { generateColorPreviews } from './color-filter.js';
 import { syncPresetSelection } from './preset-gallery.js';
-import { syncAnimationUI } from './animation.js';
-import { resetKTracking } from './k-tracking.js';
+import { syncAnimationUI, restoreAnimation } from './animation.js';
+import { resetKTracking, restoreKTracking } from './k-tracking.js';
+import { setDisplayOptions } from './display-controls.js';
 
 const RECOLOR_DEBOUNCE_MS = 300;
 
@@ -57,11 +60,12 @@ export function isParameterInput(el) {
   return el === ui.nInput || el === ui.wInput || el === ui.cInput;
 }
 
-// Plot the view in the URL, rewriting the current history entry (first load).
+// Plot the state in the URL, rewriting the current history entry (first
+// load). A URL with `play` starts the animation.
 export function plotFromUrl() {
   const params = getParamsFromUrl();
   setInputs(params);
-  plot({ url: 'replace', selectedColors: params.selectedColors });
+  plot({ url: 'replace', selectedColors: params.selectedColors, restore: params, autoplay: true });
 }
 
 // Plot a preset from the gallery, with every color shown and the view reset.
@@ -76,7 +80,11 @@ export function plotPreset({ n, w, c }) {
 // url: 'push' makes the new plot a Back step, 'replace' rewrites the current
 // entry (first load), 'none' leaves the URL alone (Back/Forward).
 // selectedColors: color indices to select once the plot is drawn.
-export function plot({ url = 'push', selectedColors = [] } = {}) {
+// restore: the rest of a URL's state (url-state.js's parseUrlParams) to show
+// with the plot; autoplay: start the animation if that state says `play`.
+// Without restore the plot is shown whole, in the view and with the display
+// options already on screen.
+export function plot({ url = 'push', selectedColors = [], restore = null, autoplay = false } = {}) {
   const { statusText } = ui;
   // A recolor still waiting on its debounce would overwrite this plot's status message.
   clearTimeout(state.interaction.recolorTimer);
@@ -110,28 +118,46 @@ export function plot({ url = 'push', selectedColors = [] } = {}) {
 
     const info = buildPlotInfo({ n, w, c, order, distinctCount, factors });
     state.plot.current = info;
-    if (url !== 'none') saveView({ replace: url === 'replace' });
+    if (restore) showUrlState(restore, { autoplay });
+    if (url === 'none') releaseUrl();
+    else saveView({ replace: url === 'replace' });
     showSummary(info);
     redraw();
   });
 }
 
+// Show the part of a URL's state that is not the plot or the selected colors:
+// the axes and grid lines, the view, the tracked k and the animation.
+function showUrlState({ axes, grid, view, track, shown, speed, play }, { autoplay = false } = {}) {
+  const { plot: plotState, viewport } = state;
+  setDisplayOptions({ axes, grid });
+  if (view) {
+    const { scale } = plotTransform(plotState.reals, plotState.imags, viewport);
+    setView(viewport, scale, view);
+  } else {
+    resetViewport(viewport);
+  }
+  restoreKTracking(track);
+  restoreAnimation({ shown, speed, play: autoplay && play });
+}
+
 // Change the color count without recomputing points (debounced on color input
 // change). save: make it a Back step (off for Back/Forward).
 // selectedColors: color indices to select on the new strip.
+// Returns whether the plot was recolored (false: colors can't be used).
 function recolorCurrentPlot({ save = true, selectedColors = [] } = {}) {
   const { plot } = state;
-  if (pointCount(plot) === 0 || !plot.current) return;
+  if (pointCount(plot) === 0 || !plot.current) return false;
 
   const raw = ui.cInput.value.trim();
-  if (!raw) return;
+  if (!raw) return false;
 
   const newC = safeEvaluate(raw, 'colors');
-  if (newC === null) return;
+  if (newC === null) return false;
 
   const info = plot.current;
 
-  if (!validateRecolorInput(newC, info.n, ui.statusText)) return;
+  if (!validateRecolorInput(newC, info.n, ui.statusText)) return false;
 
   setColorCount(state, newC);
   info.c = newC;
@@ -140,11 +166,14 @@ function recolorCurrentPlot({ save = true, selectedColors = [] } = {}) {
   if (save) saveView();
   showSummary(info);
   redraw();
+  return true;
 }
 
-// Back/Forward: show the entry's view without adding history. Same n and w:
-// recolor in place (c and selection); otherwise recompute. A computation
-// still running belongs to another entry: stop it before comparing.
+// Back/Forward: show the entry's state without adding history, and without
+// starting its animation. Same n and w: recolor in place (c and selection);
+// otherwise recompute. A computation still running belongs to another entry:
+// stop it before comparing. history.js writes nothing to the URL until the
+// entry's state is on screen (releaseUrl).
 function showHistoryEntry() {
   const { plot: plotState, interaction } = state;
   clearTimeout(interaction.recolorTimer);
@@ -156,9 +185,11 @@ function showHistoryEntry() {
   const { n, w, selectedColors } = params;
   const cur = plotState.current;
   if (cur && String(cur.n) === n && String(cur.w) === w) {
-    recolorCurrentPlot({ save: false, selectedColors });
+    if (!recolorCurrentPlot({ save: false, selectedColors })) return;
+    showUrlState(params);
+    releaseUrl();
   } else {
-    plot({ url: 'none', selectedColors });
+    plot({ url: 'none', selectedColors, restore: params });
   }
 }
 

@@ -46,7 +46,7 @@ You can also:
 - show only some colors
 - see the factorizations of `n`, `ω`, `ω - 1` and `colors`, the order and inverse of `ω`, and the number of distinct points
 - download the plot (PNG, optionally on white) or the data (CSV)
-- share a plot by copying its URL
+- share what is on screen by copying its URL: it holds the plot, the selected colors, the points shown, the animation's speed, the tracked `k`, the axes and grid lines, and the zoom and pan; a URL with `play=1` starts the animation (a plot opened from the gallery does)
 
 ## Run it locally
 

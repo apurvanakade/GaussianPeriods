@@ -25,9 +25,10 @@ export function presetLabel({ n, w, c }) {
   return `N\u00a0=\u00a0${n}, ω\u00a0=\u00a0${w}, colors\u00a0=\u00a0${c}`;
 }
 
-// The visualizer showing this preset.
+// The visualizer showing this preset, drawing it point by point as it opens
+// (play: url-state.js).
 export function visualizerUrl({ n, w, c }) {
-  return `visualizer.html?n=${n}&w=${w}&c=${c}`;
+  return `visualizer.html?n=${n}&w=${w}&c=${c}&play=1`;
 }
 
 // The preset's tile image, drawn by scripts/render-thumbnails.mjs.

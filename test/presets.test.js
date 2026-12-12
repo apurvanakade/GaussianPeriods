@@ -103,10 +103,13 @@ test('no presets, no tiles', () => {
   assert.equal(mosaicHtml([]), '');
 });
 
-test('a tile links to its preset in the visualizer and shows its image and label', () => {
+test('a tile links to its preset in the visualizer, playing, and shows its image and label', () => {
   const preset = { n: 91205, w: 39626, c: 5 };
   const html = mosaicHtml([preset], new Set([preset]));
-  assert.match(html, /<a class="tile tile-large" href="visualizer\.html\?n=91205&w=39626&c=5"/);
+  assert.match(
+    html,
+    /<a class="tile tile-large" href="visualizer\.html\?n=91205&w=39626&c=5&play=1"/
+  );
   assert.match(html, /<img src="images\/thumbs\/gaussian-period-n91205-w39626-c5\.png" alt=""/);
   assert.match(
     html,
