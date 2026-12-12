@@ -16,7 +16,7 @@
 // - export.js           PNG and CSV downloads
 // - keyboard.js         keyboard shortcuts
 // - tooltip.js          hover tooltip; hover-index.js finds the point under the pointer
-// - history.js          browser history entries; url-state.js is the URL format
+// - history.js          the URL and browser history entries; url-state.js is the URL format
 // - canvas-renderer.js  drawing; plot-layout.js places the points;
 //                       points-layer.js and pixel-painter.js paint a big plot's
 //                       points
@@ -38,6 +38,7 @@ import { initKTracking } from './modules/k-tracking.js';
 import { initAnimation } from './modules/animation.js';
 import { initTooltip } from './modules/tooltip.js';
 import { createPointsLayer } from './modules/points-layer.js';
+import { scheduleUrlSync } from './modules/history.js';
 
 const canvas = document.getElementById('canvas');
 const ctx = canvas.getContext('2d');
@@ -51,6 +52,9 @@ function drawFrame() {
   if (interaction.boxZoom.rect) {
     drawBoxZoomRect(ctx, interaction.boxZoom.rect);
   }
+  // What is drawn is what the URL holds. Not while the animation plays: the
+  // URL then says only that it plays (history.js).
+  if (!state.animation.isPlaying) scheduleUrlSync();
 }
 
 // Draw at the next animation frame (several requests in one frame draw once).
@@ -80,5 +84,7 @@ initTooltip({ canvas });
 initCanvasGestures({ canvas, state, draw: drawFrame, redraw });
 
 window.addEventListener('resize', redraw);
+// The canvas's box also changes when the color strip under it does.
+new ResizeObserver(redraw).observe(canvas);
 
 plotFromUrl();

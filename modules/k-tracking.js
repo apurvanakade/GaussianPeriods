@@ -69,6 +69,18 @@ export function resetKTracking() {
   ui.readout.hidden = true;
 }
 
+// Track k, as a link's state has it: on at that k, or off when k is null. A
+// k the plot doesn't have is explained under the input, as a typed one is.
+export function restoreKTracking(k) {
+  resetKTracking();
+  if (k !== null) {
+    ui.toggle.checked = true;
+    ui.kInput.disabled = false;
+    ui.kInput.value = k;
+  }
+  updateTracking();
+}
+
 // Ring the typed k and show its coordinates, or nothing when the switch is off.
 function updateTracking() {
   const { plot } = state;

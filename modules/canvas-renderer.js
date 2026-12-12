@@ -21,6 +21,7 @@ import { plotTransform, drawnCount } from './plot-layout.js';
 import { drawOrder } from './draw-order.js';
 import { BIG_PLOT_POINTS } from './config.js';
 import { canvasTheme } from './canvas-theme.js';
+import { setView, viewOf } from './viewport.js';
 
 const TAU = 2 * Math.PI;
 
@@ -168,12 +169,26 @@ function drawCircles(ctx, state, palette, layout) {
   }
 }
 
+// syncCanvasSize, keeping the view: a canvas that changes size (the window, the
+// panel beside it or the color strip under it did) keeps its zoom and the
+// point at its middle, which pan, being in pixels, would not.
+function syncViewToCanvas(ctx, plot, viewport) {
+  const { canvasW, canvasH } = viewport;
+  const scaleOf = () => plotTransform(plot.reals, plot.imags, viewport).scale;
+  const view = canvasW > 0 && canvasH > 0 ? viewOf(viewport, scaleOf()) : null;
+  syncCanvasSize(ctx, viewport);
+  const resized = viewport.canvasW !== canvasW || viewport.canvasH !== canvasH;
+  if (view && resized && viewport.canvasW > 0 && viewport.canvasH > 0) {
+    setView(viewport, scaleOf(), view);
+  }
+}
+
 // Render the plot on the page's canvas with the viewport's zoom/pan, the
 // animation's progress and the selected colors, in the canvas colors and the
 // plot's palette. layer is the page's points layer, kept from draw to draw.
 export function draw(ctx, state, layer) {
   const { plot, viewport } = state;
-  syncCanvasSize(ctx, viewport);
+  syncViewToCanvas(ctx, plot, viewport);
   drawPlot(ctx, state, { theme: canvasTheme(), palette: plot.palette, layer });
 }
 

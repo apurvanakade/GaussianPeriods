@@ -23,6 +23,7 @@ The [README](README.md#how-the-code-fits-together) has a diagram of how the part
 | `index.html`, `home.js`, `home.css`                                        | Home page: a mosaic of example plots, led by a live tile  |
 | `visualizer.html`, `visualizer.js`, `styles.css`                           | The visualizer; `visualizer.js` only connects the modules |
 | `embed.js`, `embed.css`, `modules/embed/`                                  | Embedded plots: the plot alone, in any page               |
+| `play-controls.css`                                                        | The animation's buttons, on the visualizer and the embeds |
 | `site.css`, `navbar.css`, `theme.js`                                       | Shared styling and the light/dark theme                   |
 | `compute/`                                                                 | The mathematics ([compute/README.md](compute/README.md))  |
 | `modules/`                                                                 | The pages' code; see each file's opening comment          |
@@ -88,6 +89,8 @@ Tests are `test/<module>.test.js` (and `test/pages.test.js` for the pages' share
 - The visualizer's controls panel is a column of `.panel-section` grids with one shared label column; its colors are custom properties on `.controls`, so a new control needs no light-theme rules.
 - The panel's width is `--controls-width` on `.app`, set by the divider (`modules/panel-resizer.js`) and kept in localStorage. Its limits are in `PANEL_WIDTH` there and in the `clamp()` on `.controls`; `test/panel-resizer.test.js` checks that they agree.
 - Stylesheets load in this order: `site.css`, `navbar.css`, the page's own. The home page loads `embed.css` before its own, for its live tile.
+- The animation's Play / Pause and Stop buttons are the same on the visualizer and on an embedded plot: `modules/play-controls.js` makes them, `play-controls.css` styles them, and they sit over the plot's top left corner. The visualizer loads `play-controls.css` before `styles.css`; `embed.css` imports it.
+- The visualizer's URL holds everything on screen, so any state can be linked to. A new piece of state gets a parameter in `modules/url-state.js` (left out at its default), is read from the state in `modules/history.js` and shown in `modules/plotting.js`'s `showUrlState`. Only n, ω, colors and the selected colors make a history entry; anything else rewrites the current one.
 - `theme.js` stays a classic script in `<head>`, so the saved theme applies before the page renders.
 
 ### Colors

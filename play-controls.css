@@ -1,0 +1,62 @@
+/* The animation's Play / Pause and Stop buttons (modules/play-controls.js),
+   in the top left corner of a plot: the visualizer's (styles.css places them)
+   and an embedded plot's (embed.css, which imports this file). The plot is on
+   black in both themes, so the colors are the same in both. */
+
+.play-controls {
+  /* A button's side; its icon is 58% of it. */
+  --play-controls-size: 1.5rem;
+
+  display: flex;
+  gap: 0.125rem;
+}
+
+/* Bare grey icons; white on hover. Two classes, so that a page's own rules
+   for its buttons (styles.css's `button:hover`) don't apply. */
+.play-controls .play-controls-button {
+  display: grid;
+  place-items: center;
+  width: var(--play-controls-size);
+  height: var(--play-controls-size);
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: #999;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.play-controls .play-controls-button svg {
+  width: 58%;
+  height: 58%;
+}
+
+.play-controls .play-controls-button:hover:not(:disabled) {
+  color: #fff;
+}
+
+.play-controls .play-controls-button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.play-controls .play-controls-button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.play-controls .play-controls-button .icon-pause,
+.play-controls .play-controls-button.is-playing .icon-play {
+  display: none;
+}
+
+.play-controls .play-controls-button.is-playing .icon-pause {
+  display: block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .play-controls .play-controls-button {
+    transition: none;
+  }
+}

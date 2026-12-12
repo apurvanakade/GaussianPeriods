@@ -44,38 +44,39 @@ body.visualizer-fullscreen .navbar {
   display: none;
 }
 
-.app.fullscreen .canvas-wrap {
-  padding-bottom: 0;
-}
-
 .app.fullscreen .color-previews-container {
   display: none;
 }
 
+/* The plot (.plot-area), which takes the height left, over the color strip,
+   which takes the height it needs. */
 .canvas-wrap {
-  --canvas-footer-height: 196px;
   flex: 1;
   min-width: 0;
+  display: flex;
+  flex-direction: column;
   border: 1px solid #333;
   border-radius: 4px;
   overflow: hidden;
   background: var(--canvas-bg);
-  position: relative;
   transition: border-color 0.2s ease;
-  padding-bottom: var(--canvas-footer-height);
+}
+
+/* The canvas fills it; the loading overlay, the toolbar, the animation's
+   buttons and the tooltip are placed over it. */
+.plot-area {
+  position: relative;
+  flex: 1;
+  min-height: 0;
 }
 
 .canvas-wrap:hover {
   border-color: #555;
 }
 
-.app.fullscreen .canvas-wrap {
-  --canvas-footer-height: 0px;
-}
-
 .loading-overlay {
   position: absolute;
-  inset: 0 0 var(--canvas-footer-height) 0;
+  inset: 0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -246,7 +247,7 @@ body.visualizer-fullscreen .navbar {
 
 .canvas-wrap.is-loading .canvas-toolbar,
 .canvas-wrap.is-loading #tooltip,
-.canvas-wrap.is-loading #animationCounter {
+.canvas-wrap.is-loading .plot-transport {
   opacity: 0;
   pointer-events: none;
 }
@@ -458,10 +459,7 @@ body.visualizer-fullscreen .navbar {
 }
 
 .color-previews-container {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
+  flex: none;
   background: rgba(0, 0, 0, 0.95);
   border-top: 1px solid #333;
   padding: 0.75rem 1rem;
@@ -592,7 +590,9 @@ body.visualizer-fullscreen .navbar {
   max-width: 200px;
 }
 
-canvas {
+.plot-area canvas {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   display: block;
@@ -909,11 +909,50 @@ button:disabled {
   }
 }
 
-/* The animation's k/n counter, over the canvas's top left corner. */
-#animationCounter {
+/* Over the plot's top left corner: the animation's Play / Pause and Stop
+   buttons (play-controls.css), its speed with a button either side to halve
+   or double it and, while not every point is shown, the k/n counter. */
+.plot-transport {
   position: absolute;
   top: 1rem;
   left: 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Boxed as the toolbar in the opposite corner is, and white: here the buttons
+   are the way to the animation, so they are not as quiet as on an embedded
+   plot. */
+.plot-transport .play-controls {
+  --play-controls-size: 1.75rem;
+  padding: 0.25rem;
+  border: 1px solid #444;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.8);
+}
+
+.plot-transport .play-controls-button {
+  color: #fff;
+}
+
+.speed-control {
+  align-items: center;
+}
+
+/* Wide enough for the longest speed (0.125x), so the buttons stay put. */
+.speed-value {
+  min-width: 3.4rem;
+  color: #fff;
+  font-size: 0.85rem;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+/* The animation's k/n counter. */
+#animationCounter {
   padding: 0.4rem 0.6rem;
   color: #fff;
   font-size: 0.85rem;
@@ -995,35 +1034,13 @@ button:disabled {
   font-size: 0.8125rem;
 }
 
-/* The animation: Play / Pause and Stop beside its name, then two sliders of
-   the panel's width, each under its label and value. */
+/* The animation's sliders, of the panel's width, each under its label and
+   value. Its Play / Pause and Stop buttons are over the plot. */
 .animation {
   display: flex;
   flex-direction: column;
   align-items: stretch;
   gap: 0.75rem;
-}
-
-.icon-buttons {
-  display: flex;
-  gap: 0.375rem;
-}
-
-.controls .icon-btn {
-  display: grid;
-  place-items: center;
-  width: 1.75rem;
-  height: 1.75rem;
-  padding: 0;
-}
-
-.icon-btn .icon-pause,
-.icon-btn.is-playing .icon-play {
-  display: none;
-}
-
-.icon-btn.is-playing .icon-pause {
-  display: block;
 }
 
 .slider-field {
@@ -1096,13 +1113,22 @@ button:disabled {
     display: none;
   }
 
-  .canvas-wrap {
-    min-height: 70vw;
+  /* The page scrolls here, so there is no height left over to take: the plot
+     gets one from the page's width. */
+  .plot-area {
+    min-height: 65vw;
   }
 
   .canvas-toolbar {
     opacity: 1;
     pointer-events: auto;
+  }
+
+  /* The toolbar, always shown here, takes the top of the plot: the
+     animation's buttons go to the bottom left corner, above the color strip. */
+  .plot-transport {
+    top: auto;
+    bottom: 0.75rem;
   }
 
   .preset-gallery-grid {
