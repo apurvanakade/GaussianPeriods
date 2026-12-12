@@ -6,6 +6,9 @@ import { validateInput } from '../modules/validation.js';
 import {
   liveTileOrder,
   mosaicHtml,
+  emptyCells,
+  largeCount,
+  MOSAIC_LAYOUTS,
   mosaicTiles,
   pickLarge,
   presetKey,
@@ -54,7 +57,7 @@ test('the live tile’s order follows the random numbers', () => {
   );
 });
 
-test('one preset in six is picked to be large, a different set for a different random', () => {
+test('about one preset in six is picked to be large, a different set for a different random', () => {
   const presets = Array.from({ length: 12 }, (_, i) => ({ n: i, w: 1, c: 1 }));
   const picked = (random) => presets.filter((preset) => pickLarge(presets, random).has(preset));
   // liveTileOrder's shuffle: random 0 rotates the presets left by one, random
@@ -67,8 +70,36 @@ test('one preset in six is picked to be large, a different set for a different r
     picked(() => 0.999).map(({ n }) => n),
     [0, 1]
   );
-  assert.equal(pickLarge(EXAMPLES).size, Math.round(EXAMPLES.length / 6));
+  assert.equal(pickLarge(EXAMPLES).size, largeCount(EXAMPLES.length));
   assert.equal(pickLarge([]).size, 0);
+});
+
+test('the number of large tiles is the one near one in six that leaves the fewest empty cells', () => {
+  // 42 tiles: 6 large ones fill the last row in every layout, 7 don't.
+  assert.equal(emptyCells(42, 6), 0);
+  assert.equal(emptyCells(42, 7), 5 + 3 + 1 + 1);
+  assert.equal(largeCount(42), 6);
+  // 12 tiles: 1, 2 or 3 large ones, and 2 leave the fewest.
+  assert.equal(largeCount(12), 2);
+  // Never further than a quarter (at least one tile) from one in six.
+  for (let total = 0; total <= 200; total++) {
+    const target = Math.round(total / 6);
+    const count = largeCount(total);
+    assert.ok(Math.abs(count - target) <= Math.max(1, Math.round(target / 4)), `${total} tiles`);
+    assert.ok(count >= 0 && count <= total, `${total} tiles`);
+    assert.ok(emptyCells(total, count) <= emptyCells(total, target), `${total} tiles`);
+  }
+  assert.equal(largeCount(0), 0);
+  assert.equal(largeCount(2), 0);
+});
+
+test('the mosaic’s layouts are those of home.css', () => {
+  const css = readFileSync(new URL('home.css', root), 'utf8');
+  const columns = [...css.matchAll(/--mosaic-columns: (\d+);/g)].map((match) => Number(match[1]));
+  assert.deepEqual(
+    columns.sort((a, b) => b - a),
+    MOSAIC_LAYOUTS.map((layout) => layout.columns)
+  );
 });
 
 test('the mosaic shows every preset once, the picked ones large', () => {
