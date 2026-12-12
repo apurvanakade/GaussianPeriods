@@ -1,7 +1,8 @@
 // The home page's mosaic: one tile per example (examples.js, which the
 // visualizer's preset gallery shows too), a few of them picked at random on
-// each visit to be large, two cells by two, after the live tile. Pure functions that return the tiles and their HTML; home.js puts
-// them on the page, and scripts/render-thumbnails.mjs draws each tile's image.
+// each visit to be large, two cells by two, after the live tile. Pure
+// functions that return the tiles and their HTML; home.js puts them on the
+// page, and scripts/render-thumbnails.mjs draws each tile's image.
 
 export function presetKey({ n, w, c }) {
   return `${n}-${w}-${c}`;
