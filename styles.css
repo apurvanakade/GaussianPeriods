@@ -1113,8 +1113,10 @@ button:disabled {
     display: none;
   }
 
-  .canvas-wrap {
-    min-height: 70vw;
+  /* The page scrolls here, so there is no height left over to take: the plot
+     gets one from the page's width. */
+  .plot-area {
+    min-height: 65vw;
   }
 
   .canvas-toolbar {
