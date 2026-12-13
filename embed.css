@@ -1,7 +1,8 @@
 /* An embedded plot (modules/embed/embed.js): a canvas filling its box, with
    Play / Pause and Stop buttons and a caption over it when it has them. Loaded
-   by the home page (its live tile is one) and by the Quarto pages that embed
-   a plot (_pages/periods.lua). The buttons are play-controls.css's, imported
+   by the home page (its live tile is one), by the Quarto pages that embed a
+   plot (_pages/periods.lua) and by embed.html (one plot filling the window,
+   .gp-embed-page below). The buttons are play-controls.css's, imported
    here; nothing else depends on another stylesheet. */
 
 @import url('play-controls.css');
