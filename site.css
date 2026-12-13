@@ -1,7 +1,8 @@
-/* Shared by the hand-written pages (the gallery and the visualizer): the reset
-   and the page's base colors and type, in both themes (theme.js sets data-theme
-   on <html>). navbar.css comes after it, then the page's own stylesheet:
-   home.css, styles.css (the visualizer). The Quarto pages don't load it: their
+/* Shared by the hand-written pages (the gallery, the visualizer and
+   embed.html): the reset and the page's base colors and type, in both themes
+   (theme.js sets data-theme on <html>). navbar.css comes after it, then the
+   page's own stylesheet: home.css, styles.css (the visualizer). embed.html
+   loads embed.css after it, with no navbar.css. The Quarto pages don't load it: their
    colors and type come from the Quarto theme (_pages/). */
 
 * {

@@ -23,6 +23,7 @@ The [README](README.md#how-the-code-fits-together) has a diagram of how the part
 | `index.html`, `home.js`, `home.css`                                        | Home page: a mosaic of example plots, led by a live tile  |
 | `visualizer.html`, `visualizer.js`, `styles.css`                           | The visualizer; `visualizer.js` only connects the modules |
 | `embed.js`, `embed.css`, `modules/embed/`                                  | Embedded plots: the plot alone, in any page               |
+| `embed.html`, `embed-page.js`                                              | One plot filling the window, for another site's iframe    |
 | `play-controls.css`                                                        | The animation's buttons, on the visualizer and the embeds |
 | `site.css`, `navbar.css`, `theme.js`                                       | Shared styling and the light/dark theme                   |
 | `compute/`                                                                 | The mathematics ([compute/README.md](compute/README.md))  |
@@ -83,12 +84,12 @@ Tests are `test/<module>.test.js` (and `test/pages.test.js` for the pages' share
 
 ### Navbar and styles
 
-- Every page has the same navbar markup; only `aria-current="page"` moves (and, on a page in a subfolder, each link starts with `../`).
+- Every page but `embed.html` (a plot for another site's iframe, with no navbar) has the same navbar markup; only `aria-current="page"` moves (and, on a page in a subfolder, each link starts with `../`).
 - To change it, edit every hand-written page and `_pages/navbar.html`.
 - The arrow beside Gallery (`.nav-menu-toggle`) is in every page's markup and hidden until a script marks its `.nav-split` with `has-menu`; only the visualizer does, to open its examples.
 - The visualizer's controls panel is a column of `.panel-section` grids with one shared label column; its colors are custom properties on `.controls`, so a new control needs no light-theme rules.
 - The panel's width is `--controls-width` on `.app`, set by the divider (`modules/panel-resizer.js`) and kept in localStorage. Its limits are in `PANEL_WIDTH` there and in the `clamp()` on `.controls`; `test/panel-resizer.test.js` checks that they agree.
-- Stylesheets load in this order: `site.css`, `navbar.css`, the page's own. The home page loads `embed.css` before its own, for its live tile.
+- Stylesheets load in this order: `site.css`, `navbar.css`, the page's own. The home page loads `embed.css` before its own, for its live tile; `embed.html` loads `site.css` and `embed.css` only.
 - The animation's Play / Pause and Stop buttons are the same on the visualizer and on an embedded plot: `modules/play-controls.js` makes them, `play-controls.css` styles them, and they sit over the plot's top left corner. The visualizer loads `play-controls.css` before `styles.css`; `embed.css` imports it.
 - The visualizer's URL holds everything on screen, so any state can be linked to. A new piece of state gets a parameter in `modules/url-state.js` (left out at its default), is read from the state in `modules/history.js` and shown in `modules/plotting.js`'s `showUrlState`. Only n, ω, colors and the selected colors make a history entry; anything else rewrites the current one.
 - `theme.js` stays a classic script in `<head>`, so the saved theme applies before the page renders.
@@ -133,6 +134,18 @@ The page loads `embed.css` and `<script type="module" src="embed.js"></script>`.
 - The shortcode fails the render if `n`, `w` and `c` can't be plotted: it checks what the visualizer checks (`n` from 2 to `MAX_N`, `w` at least 1 and a safe integer, `n` and `w` coprime, `c` a divisor of `n` less than `n`).
 - With reduced motion an animated plot is shown whole; its Play button still works.
 - The home page's live tile is an embedded plot; `modules/home/live-plot.js` shows one example after another in it.
+
+On another site, put `embed.html` in an iframe instead, with the options in its query under the names in the table above:
+
+```html
+<iframe
+  src="https://www.gaussianperiods.com/embed.html?n=157339&w=21823&c=1&animate=true"
+  width="420"
+  height="420"
+></iframe>
+```
+
+The plot fills the frame, and its caption's link opens the visualizer in a new tab. A page on another site can't load `embed.js` itself: a browser won't start `compute/worker.js` from another origin's page.
 
 ## Prose pages (Quarto)
 

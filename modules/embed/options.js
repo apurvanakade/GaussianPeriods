@@ -43,6 +43,13 @@ export function embedOptions(dataset) {
   };
 }
 
+// The options in a URL's query (location.search), for embed.html: the same
+// names as the element's attributes, without "data-" (?n=15&w=4&c=3&animate=1).
+// A flag is on when it is in the query with any value but "false".
+export function searchOptions(search) {
+  return embedOptions(Object.fromEntries(new URLSearchParams(search)));
+}
+
 // What a plot shows, for readers who can't see it.
 export function plotDescription({ n, w, c }) {
   const colors = c === 1 ? 'in one color' : `colored by k mod ${c}`;
