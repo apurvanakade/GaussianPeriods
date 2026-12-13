@@ -23,6 +23,7 @@ The [README](README.md#how-the-code-fits-together) has a diagram of how the part
 | `index.html`, `home.js`, `home.css`                                        | Home page: a mosaic of example plots, led by a live tile  |
 | `visualizer.html`, `visualizer.js`, `styles.css`                           | The visualizer; `visualizer.js` only connects the modules |
 | `embed.js`, `embed.css`, `modules/embed/`                                  | Embedded plots: the plot alone, in any page               |
+| `embed.html`, `embed-page.js`                                              | One plot filling the window, for another site's iframe    |
 | `play-controls.css`                                                        | The animation's buttons, on the visualizer and the embeds |
 | `site.css`, `navbar.css`, `theme.js`                                       | Shared styling and the light/dark theme                   |
 | `compute/`                                                                 | The mathematics ([compute/README.md](compute/README.md))  |

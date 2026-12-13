@@ -1,7 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { embedOptions, plotDescription, visualizerHref } from '../modules/embed/options.js';
+import {
+  embedOptions,
+  plotDescription,
+  searchOptions,
+  visualizerHref
+} from '../modules/embed/options.js';
 import { inputError } from '../modules/validation.js';
 
 const read = (file) => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
@@ -58,6 +63,39 @@ test('embedOptions: a number that is missing or not in digits is rejected by inp
     const { n, w, c } = embedOptions(dataset).view;
     assert.equal(typeof inputError(n, w, c), 'string', JSON.stringify(dataset));
   }
+});
+
+test('searchOptions reads the options from a query, named as the attributes', () => {
+  assert.deepEqual(searchOptions('?n=157339&w=21823&c=7&animate=1&caption=false&grid'), {
+    view: { n: 157339, w: 21823, c: 7 },
+    animate: true,
+    controls: true,
+    caption: false,
+    axes: false,
+    grid: true
+  });
+  assert.deepEqual(searchOptions('?n=15&w=4'), embedOptions({ n: '15', w: '4' }));
+});
+
+test('searchOptions: a query with no plot is rejected by inputError', () => {
+  for (const search of ['', '?w=4', '?n=abc&w=4', '?n=15&w=4&c=0.5']) {
+    const { n, w, c } = searchOptions(search).view;
+    assert.equal(typeof inputError(n, w, c), 'string', search);
+  }
+});
+
+// embed.html is one plot for another site's <iframe>: site.css for the reset
+// and the type, embed.css for the plot, and links that leave the frame.
+test('embed.html is a plot alone, whose links open outside the frame', () => {
+  const html = read('embed.html');
+  const site = html.indexOf('<link rel="stylesheet" href="site.css" />');
+  assert.ok(site >= 0 && site < html.indexOf('<link rel="stylesheet" href="embed.css" />'));
+  assert.ok(html.includes('<base target="_blank" />'));
+  assert.ok(html.includes('<meta name="robots" content="noindex" />'));
+  assert.ok(html.includes('<body class="gp-embed-page">'));
+  assert.ok(html.includes('<script type="module" src="embed-page.js"></script>'));
+  assert.ok(!html.includes('navbar'));
+  assert.ok(read('embed.css').includes('.gp-embed-page .gp-embed {'));
 });
 
 test('plotDescription names N, ω and the coloring', () => {
