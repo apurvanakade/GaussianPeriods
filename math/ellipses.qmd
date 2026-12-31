@@ -106,11 +106,17 @@ The ellipse of @cor-ellipse was first found under a different hypothesis.
 
 Let $p$ be a prime dividing $n$ with $p \equiv 1 \pmod 4$, and let $Q$ be the set of nonzero squares modulo $p$. Suppose that
 $$
-\langle\omega\rangle = \left\{\, j\tfrac{n}{p} + 1 : j \in J_+ \right\} \cup \left\{\, j\tfrac{n}{p} - 1 : j \in J_- \right\} \pmod n,
+\begin{aligned}
+\langle\omega\rangle = {} & \left\{\, j\tfrac{n}{p} + 1 : j \in J_+ \right\} \\
+& \cup \left\{\, j\tfrac{n}{p} - 1 : j \in J_- \right\} \pmod n,
+\end{aligned}
 $$
 where
 $$
-J_+ = \{\, aq + b : q \in Q \,\} \quad\text{and}\quad J_- = \{\, cq - b : q \in Q \,\} \pmod p
+\begin{aligned}
+J_+ & = \{\, aq + b : q \in Q \,\} \pmod p, \\
+J_- & = \{\, cq - b : q \in Q \,\} \pmod p
+\end{aligned}
 $$
 for integers $a$, $b$, $c$ coprime to $p$ such that exactly one of $a$ and $c$ is a square modulo $p$. Then:
 
@@ -128,7 +134,11 @@ This is Proposition 5.2 of @Duke2015ThePeriods.
 
 Take $n = 1535 = 5 \cdot 307$ and $\omega = 613$, with $p = 5$ and $Q = \{1, 4\}$. Then
 $$
-\langle\omega\rangle = \{1,\ 613,\ 1227,\ 1229\} = \{\, 307j + 1 : j \in \{0, 4\} \,\} \cup \{\, 307j - 1 : j \in \{2, 4\} \,\},
+\begin{aligned}
+\langle\omega\rangle & = \{1,\ 613,\ 1227,\ 1229\} \\
+& = \{\, 307j + 1 : j \in \{0, 4\} \,\} \\
+& \quad \cup \{\, 307j - 1 : j \in \{2, 4\} \,\},
+\end{aligned}
 $$
 and $\{0, 4\} = 2Q + 2$, $\{2, 4\} = Q - 2$ modulo $5$: here $a = 2$ is not a square modulo $5$ and $c = 1$ is.
 Also $\omega \equiv -1 \pmod{307}$ and $\omega$ generates the units modulo $5$, so @cor-ellipse applies as well.

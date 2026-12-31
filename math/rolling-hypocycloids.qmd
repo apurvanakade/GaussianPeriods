@@ -15,7 +15,10 @@ For $m \ge 2$, $H_m$ is the region inside the [hypocycloid](hypocycloids.qmd) wi
 
 Let $n = p^a$ be a power of an odd prime $p$, and suppose that $d$ is an odd prime dividing $p - 1$. Then for every $k$
 $$
-\eta_k = \zeta_n^{k} + e^{-2\pi i k/((d-1)n)}\,h_k \qquad\text{with } h_k \in H_{d-1}.
+\begin{gathered}
+\eta_k = \zeta_n^{k} + e^{-2\pi i k/((d-1)n)}\,h_k \\
+\text{with } h_k \in H_{d-1}.
+\end{gathered}
 $$
 So $\eta_k$ lies in a copy of $H_{d-1}$ whose center is the point $\zeta_n^k$ of the unit circle, turned through the angle $-2\pi k/((d-1)n)$.
 

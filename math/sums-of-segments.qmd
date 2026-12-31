@@ -12,7 +12,10 @@ Here $\zeta_n = e^{2\pi i/n}$. Write $\eta_k(n; \omega)$ for the $k$th [Gaussian
 
 Let $n = cm$ with $\gcd(c, m) = 1$, and let $d_m$ be the order of $\omega$ modulo $m$. For an index $k$, let
 $$
-k_1 \equiv k\,m^{-1} \pmod c \qquad\text{and}\qquad k_2 \equiv k\,c^{-1} \pmod m,
+\begin{gathered}
+k_1 \equiv k\,m^{-1} \pmod c, \\
+k_2 \equiv k\,c^{-1} \pmod m,
+\end{gathered}
 $$
 as on the [Chinese Remainder Theorem](chinese-remainder-theorem.qmd) page.
 
@@ -20,7 +23,10 @@ as on the [Chinese Remainder Theorem](chinese-remainder-theorem.qmd) page.
 
 Suppose that $d_m = 2h$ is even, that $\omega^h \equiv -1 \pmod m$, and that the order of $\omega^h$ modulo $c$ is odd. Let
 $$
-F_j = \eta_{k_1\omega^j}(c; \omega^{2h}) \qquad\text{and}\qquad t_j = \frac{2\pi k_2\,\omega^j}{m}.
+\begin{gathered}
+F_j = \eta_{k_1\omega^j}(c; \omega^{2h}), \\
+t_j = \frac{2\pi k_2\,\omega^j}{m}.
+\end{gathered}
 $$
 Then
 $$
@@ -76,7 +82,10 @@ $E$ is convex. It has four vertices, $(1, 1, 1)$, $(1, -1, -1)$, $(-1, 1, -1)$ a
 
 Under the hypotheses of @thm-segments with $h = 3$, suppose also that $\Phi_6(\omega) \equiv 0 \pmod m$. Then
 $$
-\eta_k(n; \omega) = 2F_0\cos t_0 + 2F_1\cos t_1 + 2F_2\cos(t_1 - t_0).
+\begin{aligned}
+\eta_k(n; \omega) = {} & 2F_0\cos t_0 + 2F_1\cos t_1 \\
+& + 2F_2\cos(t_1 - t_0).
+\end{aligned}
 $$
 So each color class modulo $c$ lies in the image $L(E)$ of the elliptope under the real-linear map $L(x, y, z) = 2(F_0x + F_1y + F_2z)$: a convex region of the plane, a shadow of the elliptope. As $m$ grows, the color class fills $L(E)$: every open disk in $L(E)$ contains a point of it for all sufficiently large such $m$.
 
