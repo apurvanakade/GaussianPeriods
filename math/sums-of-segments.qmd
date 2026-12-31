@@ -29,7 +29,7 @@ $$
 
 :::
 
-This is the general formula at the end of [Rhombi](rhombi.qmd) with $u = d_m$, from Theorem 3.7(b) of @Lutz2019GraphicalModuli, which takes $c$ to be a prime; the argument below does not use that.
+This is the general formula at the end of [Rhombi](rhombi.qmd) with $u = d_m$ and any $c$ in place of the prime $p$; it follows from Theorem 3.2 of @Lutz2019GraphicalModuli by the argument below. Theorem 3.7(b) there treats, in terms of Gauss sums, the case where $c$ is an odd prime $p$, $h$ is even and the order of $\omega$ modulo $p$ is $\equiv h \pmod{2h}$; the examples on this page have $h = 3$.
 
 The numbers $F_j$ depend only on $k_1$, that is, on the residue of $k$ modulo $c$, and $|\cos t_j| \le 1$. Hence:
 
@@ -44,11 +44,11 @@ a polygon with at most $2h$ sides, symmetric about the origin.
 :::
 
 For $h = 2$, with $c$ a prime $p$ and $d_p \equiv 2 \pmod 4$, $F_1 = \overline{F_0}$ and $Z$ is the rhombus of [Rhombi](rhombi.qmd).
-For $h = 3$, $Z$ is a hexagon. For example, take $c = 37$, $m = 3 \cdot 17 \cdot 211$ and $\omega = 1070$: $\omega$ has order $6$ modulo $m$, with $\omega^3 \equiv -1$, and order $9$ modulo $37$, so that $\omega^3$ has order $3$ there. In the plot each color class fills its hexagon.
+For $h = 3$, $Z$ is a hexagon, unless two of the $F_j$ are real multiples of one another. For example, take $c = 37$, $m = 3 \cdot 17 \cdot 211$ and $\omega = 1070$: $\omega$ has order $6$ modulo $m$, with $\omega^3 \equiv -1$, and order $9$ modulo $37$, so that $\omega^3$ has order $3$ there. In the plot each color class fills its hexagon.
 
 {{< periods n=398157 w=1070 c=37 >}}
 
-$n = 37 \cdot 3 \cdot 17 \cdot 211$ and $\omega = 1070$, colored by $k$ modulo $37$: hexagons. @Lutz2019GraphicalModuli, Fig. 11, observe that the color classes seem to lie in sums of three segments, and leave it unexplained.
+$n = 37 \cdot 3 \cdot 17 \cdot 211$ and $\omega = 1070$, colored by $k$ modulo $37$: hexagons. @Lutz2019GraphicalModuli, Section 5 and Fig. 11, observes that the color classes appear to lie in sums of three segments, and leaves the plot unexplained.
 
 The reason is the formula for [orders with a common factor](chinese-remainder-theorem.qmd#orders-with-a-common-factor), with $n_1 = c$, $n_2 = m$, $u = 2h$ and $v = 1$: $\eta_k = \sum_{j=0}^{2h-1} F_j E_j$, with $F_j$ as above for every $j$ and $E_j = \zeta_m^{k_2\omega^j}$, a period modulo $m$ of $\omega^{2h} \equiv 1$.
 Because $\omega^h \equiv -1 \pmod m$, $E_{j+h} = \overline{E_j}$. Because $\omega^h$ has odd order modulo $c$, it is a power of its own square $\omega^{2h}$, so multiplying the index by $\omega^h$ does not change a period of $\omega^{2h}$ modulo $c$, and $F_{j+h} = F_j$.
