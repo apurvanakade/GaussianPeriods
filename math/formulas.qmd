@@ -19,7 +19,10 @@ The formulas also hold for composite $n$ whenever $\Phi_d(\omega) \equiv 0 \pmod
 
 Let $d = 2r$ with $r$ an odd prime, and let $z_j = \zeta_n^{k\omega^{j-1}}$ for $j = 1, \dots, r-1$. Then
 $$
-\eta_k = 2\operatorname{Re}\!\left( z_1 + z_2 + \dots + z_{r-1} + \frac{z_2 z_4 \cdots z_{r-1}}{z_1 z_3 \cdots z_{r-2}} \right).
+\begin{aligned}
+\eta_k = 2\operatorname{Re}\!\Big( & z_1 + z_2 + \dots + z_{r-1} \\
+& + \frac{z_2 z_4 \cdots z_{r-1}}{z_1 z_3 \cdots z_{r-2}} \Big).
+\end{aligned}
 $$
 
 :::
@@ -44,10 +47,12 @@ First $n = 7^6$ and $\omega = 34968$, of order $6$: the periods fill $[-3, 6]$. 
 
 Let $d = rs$ with $r$ and $s$ distinct odd primes. Then $\alpha = \omega^s$ has order $r$, $\beta = \omega^r$ has order $s$, and the powers of $\omega$ are the products $\alpha^i\beta^j$. Let $z_{ij} = \zeta_n^{k\alpha^i\beta^j}$ for $0 \le i \le r-2$ and $0 \le j \le s-2$. Then
 $$
-\eta_k = \sum_{i=0}^{r-2}\sum_{j=0}^{s-2} z_{ij}
-  \;+\; \sum_{i=0}^{r-2}\ \prod_{j=0}^{s-2} \frac{1}{z_{ij}}
-  \;+\; \sum_{j=0}^{s-2}\ \prod_{i=0}^{r-2} \frac{1}{z_{ij}}
+\begin{aligned}
+\eta_k = {} & \sum_{i=0}^{r-2}\sum_{j=0}^{s-2} z_{ij}
+  \;+\; \sum_{i=0}^{r-2}\ \prod_{j=0}^{s-2} \frac{1}{z_{ij}} \\
+& + \sum_{j=0}^{s-2}\ \prod_{i=0}^{r-2} \frac{1}{z_{ij}}
   \;+\; \prod_{i=0}^{r-2}\prod_{j=0}^{s-2} z_{ij}.
+\end{aligned}
 $$
 
 :::

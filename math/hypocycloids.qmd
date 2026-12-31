@@ -16,7 +16,10 @@ Here $\zeta_n = e^{2\pi i/n}$, and $\eta_0, \dots, \eta_{n-1}$ are the [Gaussian
 
 The **hypocycloid with $d$ cusps** is the curve traced by a point of a circle of radius $1$ that rolls inside a circle of radius $d$:
 $$
-\theta \mapsto (d-1)\,e^{i\theta} + e^{-i(d-1)\theta}, \qquad 0 \le \theta < 2\pi.
+\begin{gathered}
+\theta \mapsto (d-1)\,e^{i\theta} + e^{-i(d-1)\theta}, \\
+0 \le \theta < 2\pi.
+\end{gathered}
 $$
 Its cusps are the points $d\,\zeta_d^{\,j}$. Let $H_d$ be the closed region it bounds.
 

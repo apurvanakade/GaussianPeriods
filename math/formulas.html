@@ -393,7 +393,10 @@ window.Quarto = {
 <h2 class="anchored" data-anchor-id="twice-an-odd-prime">Twice an odd prime</h2>
 <div id="prp-formula-2r" class="theorem proposition">
 <p><span class="theorem-title"><strong>Proposition 1</strong></span> Let <span class="math inline">\(d = 2r\)</span> with <span class="math inline">\(r\)</span> an odd prime, and let <span class="math inline">\(z_j = \zeta_n^{k\omega^{j-1}}\)</span> for <span class="math inline">\(j = 1, \dots, r-1\)</span>. Then <span class="math display">\[
-\eta_k = 2\operatorname{Re}\!\left( z_1 + z_2 + \dots + z_{r-1} + \frac{z_2 z_4 \cdots z_{r-1}}{z_1 z_3 \cdots z_{r-2}} \right).
+\begin{aligned}
+\eta_k = 2\operatorname{Re}\!\Big( &amp; z_1 + z_2 + \dots + z_{r-1} \\
+&amp; + \frac{z_2 z_4 \cdots z_{r-1}}{z_1 z_3 \cdots z_{r-2}} \Big).
+\end{aligned}
 \]</span></p>
 </div>
 <p>This is from Section 5 of <span class="citation" data-cites="Garcia2015GaussSupercharacters">Garcia et al. (<a href="#ref-Garcia2015GaussSupercharacters" role="doc-biblioref">2015</a>)</span>. The periods are real, so they fill a <a href="../math/segments.html">segment</a>: the set of values of this expression as <span class="math inline">\(z_1, \dots, z_{r-1}\)</span> range over the unit circle.</p>
@@ -414,10 +417,12 @@ Figure&nbsp;1: First <span class="math inline">\(n = 7^6\)</span> and <span clas
 <h2 class="anchored" data-anchor-id="a-product-of-two-odd-primes">A product of two odd primes</h2>
 <div id="prp-formula-rs" class="theorem proposition">
 <p><span class="theorem-title"><strong>Proposition 2</strong></span> Let <span class="math inline">\(d = rs\)</span> with <span class="math inline">\(r\)</span> and <span class="math inline">\(s\)</span> distinct odd primes. Then <span class="math inline">\(\alpha = \omega^s\)</span> has order <span class="math inline">\(r\)</span>, <span class="math inline">\(\beta = \omega^r\)</span> has order <span class="math inline">\(s\)</span>, and the powers of <span class="math inline">\(\omega\)</span> are the products <span class="math inline">\(\alpha^i\beta^j\)</span>. Let <span class="math inline">\(z_{ij} = \zeta_n^{k\alpha^i\beta^j}\)</span> for <span class="math inline">\(0 \le i \le r-2\)</span> and <span class="math inline">\(0 \le j \le s-2\)</span>. Then <span class="math display">\[
-\eta_k = \sum_{i=0}^{r-2}\sum_{j=0}^{s-2} z_{ij}
-  \;+\; \sum_{i=0}^{r-2}\ \prod_{j=0}^{s-2} \frac{1}{z_{ij}}
-  \;+\; \sum_{j=0}^{s-2}\ \prod_{i=0}^{r-2} \frac{1}{z_{ij}}
+\begin{aligned}
+\eta_k = {} &amp; \sum_{i=0}^{r-2}\sum_{j=0}^{s-2} z_{ij}
+  \;+\; \sum_{i=0}^{r-2}\ \prod_{j=0}^{s-2} \frac{1}{z_{ij}} \\
+&amp; + \sum_{j=0}^{s-2}\ \prod_{i=0}^{r-2} \frac{1}{z_{ij}}
   \;+\; \prod_{i=0}^{r-2}\prod_{j=0}^{s-2} z_{ij}.
+\end{aligned}
 \]</span></p>
 </div>
 <p>This is equation (10) of <span class="citation" data-cites="Garcia2015GaussSupercharacters">Garcia et al. (<a href="#ref-Garcia2015GaussSupercharacters" role="doc-biblioref">2015</a>)</span>, where the first sum is printed with <span class="math inline">\(j\)</span> starting at <span class="math inline">\(1\)</span>. The periods fill the set of values of this expression as the <span class="math inline">\((r-1)(s-1)\)</span> numbers <span class="math inline">\(z_{ij}\)</span> range over the unit circle.</p>

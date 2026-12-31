@@ -26,7 +26,10 @@ By the Chinese remainder theorem, $k \mapsto (k_1, k_2)$ is a bijection from the
 
 Under the hypotheses of @thm-crt, the plot for $n$ is the set of all products of a point of the plot for $n_1$ and a point of the plot for $n_2$:
 $$
-\{\, \eta_k(n) \,\} = \{\, w z : w \in \{\eta_{k_1}(n_1)\},\ z \in \{\eta_{k_2}(n_2)\} \,\}.
+\begin{gathered}
+\{\, \eta_k(n) \,\} = \{\, w z : w \in \{\eta_{k_1}(n_1)\}, \\
+z \in \{\eta_{k_2}(n_2)\} \,\}.
+\end{gathered}
 $$
 
 :::
@@ -37,7 +40,10 @@ The indices $k \equiv j \pmod{n_1}$ are those with $k_1 \equiv j\,n_2^{-1} \pmod
 
 Under the hypotheses of @thm-crt, color the points by the residue of $k$ modulo $n_1$. Then the color class of $j$ is the plot for $n_2$ multiplied by the single number $\eta_{k_1}(n_1)$, where $k_1 \equiv j\,n_2^{-1} \pmod{n_1}$:
 $$
-\{\, \eta_k(n) : k \equiv j \!\!\pmod{n_1} \,\} = \eta_{k_1}(n_1) \cdot \{\, \eta_{k_2}(n_2) \,\}.
+\begin{aligned}
+& \{\, \eta_k(n) : k \equiv j \!\!\pmod{n_1} \,\} \\
+& \qquad = \eta_{k_1}(n_1) \cdot \{\, \eta_{k_2}(n_2) \,\}.
+\end{aligned}
 $$
 So each color class is a copy of the plot for $n_2$, scaled by $|\eta_{k_1}(n_1)|$ and rotated by its argument. The class of $j = 0$ is the plot for $n_2$ scaled by $d_1$, the copy of [Reduction Modulo a Divisor](reduction.qmd).
 
@@ -99,4 +105,4 @@ $$
 :::
 
 This is Theorem 3.2 of @Lutz2019GraphicalModuli; $u = 1$ gives @thm-crt.
-The shapes that these sums make are known only in special cases: see [Open Questions](open-questions.qmd).
+The shapes that these sums make are known in special cases: [Stretched Plots](stretching.qmd), [Ellipses](ellipses.qmd), [Rhombi](rhombi.qmd) and [Sums of Segments](sums-of-segments.qmd). For the others, see [Open Questions](open-questions.qmd).
