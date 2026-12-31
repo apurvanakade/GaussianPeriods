@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="description" content="When \omega^h \equiv -1 modulo m, each color class modulo a cofactor of m lies in a sum of h segments, and for \Phi_6(\omega) \equiv 0 fills a shadow of the elliptope.">
+<meta name="description" content="When n = cm and \omega^h \equiv -1 modulo m, each color class modulo c lies in a sum of h segments.">
 
 <title>Sums of Segments – Gaussian Periods</title>
 <style>
@@ -361,7 +361,7 @@ window.Quarto = {
 
 <div>
   <div class="description">
-    When <span class="math inline">\(\omega^h \equiv -1\)</span> modulo <span class="math inline">\(m\)</span>, each color class modulo a cofactor of <span class="math inline">\(m\)</span> lies in a sum of <span class="math inline">\(h\)</span> segments, and for <span class="math inline">\(\Phi_6(\omega) \equiv 0\)</span> fills a shadow of the elliptope.
+    When <span class="math inline">\(n = cm\)</span> and <span class="math inline">\(\omega^h \equiv -1\)</span> modulo <span class="math inline">\(m\)</span>, each color class modulo <span class="math inline">\(c\)</span> lies in a sum of <span class="math inline">\(h\)</span> segments.
   </div>
 </div>
 
@@ -422,8 +422,9 @@ Z = \Big\{\, \sum_{j=0}^{h-1} 2F_j\,x_j : -1 \le x_j \le 1 \,\Big\},
 <div id="thm-elliptope" class="theorem">
 <p><span class="theorem-title"><strong>Theorem 2</strong></span> Under the hypotheses of <a href="#thm-segments" class="quarto-xref">Theorem&nbsp;1</a> with <span class="math inline">\(h = 3\)</span>, suppose also that <span class="math inline">\(\Phi_6(\omega) \equiv 0 \pmod m\)</span>. Then <span class="math display">\[
 \eta_k(n; \omega) = 2F_0\cos t_0 + 2F_1\cos t_1 + 2F_2\cos(t_1 - t_0).
-\]</span> So each color class modulo <span class="math inline">\(c\)</span> lies in the image <span class="math inline">\(L(E)\)</span> of the elliptope under the real-linear map <span class="math inline">\(L(x, y, z) = 2(F_0x + F_1y + F_2z)\)</span>, a convex region of the plane. As <span class="math inline">\(m\)</span> grows, the color class fills <span class="math inline">\(L(E)\)</span>: every open disk in <span class="math inline">\(L(E)\)</span> contains a point of it for all sufficiently large such <span class="math inline">\(m\)</span>.</p>
+\]</span> So each color class modulo <span class="math inline">\(c\)</span> lies in the image <span class="math inline">\(L(E)\)</span> of the elliptope under the real-linear map <span class="math inline">\(L(x, y, z) = 2(F_0x + F_1y + F_2z)\)</span>: a convex region of the plane, a shadow of the elliptope. As <span class="math inline">\(m\)</span> grows, the color class fills <span class="math inline">\(L(E)\)</span>: every open disk in <span class="math inline">\(L(E)\)</span> contains a point of it for all sufficiently large such <span class="math inline">\(m\)</span>.</p>
 </div>
+<p>This is not in the references; the reason is at the end of this section.</p>
 <p>The class of <span class="math inline">\(k \equiv 0 \pmod c\)</span> has <span class="math inline">\(F_0 = F_1 = F_2 = F\)</span>, the order of <span class="math inline">\(\omega^6\)</span> modulo <span class="math inline">\(c\)</span>, and lies in the segment <span class="math inline">\([-3F, 6F]\)</span> of the real axis. The six edges of <span class="math inline">\(E\)</span> are where <span class="math inline">\(t_0\)</span>, <span class="math inline">\(t_1\)</span> or <span class="math inline">\(t_1 - t_0\)</span> is <span class="math inline">\(0\)</span> or <span class="math inline">\(\pi\)</span>: for instance <span class="math inline">\(t_0 = 0\)</span> gives <span class="math inline">\(2F_0 + 2(F_1 + F_2)\cos t_1\)</span>. Their images under <span class="math inline">\(L\)</span> are segments, so <span class="math inline">\(L(E)\)</span> is a convex region bounded by segments and curves: the triangles and quadrilaterals in the plots.</p>
 <p>The plots below are, colored by <span class="math inline">\(k\)</span> modulo <span class="math inline">\(c\)</span>:</p>
 <table class="caption-top table">

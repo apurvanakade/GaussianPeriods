@@ -1,6 +1,6 @@
 ---
 title: Sums of Segments
-description: When $\omega^h \equiv -1$ modulo $m$, each color class modulo a cofactor of $m$ lies in a sum of $h$ segments, and for $\Phi_6(\omega) \equiv 0$ fills a shadow of the elliptope.
+description: When $n = cm$ and $\omega^h \equiv -1$ modulo $m$, each color class modulo $c$ lies in a sum of $h$ segments.
 image: ../images/thumbs/gaussian-period-n398157-w1070-c37.png
 ---
 
@@ -78,9 +78,11 @@ Under the hypotheses of @thm-segments with $h = 3$, suppose also that $\Phi_6(\o
 $$
 \eta_k(n; \omega) = 2F_0\cos t_0 + 2F_1\cos t_1 + 2F_2\cos(t_1 - t_0).
 $$
-So each color class modulo $c$ lies in the image $L(E)$ of the elliptope under the real-linear map $L(x, y, z) = 2(F_0x + F_1y + F_2z)$, a convex region of the plane. As $m$ grows, the color class fills $L(E)$: every open disk in $L(E)$ contains a point of it for all sufficiently large such $m$.
+So each color class modulo $c$ lies in the image $L(E)$ of the elliptope under the real-linear map $L(x, y, z) = 2(F_0x + F_1y + F_2z)$: a convex region of the plane, a shadow of the elliptope. As $m$ grows, the color class fills $L(E)$: every open disk in $L(E)$ contains a point of it for all sufficiently large such $m$.
 
 :::
+
+This is not in the references; the reason is at the end of this section.
 
 The class of $k \equiv 0 \pmod c$ has $F_0 = F_1 = F_2 = F$, the order of $\omega^6$ modulo $c$, and lies in the segment $[-3F, 6F]$ of the real axis.
 The six edges of $E$ are where $t_0$, $t_1$ or $t_1 - t_0$ is $0$ or $\pi$: for instance $t_0 = 0$ gives $2F_0 + 2(F_1 + F_2)\cos t_1$. Their images under $L$ are segments, so $L(E)$ is a convex region bounded by segments and curves: the triangles and quadrilaterals in the plots.
