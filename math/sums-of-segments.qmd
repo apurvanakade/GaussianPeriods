@@ -35,7 +35,7 @@ $$
 
 :::
 
-This is the general formula at the end of [Rhombi](rhombi.qmd) with $u = d_m$ and any $c$ in place of the prime $p$; it follows from Theorem 3.2 of @Lutz2019GraphicalModuli by the argument below. Theorem 3.7(b) there treats, in terms of Gauss sums, the case where $c$ is an odd prime $p$, $h$ is even and the order of $\omega$ modulo $p$ is $\equiv h \pmod{2h}$; the examples on this page have $h = 3$.
+This is the [general formula](rhombi.qmd#the-general-formula) of the Rhombi page with $u = d_m$ and any $c$ in place of the prime $p$; it follows from Theorem 3.2 of @Lutz2019GraphicalModuli by the argument below. Theorem 3.7(b) there treats, in terms of Gauss sums, the case where $c$ is an odd prime $p$, $h$ is even and the order of $\omega$ modulo $p$ is $\equiv h \pmod{2h}$; the examples on this page have $h = 3$.
 
 The numbers $F_j$ depend only on $k_1$, that is, on the residue of $k$ modulo $c$, and $|\cos t_j| \le 1$. Hence:
 
@@ -50,7 +50,7 @@ a polygon with at most $2h$ sides, symmetric about the origin.
 :::
 
 For $h = 2$, with $c$ a prime $p$ and $d_p \equiv 2 \pmod 4$, $F_1 = \overline{F_0}$ and $Z$ is the rhombus of [Rhombi](rhombi.qmd).
-For $h = 3$, $Z$ is a hexagon, unless two of the $F_j$ are real multiples of one another. For example, take $c = 37$, $m = 3 \cdot 17 \cdot 211$ and $\omega = 1070$: $\omega$ has order $6$ modulo $m$, with $\omega^3 \equiv -1$, and order $9$ modulo $37$, so that $\omega^3$ has order $3$ there. In the plot each color class fills its hexagon.
+For $h = 3$, $Z$ is a hexagon, unless two of the $F_j$ are real multiples of one another. For example, take $c = 37$, $m = 3 \cdot 17 \cdot 211$ and $\omega = 1070$: $\omega$ has order $6$ modulo $m$, with $\omega^3 \equiv -1$, and order $9$ modulo $37$, so that $\omega^3$ has order $3$ there. In the plot each color class with $37 \nmid k$ fills its hexagon; the class of $k \equiv 0$ has $F_0 = F_1 = F_2 = 3$ and lies in a segment of the real axis.
 
 {{< periods n=398157 w=1070 c=37 >}}
 
@@ -122,7 +122,7 @@ In each, $\omega$ has order $6$ modulo $m$ with $\Phi_6(\omega) \equiv 0 \pmod m
 
 {{< periods n=988113 w=710216 c=211 >}}
 
-Each color class modulo $c$ fills a shadow $L(E)$ of the elliptope; the class of $k \equiv 0$ is the segment on the real axis.
+Each color class modulo $c$ fills a shadow $L(E)$ of the elliptope; the class of $k \equiv 0$ is the segment on the real axis. First $n = 19 \cdot 37 \cdot 73$ and $n = 9 \cdot 13 \cdot 19 \cdot 31$ [@Duke2015ThePeriods, Fig. 4]; then $n = 31 \cdot 73 \cdot 211$ [@Garcia2015GaussSupercharacters, Fig. 5]; last $n = 127 \cdot 13 \cdot 199$, the "mite", and $n = 211 \cdot 3 \cdot 7 \cdot 223$, the "moth" [@Garcia2015GaussSupercharacters, Fig. 3].
 
 :::
 

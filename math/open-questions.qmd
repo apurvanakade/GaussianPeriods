@@ -40,7 +40,7 @@ W(F_0, \dots, F_{e-1}) = \Big\{\, \sum_{j=0}^{e-1} F_j z_j : \\
 |z_j| = 1,\ z_0 z_1 \cdots z_{e-1} = 1 \,\Big\}.
 \end{gathered}
 $$
-With all the weights $F_j$ equal to $1$, this is the region $H_e$ inside the [hypocycloid](hypocycloids.qmd) with $e$ cusps. For $e = 2$, $W$ is an ellipse ([Ellipses](ellipses.qmd#any-cofactor)). On the [Sums of Segments](sums-of-segments.qmd) page, $e = 2h$ and moreover $z_{j+h} = \overline{z_j}$ and $F_{j+h} = F_j$, which puts the color class in a part of $W$: a sum of segments. In the plots below the weights are real and unequal, and $W$ has no description here.
+With all the weights $F_j$ equal to $1$, this is the region $H_e$ inside the [hypocycloid](hypocycloids.qmd) with $e$ cusps. For $e = 2$, $W$ is an ellipse ([Ellipses](ellipses.qmd#any-cofactor)). On the [Sums of Segments](sums-of-segments.qmd) page, $e = 2h$ and moreover $z_{j+h} = \overline{z_j}$ and $F_{j+h} = F_j$, which puts the color class in a part of $W$: a sum of segments. In the plots below the weights are real. For $k \equiv 0 \pmod c$ they are all $2$, and $W$ is $H_e$ scaled by $2$; for every other class they are not all equal, and $W$ has no description here.
 
 | $n = c \cdot m$ | $\omega$ | $e$ | Weights $F_j$ | Source |
 |---|---|---|---|---|
@@ -60,7 +60,7 @@ In each, $\omega^e \equiv -1 \pmod c$, which makes the weights real. @Lutz2019Gr
 
 {{< periods n=546975 w=593 c=17 >}}
 
-Colored by $k$ modulo $c$: each color class lies in a weighted hypocycloid $W$, with $e = 3$, $3$ and $4$.
+Colored by $k$ modulo $c$: each color class lies in a weighted hypocycloid $W$. First $n = 13 \cdot 43 \cdot 79$, with $e = 3$ [@Duke2015ThePeriods, Fig. 4]; then $n = 7 \cdot 3 \cdot 37 \cdot 67$, with $e = 3$ [@Duke2015ThePeriods, Fig. 1]; last $n = 17 \cdot 3^2 \cdot 5^2 \cdot 11 \cdot 13$, with $e = 4$ [@Lutz2019GraphicalModuli, Fig. 11].
 
 :::
 
@@ -69,7 +69,7 @@ What is the shape of $W(a_0, \dots, a_{e-1})$ for real weights $a_j$ that are no
 ## $n = 2^j - 1$ and $\omega = 2$
 
 Here $d = j$ and $\eta_k = \zeta_n^{k} + \zeta_n^{2k} + \zeta_n^{4k} + \dots + \zeta_n^{2^{j-1}k}$. The plots all have the same look, and @Lutz2019GraphicalModuli leaves it unexplained.
-For $j = 14$, $n = 127 \cdot 129$ and $2^7 \equiv -1 \pmod{129}$, so the general formula at the end of [Rhombi](rhombi.qmd) applies with $u = 14$:
+For $j = 14$, $n = 127 \cdot 129$ and $2^7 \equiv -1 \pmod{129}$, so the [general formula](rhombi.qmd#the-general-formula) of the Rhombi page applies with $u = 14$:
 $$
 \eta_k = 2\sum_{j=0}^{6} \zeta_{127}^{\,2^j k_1}\cos\frac{2\pi\,2^j k_2}{129},
 $$

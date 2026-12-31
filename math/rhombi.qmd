@@ -52,6 +52,8 @@ Because $\omega^2 \equiv -1 \pmod m$, $E_{j+2} = \overline{E_j}$. Because $d_p \
 So $\eta_k = 2F\cos\alpha + 2\overline F\cos\beta = 2\operatorname{Re}F\,(\cos\alpha + \cos\beta) + 2i\operatorname{Im}F\,(\cos\alpha - \cos\beta)$, and $x = \cos\alpha + \cos\beta$, $y = \cos\alpha - \cos\beta$ satisfy $|x| + |y| \le 2$.
 In @cor-rhombus, $F$ is one of the two periods $\tfrac12(-1 \pm i\sqrt p)$ of the squares modulo $p$.
 
+## The general formula
+
 In general, with $d_m = uv$ as on the [Stretched Plots](stretching.qmd) page, $\omega^{d_m/2} \equiv -1 \pmod m$, and the order of $\omega^{u/2}$ modulo $p$ odd, the same argument gives
 $$
 \begin{aligned}

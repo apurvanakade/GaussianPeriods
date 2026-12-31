@@ -414,6 +414,8 @@ Figure&nbsp;1: Colored by <span class="math inline">\(k\)</span> modulo <span cl
 </figure>
 </div>
 <p>The reason is again the formula for <a href="../math/chinese-remainder-theorem.html#orders-with-a-common-factor">orders with a common factor</a>, with <span class="math inline">\(u = 4\)</span>: <span class="math inline">\(\eta_k = \sum_{j=0}^{3} F_j E_j\)</span>, where <span class="math inline">\(F_j = \eta_{k_1\omega^j}(p; \omega^4)\)</span> and <span class="math inline">\(E_j = \zeta_m^{k_2\omega^j}\)</span>. Because <span class="math inline">\(\omega^2 \equiv -1 \pmod m\)</span>, <span class="math inline">\(E_{j+2} = \overline{E_j}\)</span>. Because <span class="math inline">\(d_p \equiv 2 \pmod 4\)</span>, <span class="math inline">\(\omega^4\)</span> and <span class="math inline">\(\omega^2\)</span> have the same powers modulo <span class="math inline">\(p\)</span>, which gives <span class="math inline">\(F_{j+2} = F_j\)</span>, and <span class="math inline">\(-1\)</span> is <span class="math inline">\(\omega\)</span> times one of them, which gives <span class="math inline">\(F_1 = \overline{F_0}\)</span>. So <span class="math inline">\(\eta_k = 2F\cos\alpha + 2\overline F\cos\beta = 2\operatorname{Re}F\,(\cos\alpha + \cos\beta) + 2i\operatorname{Im}F\,(\cos\alpha - \cos\beta)\)</span>, and <span class="math inline">\(x = \cos\alpha + \cos\beta\)</span>, <span class="math inline">\(y = \cos\alpha - \cos\beta\)</span> satisfy <span class="math inline">\(|x| + |y| \le 2\)</span>. In <a href="#cor-rhombus" class="quarto-xref">Corollary&nbsp;1</a>, <span class="math inline">\(F\)</span> is one of the two periods <span class="math inline">\(\tfrac12(-1 \pm i\sqrt p)\)</span> of the squares modulo <span class="math inline">\(p\)</span>.</p>
+<section id="the-general-formula" class="level2">
+<h2 class="anchored" data-anchor-id="the-general-formula">The general formula</h2>
 <p>In general, with <span class="math inline">\(d_m = uv\)</span> as on the <a href="../math/stretching.html">Stretched Plots</a> page, <span class="math inline">\(\omega^{d_m/2} \equiv -1 \pmod m\)</span>, and the order of <span class="math inline">\(\omega^{u/2}\)</span> modulo <span class="math inline">\(p\)</span> odd, the same argument gives <span class="math display">\[
 \begin{aligned}
 \eta_k(n; \omega) = \sum_{j=0}^{u/2-1} &amp; 2\,\eta_{k_1\omega^j}(p; \omega^u) \\
@@ -431,6 +433,7 @@ Figure&nbsp;1: Colored by <span class="math inline">\(k\)</span> modulo <span cl
 <p>For <span class="math inline">\(u = d_m\)</span> the formula is a sum of <span class="math inline">\(u/2\)</span> cosines with fixed weights: see <a href="../math/sums-of-segments.html">Sums of Segments</a>.</p>
 
 
+</section>
 <div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">References</h2>
 <div id="refs" class="references csl-bib-body hanging-indent" role="list">
 <div id="ref-Duke2015ThePeriods" class="csl-entry" role="listitem">
