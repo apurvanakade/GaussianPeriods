@@ -432,11 +432,33 @@ Figure&nbsp;2: Ellipses inside an astroid, colored by <span class="math inline">
 </figure>
 </div>
 </section>
+<section id="any-cofactor" class="level2">
+<h2 class="anchored" data-anchor-id="any-cofactor">Any cofactor</h2>
+<p>The prime <span class="math inline">\(p\)</span> in <a href="#thm-ellipse-stretch" class="quarto-xref">Theorem&nbsp;1</a> can be any number coprime to <span class="math inline">\(m\)</span>, and the hypothesis on <span class="math inline">\(\omega^2\)</span> can be dropped; the ellipses are then turned.</p>
+<div id="thm-ellipse-any" class="theorem">
+<p><span class="theorem-title"><strong>Theorem 2</strong></span> Let <span class="math inline">\(n = cm\)</span> with <span class="math inline">\(\gcd(c, m) = 1\)</span> and <span class="math inline">\(m \ge 3\)</span>, and suppose that <span class="math inline">\(\omega \equiv -1 \pmod m\)</span>. For an index <span class="math inline">\(k\)</span>, let <span class="math inline">\(k_1 \equiv k\,m^{-1} \pmod c\)</span> and <span class="math inline">\(k_2 \equiv k\,c^{-1} \pmod m\)</span>, and let <span class="math inline">\(F_0 = \eta_{k_1}(c; \omega^2)\)</span> and <span class="math inline">\(F_1 = \eta_{k_1\omega}(c; \omega^2)\)</span>. Then <span class="math display">\[
+\eta_k(n; \omega) = F_0\,\zeta_m^{k_2} + F_1\,\zeta_m^{-k_2}.
+\]</span></p>
+</div>
+<p>So, coloring the points by the residue of <span class="math inline">\(k\)</span> modulo <span class="math inline">\(c\)</span>, each color class is a regular <span class="math inline">\(m\)</span>-gon on the unit circle carried by <span class="math inline">\(z \mapsto F_0 z + F_1\overline z\)</span>: it lies on an ellipse centered at <span class="math inline">\(0\)</span> with semi-axes <span class="math inline">\(|F_0| + |F_1|\)</span> and <span class="math inline">\(\big||F_0| - |F_1|\big|\)</span>, which is a segment when <span class="math inline">\(|F_0| = |F_1|\)</span>. This is the case <span class="math inline">\(u = 2\)</span>, <span class="math inline">\(v = 1\)</span> of <a href="../math/chinese-remainder-theorem.html#orders-with-a-common-factor">Theorem 2</a> of the Chinese Remainder Theorem page: <span class="math inline">\(\eta_k = F_0 E_0 + F_1 E_1\)</span> with <span class="math inline">\(E_0 = \zeta_m^{k_2}\)</span> and <span class="math inline">\(E_1 = \zeta_m^{k_2\omega} = \overline{E_0}\)</span>.</p>
+<div id="fig-ellipses-any" class="plots quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ellipses-any-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="gp-embed" data-n="62160" data-w="319" data-c="777" style="--gp-embed-width: 420px; --gp-embed-ratio: 420 / 420"><a href="../visualizer.html?n=62160&amp;w=319&amp;c=777">Plot of the Gaussian periods for N = 62160, ω = 319, colors = 777</a></div>
+<div class="gp-embed" data-n="255255" data-w="254" data-c="1001" style="--gp-embed-width: 420px; --gp-embed-ratio: 420 / 420"><a href="../visualizer.html?n=255255&amp;w=254&amp;c=1001">Plot of the Gaussian periods for N = 255255, ω = 254, colors = 1001</a></div>
+<div class="gp-embed" data-n="455175" data-w="3599" data-c="2023" style="--gp-embed-width: 420px; --gp-embed-ratio: 420 / 420"><a href="../visualizer.html?n=455175&amp;w=3599&amp;c=2023">Plot of the Gaussian periods for N = 455175, ω = 3599, colors = 2023</a></div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ellipses-any-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3: Ellipses, some of them flattened to segments, colored by <span class="math inline">\(k\)</span> modulo <span class="math inline">\(c\)</span>: <span class="math inline">\(n = 777 \cdot 80\)</span> and <span class="math inline">\(\omega = 319\)</span> <span class="citation" data-cites="Duke2015ThePeriods">(<a href="#ref-Duke2015ThePeriods" role="doc-biblioref">Duke et al. 2015, fig. 3</a>)</span>; <span class="math inline">\(n = 1001 \cdot 255\)</span> and <span class="math inline">\(\omega = 254\)</span>; <span class="math inline">\(n = 2023 \cdot 225\)</span> and <span class="math inline">\(\omega = 3599\)</span> <span class="citation" data-cites="Garcia2015GaussSupercharacters">(<a href="#ref-Garcia2015GaussSupercharacters" role="doc-biblioref">Garcia et al. 2015, fig. 4</a>)</span>. In each, <span class="math inline">\(\omega \equiv -1\)</span> modulo the second factor.
+</figcaption>
+</figure>
+</div>
+</section>
 <section id="the-original-form" class="level2">
 <h2 class="anchored" data-anchor-id="the-original-form">The original form</h2>
 <p>The ellipse of <a href="#cor-ellipse" class="quarto-xref">Corollary&nbsp;1</a> was first found under a different hypothesis.</p>
 <div id="thm-ellipse" class="theorem">
-<p><span class="theorem-title"><strong>Theorem 2</strong></span> Let <span class="math inline">\(p\)</span> be a prime dividing <span class="math inline">\(n\)</span> with <span class="math inline">\(p \equiv 1 \pmod 4\)</span>, and let <span class="math inline">\(Q\)</span> be the set of nonzero squares modulo <span class="math inline">\(p\)</span>. Suppose that <span class="math display">\[
+<p><span class="theorem-title"><strong>Theorem 3</strong></span> Let <span class="math inline">\(p\)</span> be a prime dividing <span class="math inline">\(n\)</span> with <span class="math inline">\(p \equiv 1 \pmod 4\)</span>, and let <span class="math inline">\(Q\)</span> be the set of nonzero squares modulo <span class="math inline">\(p\)</span>. Suppose that <span class="math display">\[
 \langle\omega\rangle = \left\{\, j\tfrac{n}{p} + 1 : j \in J_+ \right\} \cup \left\{\, j\tfrac{n}{p} - 1 : j \in J_- \right\} \pmod n,
 \]</span> where <span class="math display">\[
 J_+ = \{\, aq + b : q \in Q \,\} \quad\text{and}\quad J_- = \{\, cq - b : q \in Q \,\} \pmod p
@@ -465,7 +487,7 @@ J_+ = \{\, aq + b : q \in Q \,\} \quad\text{and}\quad J_- = \{\, cq - b : q \in 
 <div class="gp-embed" data-n="30030" data-w="1693" data-c="195" style="--gp-embed-width: 420px; --gp-embed-ratio: 420 / 420"><a href="../visualizer.html?n=30030&amp;w=1693&amp;c=195">Plot of the Gaussian periods for N = 30030, ω = 1693, colors = 195</a></div>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ellipses-original-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;3: Three pairs. The first plot of a pair, colored by <span class="math inline">\(k\)</span> modulo <span class="math inline">\(p\)</span>, is one ellipse with semi-axes <span class="math inline">\(1\)</span> and <span class="math inline">\(\sqrt p\)</span>: <span class="math inline">\(n = 5 \cdot 307\)</span>, <span class="math inline">\(13 \cdot 43\)</span> and <span class="math inline">\(2 \cdot 5 \cdot 7 \cdot 11\)</span>, with <span class="math inline">\(p = 5\)</span>, <span class="math inline">\(13\)</span>, <span class="math inline">\(5\)</span>. The second is for <span class="math inline">\(n\)</span> multiplied by <span class="math inline">\(43\)</span>, by <span class="math inline">\(35\)</span> and by <span class="math inline">\(39\)</span>: it contains the first, scaled by <span class="math inline">\(7\)</span>, <span class="math inline">\(1\)</span> and <span class="math inline">\(3\)</span> (<a href="../math/reduction.html">Reduction Modulo a Divisor</a>), and in the last two pairs it has the <a href="../math/symmetry.html">symmetries</a> of a regular <span class="math inline">\(5\)</span>-gon and a regular hexagon <span class="citation" data-cites="Duke2015ThePeriods">(<a href="#ref-Duke2015ThePeriods" role="doc-biblioref">Duke et al. 2015, fig. 8</a>)</span>.
+Figure&nbsp;4: Three pairs. The first plot of a pair, colored by <span class="math inline">\(k\)</span> modulo <span class="math inline">\(p\)</span>, is one ellipse with semi-axes <span class="math inline">\(1\)</span> and <span class="math inline">\(\sqrt p\)</span>: <span class="math inline">\(n = 5 \cdot 307\)</span>, <span class="math inline">\(13 \cdot 43\)</span> and <span class="math inline">\(2 \cdot 5 \cdot 7 \cdot 11\)</span>, with <span class="math inline">\(p = 5\)</span>, <span class="math inline">\(13\)</span>, <span class="math inline">\(5\)</span>. The second is for <span class="math inline">\(n\)</span> multiplied by <span class="math inline">\(43\)</span>, by <span class="math inline">\(35\)</span> and by <span class="math inline">\(39\)</span>: it contains the first, scaled by <span class="math inline">\(7\)</span>, <span class="math inline">\(1\)</span> and <span class="math inline">\(3\)</span> (<a href="../math/reduction.html">Reduction Modulo a Divisor</a>), and in the last two pairs it has the <a href="../math/symmetry.html">symmetries</a> of a regular <span class="math inline">\(5\)</span>-gon and a regular hexagon <span class="citation" data-cites="Duke2015ThePeriods">(<a href="#ref-Duke2015ThePeriods" role="doc-biblioref">Duke et al. 2015, fig. 8</a>)</span>.
 </figcaption>
 </figure>
 </div>
@@ -476,6 +498,9 @@ Figure&nbsp;3: Three pairs. The first plot of a pair, colored by <span class="ma
 <div id="refs" class="references csl-bib-body hanging-indent" role="list">
 <div id="ref-Duke2015ThePeriods" class="csl-entry" role="listitem">
 Duke, William, Stephan Ramon Garcia, and Bob Lutz. 2015. <span>“<span class="nocase">The graphic nature of Gaussian periods</span>.”</span> <em>Proceedings of the American Mathematical Society</em> 143 (5): 1849–63. <a href="https://doi.org/10.1090/S0002-9939-2015-12322-2">https://doi.org/10.1090/S0002-9939-2015-12322-2</a>. <a href="https://arxiv.org/abs/1212.6825">arXiv:1212.6825</a>.
+</div>
+<div id="ref-Garcia2015GaussSupercharacters" class="csl-entry" role="listitem">
+Garcia, Stephan Ramon, Trevor Hyde, and Bob Lutz. 2015. <span>“<span class="nocase">Gauss’ hidden menagerie: from cyclotomy to supercharacters</span>.”</span> <em>Notices of the American Mathematical Society</em> 62 (8): 878–88. <a href="https://arxiv.org/abs/1501.07507">https://arxiv.org/abs/1501.07507</a>.
 </div>
 <div id="ref-Lutz2019GraphicalModuli" class="csl-entry" role="listitem">
 Lutz, Bob. 2019. <span>“<span class="nocase">Graphical cyclic supercharacters for composite moduli</span>.”</span> <em>Proceedings of the American Mathematical Society</em> 147 (9): 3649–63. <a href="https://doi.org/10.1090/proc/13094">https://doi.org/10.1090/proc/13094</a>. <a href="https://arxiv.org/abs/1601.01031">arXiv:1601.01031</a>.

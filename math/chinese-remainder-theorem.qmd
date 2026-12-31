@@ -99,4 +99,4 @@ $$
 :::
 
 This is Theorem 3.2 of @Lutz2019GraphicalModuli; $u = 1$ gives @thm-crt.
-The shapes that these sums make are known only in special cases: see [Open Questions](open-questions.qmd).
+The shapes that these sums make are known in special cases: [Stretched Plots](stretching.qmd), [Ellipses](ellipses.qmd), [Rhombi](rhombi.qmd) and [Sums of Segments](sums-of-segments.qmd). For the others, see [Open Questions](open-questions.qmd).

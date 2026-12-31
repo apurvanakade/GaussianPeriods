@@ -15,6 +15,7 @@ listing:
     - stretching.qmd
     - ellipses.qmd
     - rhombi.qmd
+    - sums-of-segments.qmd
     - real-and-imaginary.qmd
     - formulas.qmd
     - open-questions.qmd

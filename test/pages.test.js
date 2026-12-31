@@ -28,6 +28,7 @@ const QUARTO_PAGES = [
   'math/stretching.html',
   'math/ellipses.html',
   'math/rhombi.html',
+  'math/sums-of-segments.html',
   'math/real-and-imaginary.html',
   'math/formulas.html',
   'math/open-questions.html'

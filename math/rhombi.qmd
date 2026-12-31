@@ -56,3 +56,15 @@ In general, with $d_m = uv$ as on the [Stretched Plots](stretching.qmd) page, $\
 $$
 \eta_k(n; \omega) = \sum_{j=0}^{u/2-1} 2\,\eta_{k_1\omega^j}(p; \omega^u)\,\operatorname{Re}\eta_{k_2\omega^j}(m; \omega^u).
 $$
+
+For example, take $p = 5$, $m = 17 \cdot 241$ and $\omega = 4609$. Modulo $m$, $\omega$ has order $8$ and $\omega^4 \equiv -1$, so $u = 8$; modulo $5$, $\omega \equiv -1$, so $\omega^4 \equiv 1$ has order $1$. Each $\eta_{k_1\omega^j}(5; \omega^8)$ is the single root of unity $\zeta_5^{\pm k_1}$, alternately $F = \zeta_5^{k_1}$ and $\overline F$, and with $t_j = 2\pi k_2\omega^j/m$,
+$$
+\eta_k(n; \omega) = 2F\,(\cos t_0 + \cos t_2) + 2\overline F\,(\cos t_1 + \cos t_3).
+$$
+The two sums of cosines lie in $[-2, 2]$, so each color class lies in the rhombus with vertices $\pm 8\operatorname{Re} F$ and $\pm 8i\operatorname{Im} F$: two rhombi, for $k_1 = \pm 1$ and $k_1 = \pm 2$, and the class of $k \equiv 0$ on the real axis.
+
+{{< periods n=20485 w=4609 c=5 >}}
+
+$n = 5 \cdot 17 \cdot 241$ and $\omega = 4609$, colored by $k$ modulo $5$ [@Duke2015ThePeriods, Fig. 4].
+
+For $u = d_m$ the formula is a sum of $u/2$ cosines with fixed weights: see [Sums of Segments](sums-of-segments.qmd).

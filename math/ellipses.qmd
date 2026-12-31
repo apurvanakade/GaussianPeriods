@@ -70,6 +70,34 @@ Ellipses inside an astroid, colored by $k$ modulo $p$: $(p, m) = (53, 59)$, $(36
 
 :::
 
+## Any cofactor
+
+The prime $p$ in @thm-ellipse-stretch can be any number coprime to $m$, and the hypothesis on $\omega^2$ can be dropped; the ellipses are then turned.
+
+::: {#thm-ellipse-any}
+
+Let $n = cm$ with $\gcd(c, m) = 1$ and $m \ge 3$, and suppose that $\omega \equiv -1 \pmod m$. For an index $k$, let $k_1 \equiv k\,m^{-1} \pmod c$ and $k_2 \equiv k\,c^{-1} \pmod m$, and let $F_0 = \eta_{k_1}(c; \omega^2)$ and $F_1 = \eta_{k_1\omega}(c; \omega^2)$. Then
+$$
+\eta_k(n; \omega) = F_0\,\zeta_m^{k_2} + F_1\,\zeta_m^{-k_2}.
+$$
+
+:::
+
+So, coloring the points by the residue of $k$ modulo $c$, each color class is a regular $m$-gon on the unit circle carried by $z \mapsto F_0 z + F_1\overline z$: it lies on an ellipse centered at $0$ with semi-axes $|F_0| + |F_1|$ and $\big||F_0| - |F_1|\big|$, which is a segment when $|F_0| = |F_1|$.
+This is the case $u = 2$, $v = 1$ of [Theorem 2](chinese-remainder-theorem.qmd#orders-with-a-common-factor) of the Chinese Remainder Theorem page: $\eta_k = F_0 E_0 + F_1 E_1$ with $E_0 = \zeta_m^{k_2}$ and $E_1 = \zeta_m^{k_2\omega} = \overline{E_0}$.
+
+::: {#fig-ellipses-any .plots}
+
+{{< periods n=62160 w=319 c=777 >}}
+
+{{< periods n=255255 w=254 c=1001 >}}
+
+{{< periods n=455175 w=3599 c=2023 >}}
+
+Ellipses, some of them flattened to segments, colored by $k$ modulo $c$: $n = 777 \cdot 80$ and $\omega = 319$ [@Duke2015ThePeriods, Fig. 3]; $n = 1001 \cdot 255$ and $\omega = 254$; $n = 2023 \cdot 225$ and $\omega = 3599$ [@Garcia2015GaussSupercharacters, Fig. 4]. In each, $\omega \equiv -1$ modulo the second factor.
+
+:::
+
 ## The original form
 
 The ellipse of @cor-ellipse was first found under a different hypothesis.
